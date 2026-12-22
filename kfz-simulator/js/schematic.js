@@ -7,7 +7,7 @@
   /** Messpunkt */
   const P = (x, y, node, label = '', side = 'r') => {
     const o = { r: [12, 4, 'start'], l: [-12, 4, 'end'], t: [0, -13, 'middle'], b: [0, 23, 'middle'] }[side];
-    return `<g class="tp" data-node="${node}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${L('Messpunkt', 'Точка')} ${K.nodeName(node)}"><circle r="17" class="hit"/><circle r="6.5" class="pt"/>${label ? tx(o[0], o[1], label, 'pl', o[2]) : ''}</g>`;
+    return `<g class="tp" data-node="${node}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${L('Messpunkt', 'Точка')} ${K.nodeName(node)}"><circle r="22" class="hit"/><circle r="6.5" class="pt"/>${label ? tx(o[0], o[1], label, 'pl', o[2]) : ''}</g>`;
   };
   const box = (x, y, bw, h, label, comp, sub = '') => `<g class="cmp" ${comp ? `data-comp="${comp}" tabindex="0" role="button"` : ''}><rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="3"/>${tx(x + bw / 2, y + h / 2 + (sub ? -3 : 5), label, 'cl', 'middle')}${sub ? tx(x + bw / 2, y + h / 2 + 13, sub, 'cs', 'middle') : ''}</g>`;
   const circ = (x, y, s, comp, r = 24) => `<g class="cmp" ${comp ? `data-comp="${comp}" tabindex="0" role="button"` : ''}><circle cx="${x}" cy="${y}" r="${r}"/>${tx(x, y + 6, s, 'cl big', 'middle')}</g>`;

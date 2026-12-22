@@ -1,0 +1,58 @@
+/* Touch-Bedienung und große Bildschirme (14-Zoll-Tablets wie Tab S10 Ultra: 1480 × 924 quer, 924 × 1480 hoch) */
+#fs{background:transparent;color:#fff;border-color:#ffffff66;padding:6px 12px}#fs[hidden]{display:none}
+.tp,.tp:focus,.tp:focus-visible{outline:none}
+.toolbox{container-type:inline-size}
+@container (min-width:540px){
+ .leads{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pickrow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(400px,2.4fr);gap:8px;align-items:end;margin-bottom:12px}
+ .pickrow .quick{margin:0;flex-wrap:nowrap}.pickrow .quick button{padding-inline:4px;font-size:14px}
+}
+@container (min-width:760px){
+ #tool-b:has(>.dmm){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+ #tool-b:has(>.dmm) .leads{grid-template-columns:minmax(0,1fr);margin:0;align-content:start}
+ #tool-b:has(>.dmm) .note{grid-column:1/-1}
+}
+@media(pointer:coarse){
+ button,.btn,select{min-height:48px}.ck{min-height:46px}.ck input{width:24px;height:24px}
+ input[type=range]{min-height:44px}.step button{min-width:48px}
+}
+
+/* --z: Vergrößerung ab 2200 px, --vh: sichtbare Höhe in vergrößerten Pixeln */
+:root{--z:1;--vh:100dvh}
+@media(min-width:1200px){
+ .wrap{max-width:1840px}
+ .jobs{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+ .hero-band .hero{max-height:calc(var(--vh) * .5)}
+ .lesson{max-width:1500px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 36px;align-items:start}
+ .lesson>*{grid-column:1/-1}.lesson>h1{margin-bottom:12px}
+ .lesson:has([data-film])>[data-film]{grid-column:1;position:sticky;top:12px}
+ .lesson:has([data-film])>.art{grid-column:2;grid-template-columns:minmax(0,1fr)}
+ .lesson .art h3{margin-top:16px}
+}
+/* Arbeitsplatz füllt genau einen Bildschirm */
+@media(min-width:1200px) and (min-height:640px){
+ .desk{height:calc(var(--vh) - 65px);min-height:600px;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+ .desk .jobhead{padding-block:8px}
+ .desk .jobhead .wrap{width:100%;grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+ .desk .jobhead h1{font-size:23px}.desk .jobhead p{font-size:15px;line-height:1.3}
+ .desk .jobhead .row{grid-column:auto;margin:0;flex-wrap:nowrap}.desk .jobhead .btn{white-space:nowrap}
+ .desk .cp{width:100%;padding-block:6px;grid-template-columns:auto minmax(150px,.9fr) minmax(270px,1fr) minmax(200px,1fr) minmax(330px,1.3fr)}
+ .desk .bench{width:100%;padding-block:12px;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+ .desk .bench:has(.scope){grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .desk .view{display:flex;flex-direction:column}
+ .desk .tabs{flex:none}.desk .tabs button{padding:6px 9px;font-size:15px}
+ .desk #stage{flex:1;min-height:0;overflow:hidden}.desk #stage svg{height:100%;min-width:0}
+ .desk .toolbox{overflow-y:auto}
+ /* Anschlüsse direkt unter dem Schirmbild */
+ .desk #tool-b:has(>.scope){display:flex;flex-direction:column}.desk .scope{display:contents}.desk .scope canvas{order:1}.desk .scope+.leads{order:2}.desk .scope>.row{order:3}.desk .scope>.chs{order:4}
+}
+/* Ab 1700 px: Protokoll und Reparatur dauerhaft rechts */
+@media(min-width:1700px) and (min-height:640px){
+ header .wrap{max-width:none}
+ .workg{display:grid;grid-template-columns:minmax(0,1fr) 420px}
+ .side{height:calc(var(--vh) - 65px);min-height:600px;overflow-y:auto;border-left:1px solid var(--ln)}
+ .side .cols{grid-template-columns:minmax(0,1fr);gap:20px}.side .wrap{padding-inline:20px}
+ .side .cols>div:last-child{order:-1}
+}
+@media(min-width:2200px){:root{--z:1.25;--vh:calc(100dvh / 1.25);zoom:1.25}}
+@media(max-width:960px){#nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto}#nav a{flex:none}header .wrap{justify-content:flex-start}header b{flex:1}}
