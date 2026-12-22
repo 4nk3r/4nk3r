@@ -24,8 +24,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Callable, Literal
-from urllib.parse import unquote_plus, urlsplit
+from urllib.parse import parse_qsl, unquote_plus, urlsplit
 
+from playwright.async_api import Error as PlaywrightError
 from pydantic import BaseModel, Field, ValidationError
 
 # ---------------------------------------------------------------------------
@@ -101,17 +102,20 @@ DEFAULT_CONFIG = {
         "main": "#mainwrapper",
         "day_title": "#mainwrapper h1, #mainwrapper h2, #mainwrapper h3, #mainwrapper .day-title",
         "edit_button": "#edit_button",
-        "activity": "[id^='activity_edit']",
-        "duration": "[id^='duration_edit'], [id^='hours_edit'], input[name*='duration'], input[name*='dauer']",
-        "department": "[id^='department_edit'], input[name*='department'], input[name*='abteilung']",
-        "status": "select[id*='status'], select[name*='status']",
-        "add_row": "#add_activity, button:has-text('Zeile hinzufügen')",
+        # description_N, duration_N, department_N, presence and btn-* are taken from the portal's own form script.
+        "activity": "[id^='activity_edit'], textarea[name^='description_']",
+        "duration": "[id^='duration_edit'], input[name^='duration_']",
+        "department": "[id^='department_edit'], input[name^='department_']",
+        "status": "input[name='presence'], select[id*='status'], select[name*='status']",
+        "add_row": "a[data-infinity-id='btn-add-activity']",
+        "save": "[data-infinity-id='btn-save__close']",
         "calendar_prev": "[aria-label*='Vorheriger'], .calendar-prev",
         "calendar_next": "[aria-label*='Nächster'], .calendar-next",
     },
 }
 
-# Source: Hessisches Kultusministerium / KMK Ferienkalender (see README).
+# Source: https://kultus.hessen.de/schulsystem/ferien/ferientermine (2025/26: KMK list).
+# "Bewegliche Ferientage" are set by each school: enter them as excluded dates or via the school plan.
 DEFAULT_FERIEN = {
     "ferien": [
         {"name": "Herbstferien", "start": "2025-10-06", "end": "2025-10-18"},
@@ -126,6 +130,14 @@ DEFAULT_FERIEN = {
         {"name": "Weihnachtsferien", "start": "2027-12-23", "end": "2028-01-11"},
         {"name": "Osterferien", "start": "2028-04-03", "end": "2028-04-14"},
         {"name": "Sommerferien", "start": "2028-07-03", "end": "2028-08-11"},
+        {"name": "Herbstferien", "start": "2028-10-09", "end": "2028-10-20"},
+        {"name": "Weihnachtsferien", "start": "2028-12-27", "end": "2029-01-12"},
+        {"name": "Osterferien", "start": "2029-03-29", "end": "2029-04-13"},
+        {"name": "Sommerferien", "start": "2029-07-16", "end": "2029-08-24"},
+        {"name": "Herbstferien", "start": "2029-10-15", "end": "2029-10-26"},
+        {"name": "Weihnachtsferien", "start": "2029-12-24", "end": "2030-01-11"},
+        {"name": "Osterferien", "start": "2030-04-08", "end": "2030-04-22"},
+        {"name": "Sommerferien", "start": "2030-07-22", "end": "2030-08-30"},
     ]
 }
 
@@ -372,9 +384,11 @@ LIGATURES = str.maketrans({
 # Submission vocabulary. "Überprüfung" is the label the portal documentation uses.
 SUBMIT_RE = re.compile(
     r"(freigabe|freigeben|freigegeben|einreichen|eingereicht|abschicken|zur[\s_+-]*(?:über|ueber)prüfung"
-    r"|release|submit[\s_-]*for[\s_-]*approval)",
+    r"|release|submit[\s_-]*for[\s_-]*approval|btn-save__request)",
     re.IGNORECASE,
 )
+# The portal form submits a day by posting approval=requested. "approval" alone is also part of every draft.
+APPROVAL_VALUE_RE = re.compile(r"request|approv|submit|grant|accept|eingereicht|freig", re.IGNORECASE)
 
 # Janitorial work only; "Bremssattel gereinigt" is a technical activity and must not match.
 _PLACE = r"(?:werkstatt\w*|halle\w*|hof\w*|(?:hallen|werkstatt)?boden|böden|sozialr[aä]um\w*|arbeitspl[aä]tz\w*|hebebühnen?\w*)"
@@ -817,6 +831,8 @@ def _json_submits(value) -> bool:
             # {"released": false} is an ordinary draft; any truthy value is not.
             if SUBMIT_RE.search(str(k)) and v not in (None, False, 0, "", "0", "false", [], {}):
                 return True
+            if "approval" in str(k).lower() and (v is True or APPROVAL_VALUE_RE.search(str(v))):
+                return True
             if _json_submits(v):
                 return True
         return False
@@ -832,6 +848,17 @@ def _json_submits(value) -> bool:
     return False
 
 
+def _form_fields(text: str) -> dict[str, list[str]]:
+    """Fields of a multipart or urlencoded body; empty if the body is neither."""
+    pairs = re.findall(r'name="([^"]*)"[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*\r?\n(.*?)\r?\n--', text, re.DOTALL)
+    if not pairs and re.match(r"[^\s=&]+=", text):
+        pairs = parse_qsl(text, keep_blank_values=True)
+    fields: dict[str, list[str]] = {}
+    for k, v in pairs:
+        fields.setdefault(k, []).append(v)
+    return fields
+
+
 def is_submission(method: str, url: str, body: bytes | None) -> bool:
     if method.upper() not in ("POST", "PUT", "PATCH", "DELETE"):
         # Links such as /tag/5/freigeben would submit through a plain GET.
@@ -843,7 +870,11 @@ def is_submission(method: str, url: str, body: bytes | None) -> bool:
     try:
         return _json_submits(json.loads(text))
     except ValueError:
-        return bool(SUBMIT_RE.search(text) or SUBMIT_RE.search(unquote_plus(text)))
+        pass
+    fields = _form_fields(text)
+    if fields:
+        return any(_json_submits({k: v}) for k, values in fields.items() for v in values)
+    return bool(SUBMIT_RE.search(text) or SUBMIT_RE.search(unquote_plus(text)))
 
 
 # Capture-phase listener: matching buttons and forms are dead for scripts and for the mouse.
@@ -852,16 +883,20 @@ DOM_GUARD_JS = """
   const re = new RegExp(%s, 'i');
   const hit = el => el && re.test([el.innerText, el.value, el.id, el.name, el.title,
       el.getAttribute && el.getAttribute('aria-label'), el.getAttribute && el.getAttribute('href'),
-      el.getAttribute && el.getAttribute('formaction')].filter(x => typeof x === 'string').join(' '));
+      el.getAttribute && el.getAttribute('formaction'), el.getAttribute && el.getAttribute('data-infinity-id')].filter(x => typeof x === 'string').join(' '));
   const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); console.warn('[GUARD] blocked'); };
   for (const type of ['pointerdown', 'mousedown', 'click'])
     window.addEventListener(type, e => {
       const el = e.target.closest && e.target.closest('button, a, input[type=submit], input[type=button], [role=button]');
       if (hit(el)) stop(e);
     }, true);
-  window.addEventListener('submit', e => { if (hit(e.submitter) || re.test(e.target.action || '')) stop(e); }, true);
+  const requested = form => [...form.querySelectorAll('input[name*=approval], [data-infinity-id=approval]')]
+      .some(i => new RegExp(%s, 'i').test(i.value || ''));
+  window.addEventListener('submit', e => {
+    if (hit(e.submitter) || re.test(e.target.getAttribute('action') || '') || requested(e.target)) stop(e);
+  }, true);
 })();
-""" % json.dumps(SUBMIT_RE.pattern)
+""" % (json.dumps(SUBMIT_RE.pattern), json.dumps(APPROVAL_VALUE_RE.pattern))
 
 SAVE_LABEL_RE = re.compile(r"(als\s+)?entwurf(\s+speichern)?|speichern(\s+als\s+entwurf)?", re.IGNORECASE)
 
@@ -877,7 +912,9 @@ STATE_TEXT_JS = """root => {
     if (n.nodeType === 3) { if (n.textContent.trim()) out.push(n.textContent.trim()); return; }
     if (n.nodeType !== 1) return;
     if (n.tagName === 'SELECT') { const o = n.options[n.selectedIndex]; if (o) out.push(o.text.trim()); return; }
-    if (['BUTTON', 'SCRIPT', 'STYLE', 'TEXTAREA', 'TEMPLATE', 'NOSCRIPT'].includes(n.tagName)) return;
+    if (['BUTTON', 'SCRIPT', 'STYLE', 'TEXTAREA', 'TEMPLATE', 'NOSCRIPT', 'HEADER', 'FOOTER', 'NAV'].includes(n.tagName)) return;
+    const radio = n.querySelector(':scope > input[type=radio]');  // unselected status options are not a state
+    if (radio && !radio.checked) return;
     if (n.getClientRects().length === 0 && getComputedStyle(n).display !== 'contents') return;
     n.childNodes.forEach(walk);
   };
@@ -918,6 +955,7 @@ class Portal:
         self.sel = cfg["selectors"]
         self.blocked: list[str] = []
         self.page = None
+        self.logging_in = False
 
     def check_stop(self):
         if self.stop_event.is_set():
@@ -932,7 +970,7 @@ class Portal:
     async def step(self):
         await self.sleep(float(self.cfg["pause_between_steps_ms"]) / 1000)
 
-    async def open(self, portal_only_guard: bool = False):
+    async def open(self):
         from playwright.async_api import async_playwright
 
         self._pw = await async_playwright().start()
@@ -954,8 +992,8 @@ class Portal:
 
         async def guard(route):
             req = route.request
-            # During the manual login only the portal itself is filtered, so SSO keeps working.
-            in_scope = not portal_only_guard or urlsplit(req.url).hostname == portal_host
+            # During a manual login only the portal itself is filtered, so SSO keeps working.
+            in_scope = not self.logging_in or urlsplit(req.url).hostname == portal_host
             if in_scope and is_submission(req.method, req.url, req.post_data_buffer):
                 self.blocked.append(req.url)
                 self.log(f"[GUARD] blocked {req.method} {req.url.split('?')[0]}")
@@ -979,7 +1017,7 @@ class Portal:
         self.check_stop()
         label = await locator.evaluate(
             "e => [e.innerText, e.value, e.id, e.name, e.title, e.getAttribute('aria-label'), "
-            "e.getAttribute('href')].filter(x => typeof x === 'string').join(' ')")
+            "e.getAttribute('data-infinity-id'), e.getAttribute('href')].filter(x => typeof x === 'string').join(' ')")
         if SUBMIT_RE.search(label):
             raise PortalError(f"guard refused to click '{label.strip()[:60]}'")
         await locator.click()
@@ -991,23 +1029,36 @@ class Portal:
         return [x for x in await self.page.locator(selector).all() if await x.is_visible()]
 
     # -- navigation --------------------------------------------------------
+    async def logged_in(self) -> bool:
+        """#mainwrapper also exists on the public 404 page, so look for the login link instead."""
+        if urlsplit(self.page.url).hostname != urlsplit(self.cfg["calendar_url"]).hostname:
+            return False
+        if not await self.page.locator(self.sel["main"]).count() or await self.visible("input[type=password]"):
+            return False
+        return not await self.page.locator("a[href='/login/'], a[href='/login']").count()
+
     async def goto_calendar(self):
         await self.page.goto(self.cfg["calendar_url"], wait_until="domcontentloaded")
-        host = urlsplit(self.cfg["calendar_url"]).hostname
-        started = time.monotonic()
-        announced = False
-        while True:
-            on_portal = urlsplit(self.page.url).hostname == host
-            if on_portal and await self.page.locator(self.sel["main"]).count() \
-                    and not await self.visible("input[type=password]"):
-                return
-            waited = time.monotonic() - started
-            if waited > float(self.cfg["login_wait_s"]):
-                raise PortalError("calendar not reachable - log in first (button 'Log in')")
-            if not announced and waited > 5:
-                self.log("[!] Not logged in. Complete the login in the browser window; the run then continues.")
-                announced = True
-            await self.sleep(0.5)
+        if await self.logged_in():
+            return
+        self.logging_in = True
+        try:
+            parts = urlsplit(self.cfg["calendar_url"])
+            await self.page.goto(f"{parts.scheme}://{parts.netloc}/login/", wait_until="domcontentloaded")
+            self.log("[!] Not logged in. Complete the login in the browser window; the run then continues.")
+            deadline = time.monotonic() + float(self.cfg["login_wait_s"])
+            while True:
+                try:
+                    if await self.logged_in():
+                        break
+                except PlaywrightError:
+                    pass  # page is navigating
+                if time.monotonic() > deadline:
+                    raise PortalError("not logged in")
+                await self.sleep(0.5)
+        finally:
+            self.logging_in = False
+        await self.page.goto(self.cfg["calendar_url"], wait_until="domcontentloaded")
 
     async def _shown_month(self) -> tuple[int, int] | None:
         text = await self.page.locator(self.sel["main"]).first.inner_text()
@@ -1053,8 +1104,15 @@ class Portal:
     async def state_text(self) -> str:
         return await self.page.locator(self.sel["main"]).first.evaluate(STATE_TEXT_JS)
 
+    async def approval_requested(self) -> bool:
+        values = await self.page.locator("input[name*='approval'], [data-infinity-id='approval']").evaluate_all(
+            "els => els.map(e => e.value || '')")
+        return any(APPROVAL_VALUE_RE.search(v) for v in values)
+
     async def inspect(self, check_closed: bool = True) -> DayState:
         text = await self.state_text()
+        if check_closed and await self.approval_requested():
+            return DayState("closed", "submitted or approved")
         if check_closed and (m := CLOSED_RE.search(text)):
             return DayState("closed", m[1])
         m = COUNTER_RE.search(text)
@@ -1084,9 +1142,30 @@ class Portal:
             # insert_text sends no key codes, so Y/Z and umlauts do not depend on the layout.
             await self.page.keyboard.insert_text(value)
         await loc.dispatch_event("change")
+        await loc.blur()  # closes the portal's time picker
         actual = normalize_text(await loc.evaluate(READ_VALUE_JS))
         if actual != value:
             raise PortalError(f"field shows '{actual[:40]}' instead of '{value[:40]}'")
+        await self.step()
+
+    async def _set_status(self, wanted: str):
+        controls = await self.page.locator(self.sel["status"]).all()
+        if not controls:
+            raise PortalError("status field not found (check the selectors)")
+        if await controls[0].evaluate("e => e.tagName") == "SELECT":
+            options = await controls[0].evaluate("e => [...e.options].map(o => o.value)")
+            if wanted in options:
+                await controls[0].select_option(value=wanted)
+        else:
+            options = [await c.evaluate("e => e.value") for c in controls]
+            if wanted in options:
+                # The radios sit in a collapsed dropdown, so they are triggered directly.
+                radio = controls[options.index(wanted)]
+                await radio.evaluate("e => e.click()")
+                if not await radio.is_checked():
+                    raise PortalError(f"status '{wanted}' could not be selected")
+        if wanted not in options:
+            raise PortalError(f"status value '{wanted}' not offered; portal has {options}")
         await self.step()
 
     async def fill_day(self, slots: DaySlots, plan: DayReportPlan):
@@ -1103,15 +1182,7 @@ class Portal:
             raise PortalError(f"day already contains text ({state.reason}); not overwritten")
 
         if self.sel["status"]:
-            status = await self.visible(self.sel["status"])
-            if not status:
-                raise PortalError("status field not found (check the selectors)")
-            wanted = self.cfg["status_values"][slots.status_key]
-            options = await status[0].evaluate("e => [...e.options].map(o => o.value)")
-            if wanted not in options:
-                raise PortalError(f"status value '{wanted}' not offered; portal has {options}")
-            await status[0].select_option(value=wanted)
-            await self.step()
+            await self._set_status(self.cfg["status_values"][slots.status_key])
 
         while len(fields := await self.visible(self.sel["activity"])) < len(plan.rows):
             add = await self.visible(self.sel["add_row"])
@@ -1134,8 +1205,10 @@ class Portal:
         await self._save_draft()
 
     async def _save_draft(self):
-        # Allowlist, not blocklist: the whole label has to mean "save draft".
-        buttons = []
+        if await self.approval_requested():
+            raise PortalError("the form is set to request approval; not saved")
+        # Allowlist, not blocklist: the known save button or a label that means exactly "save draft".
+        buttons = [(-1, i, b) for i, b in enumerate(await self.visible(self.sel["save"]))]
         for b in await self.visible("button, input[type=submit], input[type=button], a[role=button]"):
             label = normalize_text(await b.evaluate("e => e.innerText || e.value || ''"))
             if SAVE_LABEL_RE.fullmatch(label):
@@ -1172,6 +1245,8 @@ class Portal:
     async def verify_saved(self, d: date):
         """Re-opens the day and reads the result back from the portal."""
         await self.open_day(d)
+        if await self.approval_requested():
+            raise SubmissionDetected(f"{d.isoformat()} is marked as submitted after saving")
         text = await self.state_text()
         m = re.search(r"\b(Freigegeben|Eingereicht|Fertig zur Freigabe|In Überprüfung)\b", text, re.IGNORECASE)
         if m:
@@ -1209,7 +1284,8 @@ class Engine:
 
     async def run_login(self):
         portal = self._portal()
-        await portal.open(portal_only_guard=True)
+        portal.logging_in = True
+        await portal.open()
         try:
             await portal.page.goto(self.cfg["login_url"])
             self.log("[!] Log in (tick 'Angemeldet bleiben'), open the Berichtsheft once, then close the window.")

@@ -24,10 +24,14 @@ PyInstaller run, copy them yourself. Chromium is taken from a `browsers` folder 
 1. **Log in**: complete the Vogel Lernwelt login in the browser window, open the Berichtsheft, close the window.
 2. **Export selector report** (API & Formatting): open an empty day, click `Bearbeiten`, close the window.
    `selector_report.json` lists element ids, names, button labels and status options, but no field contents.
-   Every selector should have at least one match. Correct the selectors and status values in the same tab if not.
-   Only `#mainwrapper`, `#edit_button`, `activity_edit*`, the `X/1275` counter, `half-school` and `full-present` come
-   from the specification. The other selectors and `full-school` are assumptions. A wrong one stops the day
-   with an error before anything is saved.
+   `activity`, `duration` and `status` need at least one match; correct the selectors in the same tab if not.
+   What the defaults are based on:
+   - project specification: `#mainwrapper`, `#edit_button`, `activity_edit*`, the `X/1275` counter
+   - the portal's public `activity.min.js`: `description_N`, `duration_N`, `department_N`, `presence`,
+     `btn-add-activity`, `btn-save__close`, `btn-save__request`
+   - assumptions: day titles, calendar links, month navigation, `duration_edit*`, `department_edit*`
+
+   A selector that does not match stops the day with an error before anything is saved.
 3. Set "Maximum drafts per run" to 1, run **Start**, and compare that day in the portal.
 
 ## Daily use
@@ -51,10 +55,11 @@ PyInstaller run, copy them yourself. Chromium is taken from a `browsers` folder 
 
 | Topic | Behaviour |
 |---|---|
-| Submission | Blocked by a button allowlist, a DOM listener and network interception of POST/PUT/PATCH/DELETE. An inactive flag such as `"released": false` is still a draft. If a day shows a submitted state after saving, the run stops. |
+| Submission | The portal submits a day by posting `approval=requested`. This and the keywords Freigabe, Einreichen, Überprüfung, release and submit_for_approval are blocked by a button allowlist, a DOM listener and network interception of POST/PUT/PATCH/DELETE. An inactive flag such as `"released": false` is still a draft. If a day shows a submitted state after saving, the run stops. |
 | Facts | Each generated row must cite a note. Rows without a valid note and figures that are not in the notes are rejected. After three rejections the notes are used verbatim. This check does not judge meaning, so read each draft. |
 | Existing entries | Never overwritten, also with "Verify portal before fill" off. |
 | School days | `fes_11bm09_plan.json` (Schedule tab) wins inside its school year. Otherwise: Ferien, then Tuesday KW parity and school Fridays. |
+| Bewegliche Ferientage | Set by each school and not included. Add them as excluded dates or through the school plan. |
 | Holidays | Public holidays in Hessen. 24.12. and 31.12. are not public holidays, but are treated as company-closed. |
 | "Work in Hessen Ferien" off | All weekdays in the Ferien are skipped. |
 | "Skip Berufsschule days" | Skips full school days. Half school days stay, because they contain workshop hours. |

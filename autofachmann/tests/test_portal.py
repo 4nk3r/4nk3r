@@ -139,3 +139,98 @@ def test_submission_is_blocked_everywhere(env):
 
     asyncio.run(attack())
     assert not portal.writes()
+
+
+def test_classic_form(env):
+    portal, _, cfg, run = env
+    portal.classic = True
+    log = run()
+    assert "3 draft(s) saved" in log, log
+    assert portal.days[TUE] == {"status": "half-school", "state": "Entwurf", "rows": [
+        {"text": "LF 6 Zündanlage", "dur": "04:00", "dep": "Berufsschule"},
+        {"text": "Bremsbeläge vorne erneuert", "dur": "02:00", "dep": "Werkstatt"},
+        {"text": "Ölwechsel, zyklische Prüfung übernommen", "dur": "02:00", "dep": "Werkstatt"}]}
+
+
+def test_classic_requested_day_is_closed(env):
+    portal, _, _, run = env
+    portal.classic = True
+    portal.days = {d: {"rows": [], "status": "full-present", "state": "requested"} for d in (TUE, WED, THU)}
+    assert run().count("closed: submitted or approved") == 3
+    assert not portal.writes()
+
+
+def test_classic_submission_is_blocked(env):
+    portal, stores, cfg, _ = env
+    portal.classic = True
+
+    async def attack():
+        p = af.Portal(cfg, stores, print, threading.Event(), headless=True)
+        await p.open()
+        try:
+            await p.open_day(date(2026, 11, 11))
+            button = p.page.locator("[data-infinity-id='btn-save__request']")  # label "Fertig" is harmless
+            with pytest.raises(af.PortalError):
+                await p.click(button)
+            await button.click()
+            await p.page.evaluate("request()")  # skips the button: submit listener
+            assert not p.blocked
+            await p.page.evaluate("document.querySelector('form').submit()")  # no submit event: network guard
+            await asyncio.sleep(0.5)
+            assert len(p.blocked) == 1
+        finally:
+            await p.close()
+
+    asyncio.run(attack())
+    assert not portal.writes()
+
+
+def test_logged_out_portal_is_detected(env):
+    portal, _, cfg, run = env
+    portal.logged_in, cfg["login_wait_s"] = False, 1
+    with pytest.raises(af.PortalError, match="not logged in"):
+        run()
+    assert portal.login_visits == 1 and not portal.writes()
+
+
+def test_run_continues_after_manual_login(env):
+    portal, _, cfg, run = env
+    portal.logged_in, cfg["login_wait_s"] = False, 15
+
+    threading.Timer(3, lambda: setattr(portal, "logged_in", True)).start()
+    # The user finishes the login in the window and lands on the portal again.
+    original = af.Portal.logged_in
+
+    async def returned(self):
+        if portal.logged_in and self.page.url.endswith("/login/"):
+            await self.page.goto(portal.url)
+        return await original(self)
+    af.Portal.logged_in = returned
+    try:
+        assert "3 draft(s) saved" in run()
+    finally:
+        af.Portal.logged_in = original
+
+
+@pytest.mark.parametrize("task", ["run_login", "run_inspect"])
+def test_manual_window_tasks_end_when_closed(env, monkeypatch, task):
+    portal, stores, cfg, run = env
+    portal.classic = True
+    cfg["login_url"] = cfg["calendar_url"] = f"{portal.url}/tag/{WED}"
+    original = af.Portal.open
+
+    async def open_then_close(self):
+        await original(self)
+
+        async def close():
+            await asyncio.sleep(3)
+            for p in list(self.ctx.pages):
+                await p.close()
+        self.closer = asyncio.create_task(close())
+    monkeypatch.setattr(af.Portal, "open", open_then_close)
+    run(task)
+    if task == "run_inspect":
+        report = stores.read("selector_report.json", {})
+        assert report["matches"]["activity"] == 1 and report["matches"]["status"] == 5
+        assert "Bremsen" not in str(report)
+    assert not portal.writes()
