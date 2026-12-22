@@ -9,24 +9,28 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 
 ## Inhalt
 
-- 14 Werkstattaufträge mit 37 Fehlerursachen; die Ursache wechselt bei jedem Start
-- 14 Prüfmittel: Multimeter, Stromzange, 2-Kanal-Oszilloskop, Diagnosetester, Batterietester, Kraftstoffmanometer, Kompressionsprüfer, Druckverlusttester, Abgastester, Nebelmaschine, Infrarotthermometer, Rollenbremsprüfstand, Bremsenmaße, Bremsflüssigkeitstester
+- 9 Fahrzeuge von 1988 bis 2022: Vergaser, KE-Jetronic, Mono-Motronic, Saugrohreinspritzung (4 und 6 Zylinder), Direkteinspritzung bis 350 bar, Common-Rail-Diesel; Front-, Heck- und Allradantrieb; ohne Kat bis Euro 6d. Dazu ein 400-V-Elektrofahrzeug
+- 21 Werkstattaufträge mit 56 Fehlerursachen; die Ursache wechselt bei jedem Start
+- 17 Prüfmittel: Stroboskop, Endoskop, Injektor-Rücklaufmenge, Multimeter, Stromzange, 2-Kanal-Oszilloskop, Diagnosetester, Batterietester, Kraftstoffmanometer, Kompressionsprüfer, Druckverlusttester, Abgastester, Nebelmaschine, Infrarotthermometer, Rollenbremsprüfstand, Bremsenmaße, Bremsflüssigkeitstester
 - Hochvolt-Arbeitsplatz: Freischalten, Spannungsprüfer, Isolationsmessung
 - Fehlerlabor, Prüfungsmodus, Bewertung mit Messprotokoll und Übungsrechnung
-- 15 Lernthemen, 10 animierte Lehrfilme, 37 Übungsfragen, Glossar
+- 22 Lernthemen, 12 animierte Lehrfilme, 51 Übungsfragen, Glossar
 
 ## Aufbau
 
 | Datei | Aufgabe |
 | --- | --- |
 | `js/circuit.js` | Netzwerklöser (Knotenpotentialverfahren) |
+| `js/vehicles.js` | Fahrzeugdaten und Bauart |
 | `js/car.js` | Bordnetz, Motor, Kühlung, Abgas, Bremse, Eigendiagnose |
 | `js/signals.js` | Zeitsignale für das Oszilloskop |
 | `js/ev.js` | Hochvoltfahrzeug |
 | `js/faults.js` | Fehler, Bauteile, Aufträge, Fehlercodes |
 | `js/tools.js` | Prüfmittel |
 | `js/schematic.js`, `js/scene.js` | Stromlaufpläne, Fahrzeugansichten |
-| `js/lessons.js`, `js/films.js` | Lernmaterial |
+| `js/hotspots.js`, `img/` | erzeugte Trefferflächen und Renderbilder |
+| `render/` | Blender-Skripte für alle Bilder |
+| `js/lessons.js`, `js/lessons2.js`, `js/films.js` | Lernmaterial |
 | `js/app.js` | Ablauf, Bewertung, Ansichten |
 
 Neuer Fehler: Eintrag in `K.FAULTS` (Parameteränderung in `apply`) und im Auftrag unter `faults` ergänzen. Messwerte ergeben sich aus der Rechnung.
@@ -34,9 +38,21 @@ Neuer Fehler: Eintrag in `K.FAULTS` (Parameteränderung in `apply`) und im Auftr
 ## Tests
 
 ```bash
-node --test kfz-simulator/test/physics.test.js
+node --test kfz-simulator/test/*.test.js
+```
+
+## Bilder neu erzeugen
+
+Benötigt Python 3.13 mit `bpy`, `numpy`, `pillow`, `opencv-python-headless`. Beispiel für ein Fahrzeug:
+
+```bash
+python render/engine.py golf2 ausgabe
+```
+
+```bash
+python render/build_assets.py ausgabe .
 ```
 
 ## Grenzen
 
-Fahrzeug, Sollwerte und Preise sind fiktiv. Der Motor ist ein Mittelwertmodell. Die AU-Orientierungswerte für Ottomotoren stammen aus Sekundärquellen. Die Simulation ersetzt keine Unterweisung und keine Hochvolt-Qualifikation nach DGUV Information 209-093.
+Hubraum, Leistung, Drehmoment, Antrieb und Abgasnorm der Fahrzeuge folgen veröffentlichten Daten. Prüf- und Sollwerte, Schaltpläne und Preise sind Übungswerte. Der Motor ist ein Mittelwertmodell. Die Motorräume sind didaktisch angeordnet und keine maßstäbliche Wiedergabe. Kein Hersteller ist beteiligt. Die Simulation ersetzt keine Unterweisung und keine Hochvolt-Qualifikation nach DGUV Information 209-093.

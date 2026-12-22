@@ -6,8 +6,9 @@
     set(k, v) { try { localStorage.setItem('kfz.' + k, JSON.stringify(v)); } catch { /* Speicher gesperrt: nur Sitzung */ } },
   };
   K.store = store;
+  K.V = K.VEHICLES.astra; // aktuelles Fahrzeug, von der Ablaufsteuerung gesetzt
   K.lang = store.get('lang', 'ru');
-  K.T = (x) => (x == null ? '' : typeof x === 'object' ? x[K.lang] ?? x.de : String(x));
+  K.T = (x) => (typeof x === 'function' ? K.T(x(K.V)) : x == null ? '' : typeof x === 'object' ? x[K.lang] ?? x.de : String(x));
   K.L = (de, ru) => (K.lang === 'ru' ? ru : de);
   K.fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d).replace('-', '−').replace('.', ',') : '–');
   K.$ = (s, r = document) => r.querySelector(s);

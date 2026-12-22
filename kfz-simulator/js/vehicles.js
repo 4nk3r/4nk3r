@@ -1,0 +1,44 @@
+/* Fahrzeuge. Hubraum, Leistung, Drehmoment, Antrieb und Abgasnorm entsprechen Herstellerangaben;
+   Prüf- und Sollwerte (Drücke, Widerstände, Zündzeitpunkt) sind Übungswerte dieses Simulators. */
+(function (G) {
+  const K = (G.KFZ = G.KFZ || {});
+  const t = (de, ru) => ({ de, ru });
+  const base = {
+    fuel: 'otto', cyl: 4, firing: [1, 3, 4, 2], asp: 'na', pmax: 98, ign: 'cop', ckp: 'ind', cmp: true, load: 'maf', inj: 'cyl', injR: 12.4, injQ: 3.2,
+    o2: 2, kat: 0.985, pump: 'el', pLow: 3.8, hp: 0, can: true, bcm: true, obd: 'obd2', abs: 'active', rear: 'disc', drive: 'fwd',
+    gen: 180, ah: 60, cca: 680, starter: 1, idle: 780, comp: 13.6, dynoRpm: 3000, zzp: null, disc: [25, 22, 10, 8], limCO: [0.3, 0.2],
+  };
+  const V = {
+    golf2: { n: 'VW Golf II 1.6', make: 'Volkswagen', y: 1988, ez: '03/1988', cc: 1595, kw: 55, nm: 125, rpmP: 5000, mass: 965, km: 214300, euro: t('ohne Kat, vor Euro 1', 'без катализатора, до Euro 1'),
+      mix: 'carb', sys: t('Registervergaser mit Startautomatik', 'Двухкамерный карбюратор с автоматом пуска'), ign: 'dist', ckp: 'none', cmp: false, load: 'venturi', inj: 'none', o2: 0, kat: 0, pump: 'mech', pLow: 0.25, can: false, bcm: false, obd: 'none', abs: 'none', rear: 'drum',
+      gen: 65, ah: 45, cca: 400, starter: 0.9, idle: 880, comp: 11.5, zzp: 18, disc: [12, 10, 180.2, 181], limCO: [3.5, null], color: '#9c1f1f', era: '80' },
+    w124: { n: 'Mercedes-Benz 230 E (W 124)', make: 'Mercedes-Benz', y: 1989, ez: '10/1989', cc: 2299, kw: 97, nm: 198, rpmP: 5100, mass: 1390, km: 287600, euro: t('geregelter 3-Wege-Kat, vor Euro 1', 'регулируемый трёхкомпонентный катализатор, до Euro 1'),
+      mix: 'ke', sys: t('KE-Jetronic (mechanisch-elektronisch)', 'KE-Jetronic (механико-электронный впрыск)'), ign: 'dist', cmp: false, load: 'plate', inj: 'ke', o2: 1, pLow: 5.4, can: false, bcm: false, obd: 'none', abs: 'passive', drive: 'rwd', ovp: true,
+      gen: 70, ah: 62, cca: 520, starter: 1.05, idle: 750, comp: 12.5, zzp: 12, disc: [12, 10, 9, 7.3], limCO: [0.5, 0.3], color: '#1d2b45', era: '80' },
+    golf3: { n: 'VW Golf III 1.8', make: 'Volkswagen', y: 1993, ez: '05/1993', cc: 1781, kw: 66, nm: 145, rpmP: 5500, mass: 1090, km: 198400, euro: t('Euro 1', 'Euro 1'),
+      mix: 'mono', sys: t('Zentraleinspritzung (Mono-Motronic)', 'Центральный впрыск (Mono-Motronic)'), ign: 'dist', ckp: 'none', cmp: false, load: 'alphaN', inj: 'mono', injR: 1.4, injQ: 7, o2: 1, pLow: 1.0, can: false, bcm: false, obd: 'kline', abs: 'none', rear: 'drum',
+      gen: 70, ah: 44, cca: 400, starter: 0.95, idle: 850, comp: 12, zzp: 6, disc: [12, 10, 180.3, 181], limCO: [0.5, 0.3], color: '#0e5a4a', era: '90' },
+    e46: { n: 'BMW 320i (E46)', make: 'BMW', y: 2002, ez: '09/2002', cc: 2171, kw: 125, nm: 210, rpmP: 6100, mass: 1470, km: 176900, euro: t('Euro 4', 'Euro 4'),
+      mix: 'mpi', sys: t('Sequenzielle Saugrohreinspritzung, Reihensechszylinder', 'Последовательный распределённый впрыск, рядная шестёрка'), cyl: 6, firing: [1, 5, 3, 6, 2, 4], ckp: 'hall', load: 'maf', pLow: 3.5, drive: 'rwd', gen: 120, ah: 70, cca: 640, starter: 1.2, idle: 700, comp: 13, disc: [22, 20.4, 19, 17.4], injQ: 2.8, color: '#aeb4b9', era: '00' },
+    a4: { n: 'Audi A4 2.0 TFSI quattro (B8)', make: 'Audi', y: 2010, ez: '04/2010', cc: 1984, kw: 155, nm: 350, rpmP: 4300, mass: 1570, km: 163200, euro: t('Euro 5', 'Euro 5'),
+      mix: 'di', sys: t('Benzin-Direkteinspritzung, Turbolader', 'Непосредственный впрыск бензина, турбо'), asp: 'turbo', pmax: 215, hp: 150, hpIdle: 50, injR: 1.5, injQ: 5.2, pLow: 5, load: 'maf', drive: 'awd', awd: t('permanenter Allrad, selbstsperrendes Mitteldifferenzial', 'постоянный полный привод, самоблокирующийся межосевой дифференциал'), gen: 150, ah: 80, cca: 760, starter: 1.1, idle: 740, comp: 12.5, disc: [25, 23, 12, 10], color: '#2a2e33', era: '10' },
+    astra: { n: 'Opel Astra J 1.4 Turbo', make: 'Opel', y: 2012, ez: '06/2012', cc: 1364, kw: 103, nm: 200, rpmP: 4900, mass: 1395, km: 128400, euro: t('Euro 5', 'Euro 5'),
+      mix: 'mpi', sys: t('Saugrohreinspritzung, Turbolader', 'Распределённый впрыск, турбо'), asp: 'turbo', pmax: 180, disc: [25, 22, 10, 8], color: '#e7e9ea', era: '10' },
+    focus: { n: 'Ford Focus 1.0 EcoBoost', make: 'Ford', y: 2016, ez: '03/2016', cc: 998, kw: 92, nm: 170, rpmP: 6000, mass: 1279, km: 91700, euro: t('Euro 6', 'Euro 6'),
+      mix: 'di', sys: t('Benzin-Direkteinspritzung, Dreizylinder-Turbo', 'Непосредственный впрыск, трёхцилиндровый турбо'), cyl: 3, firing: [1, 2, 3], ckp: 'hall', asp: 'turbo', pmax: 215, hp: 150, hpIdle: 60, injR: 1.5, injQ: 4.2, pLow: 4.5, load: 'map', gen: 150, ah: 60, cca: 590, starter: 0.9, idle: 850, comp: 12.5, disc: [23, 21, 11, 9], color: '#1557a8', era: '10' },
+    octavia: { n: 'Škoda Octavia Combi 2.0 TDI 4x4', make: 'Škoda', y: 2016, ez: '11/2016', cc: 1968, kw: 110, nm: 340, rpmP: 3500, mass: 1458, km: 142800, euro: t('Euro 6', 'Euro 6'),
+      fuel: 'diesel', mix: 'cr', sys: t('Common-Rail-Diesel, Turbolader, AGR, Partikelfilter', 'Дизель Common Rail, турбо, EGR, сажевый фильтр'), ign: 'glow', ckp: 'hall', asp: 'turbo', pmax: 235, hp: 1800, hpIdle: 280, injR: 0.4, injQ: 9, pLow: 5, o2: 1, kat: 0.97, dpf: true, drive: 'awd', awd: t('Allradantrieb mit elektronisch geregelter Lamellenkupplung', 'полный привод с электронно управляемой многодисковой муфтой'), haldex: true,
+      gen: 150, ah: 70, cca: 760, starter: 1.7, idle: 830, comp: 28, dynoRpm: 2500, disc: [25, 22, 10, 8], limCO: null, limPN: 250000, color: '#6b7378', era: '10' },
+    golf8: { n: 'VW Golf 8 1.5 eTSI', make: 'Volkswagen', y: 2022, ez: '02/2022', cc: 1498, kw: 110, nm: 250, rpmP: 5000, mass: 1366, km: 38600, euro: t('Euro 6d-ISC-FCM', 'Euro 6d-ISC-FCM'),
+      mix: 'di', sys: t('Direkteinspritzung bis 350 bar, Turbo, 48-V-Mildhybrid, Ottopartikelfilter', 'Непосредственный впрыск до 350 бар, турбо, мягкий гибрид 48 В, бензиновый сажевый фильтр'), ckp: 'hall', asp: 'turbo', pmax: 200, hp: 350, hpIdle: 100, injR: 1.3, injQ: 5, pLow: 4.5, load: 'map', gpf: true, mhev: true, gen: 190, ah: 59, cca: 640, starter: 1, idle: 760, comp: 12.5, disc: [25, 23, 10, 8], color: '#c9a21a', era: '20' },
+  };
+  for (const id in V) {
+    const v = (V[id] = { ...base, ...V[id], id }); v.vd = v.cc / 1000; v.boost = v.asp === 'turbo';
+    const y = +v.ez.slice(3), m = +v.ez.slice(0, 2);
+    v.huB = y >= 2012 ? 58 : y >= 1991 ? 50 : 48; v.huF = y >= 1991 ? 16 : 15; // HU-Bremsenrichtlinie, Anlage 1
+    v.pre2002 = y < 2002 || (y === 2002 && m < 7);
+    v.last = v.cyl; v.stoich = v.fuel === 'diesel' ? 14.5 : 14.7;
+  }
+  K.VEHICLES = V;
+  K.DRIVE = { fwd: t('Frontantrieb', 'передний привод'), rwd: t('Heckantrieb', 'задний привод'), awd: t('Allradantrieb', 'полный привод') };
+})(globalThis);

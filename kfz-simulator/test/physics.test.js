@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert');
-for (const f of ['circuit', 'car', 'faults', 'ev', 'signals']) require('../js/' + f + '.js');
-const { Car, Net, FAULTS, JOBS, COMPONENTS, DTC, Ev, repair, swap } = globalThis.KFZ;
+for (const f of ['circuit', 'vehicles', 'car', 'faults', 'ev', 'signals']) require('../js/' + f + '.js');
+const { Car, Net, FAULTS, JOBS, COMPONENTS, DTC, Ev, VEHICLES, repair, swap, faultsFor, nodeU, clamps, sig } = globalThis.KFZ;
 const run = (c, s, dt = 0.05) => { for (let i = 0; i < s / dt; i++) c.step(dt); return c; };
 const start = (c) => { c.key = 2; run(c, 2.5); c.key = 1; return run(c, 1); };
 const near = (a, b, tol, m) => assert.ok(Math.abs(a - b) <= tol, `${m || ''} ist ${a}, soll ${b} ± ${tol}`);
@@ -79,21 +79,49 @@ test('CAN', () => {
   const c = new Car(['canGnd']); c.batDisc = true; assert.ok(ohm(c, 'OBD:14', 'OBD:4') < 2);
 });
 test('Bremse', () => {
-  const z = (c, F) => c.brakes(F, 0).reduce((a, b) => a + b) * 1000 / (Car.MASS * 9.81) * 100, un = (a, b) => Math.abs(a - b) / Math.max(a, b) * 100;
+  const z = (c, F) => c.brakes(F, 0).reduce((a, b) => a + b) * 1000 / (1395 * 9.81) * 100, un = (a, b) => Math.abs(a - b) / Math.max(a, b) * 100;
   const h = new Car(), k = new Car(['caliper']), d = new Car(['discs']); assert.ok(z(h, 230) > 58, z(h, 230)); 
   const b = k.brakes(200, 0); assert.ok(un(b[2], b[3]) > 25); assert.ok(k.brakes(0, 0)[3] > 0.3); const e = h.brakes(200, 0); assert.ok(un(e[2], e[3]) < 10); assert.ok(z(d, 230) < z(h, 230) * 0.85);
-  const p = h.brakes(0, 1); assert.ok((p[2] + p[3]) * 1000 / (Car.MASS * 9.81) > 0.16);
+  const p = h.brakes(0, 1); assert.ok((p[2] + p[3]) * 1000 / (1395 * 9.81) > 0.16);
 });
 test('ABS', () => { const c = new Car(['absSensor']); c.key = 1; run(c, 2); assert.ok(dU(c, 'WHL:2h', 'BAT-') < 0.1); near(dU(c, 'WHR:2h', 'BAT-'), 0.8, 0.15); assert.ok(c.dtc.has('C0045')); });
 test('Hochvolt', () => {
   const e = new Ev('hvComp'); assert.ok(e.iso() < Ev.limit(396)); e.off.add('ekv'); assert.ok(e.iso() > 1e6);
   e.plugOut = true; for (let i = 0; i < 100; i++) e.step(1); assert.ok(e.dc < 60 && e.dc > 5);
 });
-test('jede Störung ist behebbar, danach ohne neue Fehlercodes', () => {
-  for (const j of JOBS) for (const f of j.faults) {
-    if (j.hv) continue; const c = new Car([f], { Tc: 88 }); let [p, a] = FAULTS[f].fix.split(':');
-    if (p === 'coil') { p = 'C3'; a = 'replace'; } if (p === 'inj') { p = 'INJ2'; a = 'replace'; }
-    assert.ok(COMPONENTS[p].a.some((x) => x[0] === a), f); assert.equal(repair(c, p, a), f); c.clearDtc(); c.soc = 0.9; start(c); run(c, 20); assert.equal(c.dtc.size, 0, f + ':' + [...c.dtc.keys()]);
+const all = Object.keys(VEHICLES);
+test('alle Fahrzeuge gesund: Start, Leerlauf, Last, keine Fehlercodes', () => {
+  for (const v of all) {
+    const V = VEHICLES[v], c = new Car([], { v, Tc: 88 }); c.key = 2; run(c, 0.7); between(c.rpm, 150, 290, v + ' Startdrehzahl'); assert.ok(dU(c, 'BAT+', 'BAT-') > 9.6, v + ' U Start'); assert.ok(dU(c, 'BAT+', 'ST:30') < 0.5 && dU(c, 'ENG', 'BAT-') < 0.5, v);
+    run(c, 1.8); c.key = 1; run(c, 40); assert.ok(c.running, v + ' läuft'); near(c.rpm, V.idle, 60, v + ' Leerlauf'); between(c.uBat, 13.6, 14.7, v + ' Laden'); near(c.pRail, V.pLow, V.pLow * 0.06, v + ' Niederdruck');
+    c.dyno = true; c.pedal = 0.8; run(c, 40); assert.ok(c.running && c.torque > V.nm * 0.6 && c.torque < V.nm * 1.05, `${v} Moment ${c.torque}`); if (V.hp) near(c.pHp, c.hpSet, c.hpSet * 0.08, v + ' Rail'); if (V.fuel === 'diesel') between(c.lam, 1.15, 2, v + ' λ');
+    assert.equal(c.dtc.size, 0, v + ' ' + [...c.dtc.keys()]);
   }
 });
-module.exports = { run, start };
+test('Abgas je Bauart', () => {
+  const g = (v, f, ped = 0) => { const c = start(new Car(f, { v, Tc: 88 })); c.pedal = ped; run(c, 60); return c.gas(); };
+  between(g('golf2', []).co, 1, 3.4, 'Vergaser CO'); assert.ok(g('golf2', ['coHigh']).co > 3.8); assert.ok(g('golf2', ['choke']).co > 6);
+  for (const v of ['w124', 'golf3', 'e46', 'a4', 'focus', 'golf8']) { const x = g(v, [], 0.29); assert.ok(x.co < 0.2 && Math.abs(x.lam - 1) < 0.03, `${v} ${x.co} ${x.lam}`); }
+  assert.ok(g('octavia', []).pn < 250000 && g('octavia', ['dpfCrack']).pn > 250000); assert.ok(g('w124', ['ovp']).lam > 1.05);
+});
+test('Vergaser: Systeme getrennt erkennbar', () => {
+  const a = new Car(['idleValve'], { v: 'golf2', Tc: 88 }); a.pedal = 0.2; start(a); assert.ok(a.running); a.pedal = 0; run(a, 1); assert.ok(!a.running, 'stirbt im Leerlauf ab');
+  const b = start(new Car(['mainJet'], { v: 'golf2', Tc: 88 })); run(b, 5); assert.ok(b.lam < 1.02); b.dyno = true; b.pedal = 0.6; run(b, 10); assert.ok(b.lam > 1.2);
+});
+test('Zündung mit Verteiler: Signale', () => {
+  const c = start(new Car(['plugWire'], { v: 'golf2', Tc: 88 })); const pk = (k) => { let m = 0; for (let i = 0; i < 40000; i++) m = Math.max(m, sig.secKv(c, k, c.t + i * 5e-6)); return m; }; assert.ok(pk(2) > pk(1) * 1.6, `${pk(2)} ${pk(1)}`); between(pk(1), 9, 16);
+  let mx = 0; for (let i = 0; i < 8000; i++) mx = Math.max(mx, sig.distI(c, c.t + i * 1e-5)); between(mx, 5, 8, 'Primärstrom');
+  const o = new Car(['coilOpen'], { v: 'golf3' }); o.unplugged.add('COIL'); assert.ok(ohm(o, 'COIL:15c', 'COIL:1c') > 1e5); const h = new Car([], { v: 'golf3' }); h.unplugged.add('COIL'); near(ohm(h, 'COIL:15c', 'COIL:1c'), 0.65, 0.01);
+});
+test('Direkteinspritzung und Diesel', () => {
+  const p = start(new Car(['hpp'], { v: 'a4', Tc: 88 })); p.dyno = true; p.pedal = 0.8; run(p, 20); assert.ok(p.dtc.has('P0087') && p.pHp < p.hpSet * 0.7 && p.pRail > 4.6);
+  const k = start(new Car(['carbon'], { v: 'a4', Tc: 5 })); run(k, 60); assert.ok(k.dtc.has('P0300')); const w = start(new Car(['carbon'], { v: 'a4', Tc: 88 })); run(w, 60); assert.equal(w.dtc.size, 0);
+  const d = new Car(['injLeak'], { v: 'octavia', Tc: 20 }); d.key = 2; run(d, 4); assert.ok(!d.running && d.pHp < 200 && d.pRail > 4); assert.ok(d.leakoff(2) > 3 * d.leakoff(1));
+  const cold = (f) => { const c = new Car(f, { v: 'octavia', Tc: 2 }); c.key = 1; run(c, 6); c.key = 2; let t = 0; while (!c.running && t < 8) { c.step(0.05); t += 0.05; } return [t, c]; }; assert.ok(cold(['glow'])[0] > cold([])[0] + 1); assert.ok([...cold(['glow'])[1].dtc.keys()].includes('P0671'));
+  const g = new Car([], { v: 'octavia', Tc: 2 }); g.key = 1; run(g, 2); between(g.net.i('F18'), 40, 60, 'Glühstrom');
+  const e = start(new Car(['egr'], { v: 'octavia', Tc: 88 })), n = start(new Car([], { v: 'octavia', Tc: 88 })); for (const c of [e, n]) { c.dyno = true; c.pedal = 0.8; run(c, 20); } assert.ok(e.mafMeas < n.mafMeas * 0.65 && e.torque < n.torque * 0.75 && Math.abs(e.map - n.map) < 5);
+  const f = start(new Car(['dpfFull'], { v: 'octavia', Tc: 88 })); run(f, 5); const h = start(new Car([], { v: 'octavia', Tc: 88 })); run(h, 5); assert.ok(f.dtc.has('P2463') && f.dpDpf > 3 * h.dpDpf);
+});
+test('Oszilloskop: jeder Messpunkt und jede Zange liefert endliche Werte', () => {
+  for (const v of all) { const c = start(new Car([], { v, Tc: 88 })); for (const n of c.net.map.keys()) for (let i = 0; i < 20; i++) assert.ok(Number.isFinite(nodeU(c, n, c.t + i * 7e-4)), v + n); for (const q of clamps(c.V)) for (let i = 0; i < 20; i++) assert.ok(Number.isFinite(q.f(c, c.t + i * 7e-4)), v + q.id); }
+});
