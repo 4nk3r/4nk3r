@@ -40,6 +40,9 @@ type recorder struct {
 	expBusy  bool
 	expMsg   string
 	quiet    bool
+	tr       []planDay
+	trReady  bool
+	trMsg    string
 }
 
 var (

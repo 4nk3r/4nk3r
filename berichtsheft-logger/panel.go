@@ -3,6 +3,7 @@ package main
 import (
 	_ "embed"
 	"encoding/json"
+	"io"
 	"net"
 	"net/http"
 	"path/filepath"
@@ -56,6 +57,23 @@ func servePanel(r *recorder, key, path, portal string, stop func()) (string, err
 				if n > 0 {
 					r.write(H{"t": r.ms(), "kind": "mark", "text": cleaner{keepText: true}.str("", string(b[:n]))})
 				}
+			case "transfer":
+				b, err := io.ReadAll(http.MaxBytesReader(w, q.Body, 4<<20))
+				if err != nil {
+					http.Error(w, "", http.StatusRequestEntityTooLarge)
+					return
+				}
+				if r.loadTransfer(b) == nil {
+					go r.preview()
+				}
+			case "preview":
+				go r.preview()
+			case "apply":
+				rep := map[string]bool{}
+				for _, d := range q.URL.Query()["replace"] {
+					rep[d] = true
+				}
+				go r.apply(filepath.Dir(path), rep)
 			case "export":
 				months, err := strconv.Atoi(q.URL.Query().Get("months"))
 				if err != nil || months < 0 || months > 48 {
@@ -73,7 +91,7 @@ func servePanel(r *recorder, key, path, portal string, stop func()) (string, err
 			}
 		}
 		r.mu.Lock()
-		s := H{"paused": r.paused, "text": r.keepText, "requests": r.requests, "clicks": r.clicks, "logins": r.logins, "last": append([]H{}, r.last...), "file": path, "expBusy": r.expBusy, "expMsg": r.expMsg}
+		s := H{"paused": r.paused, "text": r.keepText, "requests": r.requests, "clicks": r.clicks, "logins": r.logins, "last": append([]H{}, r.last...), "file": path, "expBusy": r.expBusy, "expMsg": r.expMsg, "tr": append([]planDay{}, r.tr...), "trReady": r.trReady, "trMsg": r.trMsg}
 		r.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(s)

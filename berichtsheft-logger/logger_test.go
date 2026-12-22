@@ -132,7 +132,7 @@ func TestEndToEnd(t *testing.T) {
 	panel := make(chan string, 1)
 	onPanel = func(u string) { panel <- u }
 	done := make(chan error, 1)
-	go func() { done <- run(base, []string{"localhost"}, bin, dir, true) }()
+	go func() { done <- run(base, []string{"localhost"}, bin, dir, dir, true) }()
 	u := <-panel
 	read := func() string {
 		f, _ := filepath.Glob(filepath.Join(dir, "*.jsonl"))

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Заметки для Berichtsheft</title>
-<meta name="claude:search" content="Phone notebook for a Kfz apprentice's Berichtsheft. The person photographs a Kundenauftrag or school material, or types a note in any language, and Claude turns it into short German report lines. Hours are fitted to the length of the day on a coloured ruler, the day is copied out, and later differences from the Berichtsheft are flagged. Pink order-sheet look, Russian interface. Also: Ausbildungsnachweis, training journal, work log.">
+<meta name="claude:search" content="Phone notebook for a Kfz apprentice's Berichtsheft. The person photographs a Kundenauftrag or school material, or types a note in any language, and Claude turns it into short German report lines. Hours are fitted to the length of the day on a coloured ruler, the day is copied out, handed to a Windows helper as a file, and later differences from the Berichtsheft are flagged. Pink order-sheet look, Russian interface. Also: Ausbildungsnachweis, training journal, work log.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600&family=Sofia+Sans+Semi+Condensed:wght@600;700&display=swap">
 <style>
@@ -109,6 +109,7 @@ dialog form,dialog .cap{display:grid;gap:14px}dialog h2{font-size:24px}dialog .r
     <div class="row" id="out"><button class="go" id="bCopy">Копировать день</button><button id="bWeek">Копировать неделю</button></div>
     <label class="c"><input type="checkbox" id="done"> Проверено и перенесено в Berichtsheft</label>
     <div id="todo" hidden></div>
+    <button class="go" id="bSend" hidden style="margin-top:16px">Передать в Berichtsheft</button>
     <div id="chx"><button id="bExp">Сверить с выгрузкой</button><p class="hint">Файл berichtsheft-export из программы для Windows. Точное сравнение за весь период, Claude не нужен.</p><input type="file" id="fExp" accept=".json,application/json" hidden></div>
     <div id="chk" hidden><button id="bChk">Сверить со скриншотом</button><p class="hint">Скриншот или PDF из Berichtsheft. Приложение сравнит дни, строки и часы.</p><input type="file" id="fChk" accept="image/*,application/pdf" multiple hidden></div>
   </section>
@@ -134,6 +135,8 @@ dialog form,dialog .cap{display:grid;gap:14px}dialog h2{font-size:24px}dialog .r
 <dialog id="dSet"><form method="dialog"><h2>Настройки</h2>
   <div><p class="hint" style="margin-bottom:8px">Часы без перерывов. «Школа» — сколько из них занимает Berufsschule.</p>
   <div class="sched" id="sched"></div></div>
+  <p class="hint" id="sTerms" hidden></p>
+  <div class="two"><label class="f" for="sDepB">Abteilung в цехе<input id="sDepB" maxlength="80"></label><label class="f" for="sDepS">Abteilung в школе<input id="sDepS" maxlength="80"></label></div>
   <div class="two"><label class="f" for="sStep">Шаг времени<select id="sStep"><option value="0.25">15 минут</option><option value="0.5">30 минут</option></select></label>
   <label class="f" for="sAw">1 час в AW<select id="sAw"><option value="12">12 AW (по 5 мин)</option><option value="10">10 AW (по 6 мин)</option></select></label></div>
   <label class="f" for="sTol">Насколько менять время само<select id="sTol"><option value="0.1">до 10 %</option><option value="0.25">до 25 %</option><option value="0.4">до 40 %</option></select></label>
@@ -159,8 +162,8 @@ const phase=s=>((Math.round((dt(monday(s))-new Date(2024,0,1,12))/6048e5)%2)+2)%
 const num=n=>String(Math.round(n*100)/100).replace('.',',');
 const RU=['Пн','Вт','Ср','Чт','Пт','Сб'],DE=['Mo','Di','Mi','Do','Fr','Sa','So'];
 
-const DEF={step:.5,aw:12,tol:.25,year:2,mask:[],week:[
- {t:8,s:0,c:'all'},{t:8,s:4,c:'1'},{t:8,s:0,c:'all'},{t:8,s:0,c:'all'},{t:8,s:8,c:'all'},{t:0,s:0,c:'all'}]};
+const DEF={step:.5,aw:12,tol:.25,year:2,mask:[],depB:'Werkstatt',depS:'Berufsschule',week:[
+ {t:8,s:0,c:'all'},{t:8,s:4,c:'0'},{t:8,s:0,c:'all'},{t:8,s:0,c:'all'},{t:8,s:8,c:'all'},{t:0,s:0,c:'all'}]};
 
 /* ---------- подгонка времени: чистые функции ---------- */
 function spread(list,goal){ // целые шаги, минимум 1 на запись, метод наибольших остатков
@@ -204,6 +207,7 @@ const scrub=t=>String(t??'').replace(/\b(?=[A-HJ-NPR-Z0-9]*\d)[A-HJ-NPR-Z0-9]{17
 /* ---------- состояние и хранение ---------- */
 let sel=ymd(new Date()),items=[],days={},cfg=structuredClone(DEF),cfgOk=false,daysOk=false,editing=null,sample=null,limits=null,ctl=null;
 if(dt(sel).getDay()===0)sel=add(sel,-1);
+let terms=null; // школьный план: {from,to,set}; хранится в личных данных, не в коде
 let base=null,db=null,subs=[],watched='',timer=0;
 const chain={};
 const LS='bh-notes';const local=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch{return{}}};
@@ -238,7 +242,8 @@ const sentOf=day=>{const o=days[day];return o?.done&&Array.isArray(o.sent?.rows)
 const rowOf=(day,id)=>sentOf(day)?.rows.find(x=>x.id===id);
 const frozen=(i,day)=>{const x=rowOf(day,i.id);if(!x||(i.parts?.[day]||0)!==x.p0)return null;return endOf(i)>i.day||((i.h??null)===x.h0&&!!i.pin===x.pin)?x.h:null};
 const endOf=i=>i.end>i.day?i.end:i.day;
-function dayLen(day){const w=cfg.week[(dt(day).getDay()+6)%7]||{t:0,s:0,c:'all'},o=days[day]||{},z=sentOf(day),t=o.t??z?.t??w.t;return{t,s:Math.min(t,z?z.s:w.c==='all'||+w.c===phase(day)?w.s:0),o}}
+function dayLen(day){const w=cfg.week[(dt(day).getDay()+6)%7]||{t:0,s:0,c:'all'},o=days[day]||{},z=sentOf(day),t=o.t??z?.t??w.t,
+  sch=terms&&day>=terms.from&&day<=terms.to?(terms.set.has(day)?w.s||t:0):w.c==='all'||+w.c===phase(day)?w.s:0;return{t,s:Math.min(t,z?z.s:sch),o}}
 const room=(day,place)=>{const{t,s}=dayLen(day);return place==='schule'?s:t-s};
 const covers=(i,d)=>d>=i.day&&d<=endOf(i)&&(d===i.day||d===endOf(i)||room(d,i.place)>0||!!rowOf(d,i.id));
 const daysOf=i=>{const a=[];for(let d=i.day;d<=endOf(i);d=add(d,1))if(covers(i,d))a.push(d);return a};
@@ -448,6 +453,29 @@ async function checkExport(f){
   C.append(...list('Пусто и там, и там','Прошедшие открытые дни без записей. Заполняйте по реальным заметкам или документам.',none),...list('Есть только в Berichtsheft','В приложении записей за эти дни нет. Исправлять ничего не нужно.',only));
   state('');$('dChk').showModal();
 }
+/* ---------- передача в Berichtsheft через программу для Windows ---------- */
+let saver=null;
+$('bSend').onclick=async()=>{
+  if(!cfgOk||!daysOk)return toast('Данные ещё загружаются.');
+  const now=ymd(new Date());$('bSend').disabled=true;
+  try{
+    const R=await fetchRange(add(now,-400),now),keep=[items,days],out=[],mark=[];let odd=0;
+    try{[items,days]=R;split();
+      for(let d=add(now,-380);d<=now;d=add(d,1)){
+        if([0,6].includes(dt(d).getDay()))continue;
+        const P=plan(d),z=sentOf(d);if(!P.list.length||P.o.done&&(!z||!diff(d,P).length))continue;
+        const sc=P.list.some(i=>i.place==='schule'),be=P.list.some(i=>i.place!=='schule');if(Math.abs(P.sum-P.t)>.01)odd++;
+        out.push({date:d,kind:sc&&be?'beides':sc?'schule':'betrieb',target:P.t,rows:P.list.map(i=>({department:i.place==='schule'?cfg.depS:cfg.depB,text:i.text,hours:Math.round(P.h.get(i.id)*100)/100})),prev:z?z.rows.map(x=>({department:'',text:x.text,hours:x.h})):[]});
+        if(!P.o.done)mark.push([d,{...days[d],day:d,copied:shotOf(d)}]);
+      }
+    }finally{[items,days]=keep;split()}
+    if(!out.length)return toast('Нет дней для передачи: всё уже перенесено.');
+    await saver.save({filename:`berichtsheft-transfer-${now}.json`,data:JSON.stringify({format:'berichtsheft-transfer',version:1,created:new Date().toISOString(),days:out},null,1)});
+    for(const[d,doc]of mark)await write('days',d,doc);
+    state(`Файл сохранён, дней: ${out.length}. Программа для Windows подхватит его из папки загрузок.${odd?` Дней, где часы не равны длине дня: ${odd}.`:''}`);
+  }catch(e){if(e?.code!=='declined')state(e?.code==='host_unavailable'?'Это приложение не умеет сохранять файлы. Откройте страницу в браузере на компьютере.':'Файл не сохранён. Повторите.')}
+  finally{$('bSend').disabled=false}
+};
 $('bExp').onclick=()=>$('fExp').click();$('fExp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)checkExport(f)};
 $('cClose').onclick=()=>$('dChk').close();$('bChk').onclick=()=>$('fChk').click();
 $('fChk').onchange=async e=>{const out=await load(e.target);if(!out.length)return;checkShots(await Promise.all(out.map(c=>new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)))))};
@@ -516,10 +544,10 @@ $('bSet').onclick=()=>{if(!cfgOk)return toast('Настройки ещё заг�
   $('sched').replaceChildren(...['','Всего','Школа','Недели'].map(t=>el('span',{className:'hint',textContent:t})),...cfg.week.flatMap((w,i)=>{
     const s=el('select',{id:'wc'+i,'aria-label':RU[i]+', недели со школой'},el('option',{value:'all',textContent:'каждая'}),el('option',{value:String(p),textContent:`как KW ${k}`}),el('option',{value:String(1-p),textContent:`как KW ${k2}`}));s.value=w.c;
     return[el('b',{textContent:RU[i]}),el('input',{id:'wt'+i,inputMode:'decimal',value:num(w.t),'aria-label':RU[i]+', всего часов'}),el('input',{id:'ws'+i,inputMode:'decimal',value:num(w.s),'aria-label':RU[i]+', часов школы'}),s]}));
-  $('sStep').value=cfg.step;$('sAw').value=cfg.aw;$('sTol').value=cfg.tol;$('sYear').value=cfg.year;$('dSet').returnValue='';$('dSet').showModal()};
+  $('sDepB').value=cfg.depB;$('sDepS').value=cfg.depS;$('sTerms').hidden=!terms;if(terms)$('sTerms').textContent=`Школьные дни до ${when(terms.to)}${terms.to.slice(0,4)} взяты из плана школы. Столбец «Недели» действует после этой даты, столбец «Школа» задаёт часы.`;$('sStep').value=cfg.step;$('sAw').value=cfg.aw;$('sTol').value=cfg.tol;$('sYear').value=cfg.year;$('dSet').returnValue='';$('dSet').showModal()};
 $('sCancel').onclick=()=>$('dSet').close();
 $('dSet').onclose=()=>{if($('dSet').returnValue!=='ok')return;
-  cfg={...cfg,step:+$('sStep').value,aw:+$('sAw').value,tol:+$('sTol').value,year:+$('sYear').value,week:cfg.week.map((_,i)=>{const t=hv($('wt'+i).value)||0;return{t,s:Math.min(t,hv($('ws'+i).value)||0),c:$('wc'+i).value}})};
+  cfg={...cfg,depB:$('sDepB').value.trim()||DEF.depB,depS:$('sDepS').value.trim()||DEF.depS,step:+$('sStep').value,aw:+$('sAw').value,tol:+$('sTol').value,year:+$('sYear').value,week:cfg.week.map((_,i)=>{const t=hv($('wt'+i).value)||0;return{t,s:Math.min(t,hv($('ws'+i).value)||0),c:$('wc'+i).value}})};
   write('cfg','one',cfg);draw();toast('Настройки сохранены')};
 $('prev').onclick=()=>{sel=add(sel,-7);watch()};$('next').onclick=()=>{sel=add(sel,7);watch()};
 $('today').onclick=()=>{sel=ymd(new Date());if(dt(sel).getDay()===0)sel=add(sel,-1);watch()};
@@ -537,7 +565,10 @@ function start(d){
     if(!id){loadLocal();state('Общее хранилище недоступно: записи остаются только в этом браузере.');return}
     db=D;base='data/users/'+id;
     db.doc(base+'/settings').onSnapshot(s=>{if(s.exists)cfg={...structuredClone(DEF),...structuredClone(s.data())};if(!s.metadata.fromCache)cfgOk=true;draw()},()=>{});
+    db.doc(base+'/plan').onSnapshot(s=>{const p=s.exists?s.data():null,ok=x=>/^\d{4}-\d\d-\d\d$/.test(x);
+      terms=p&&ok(p.from)&&ok(p.to)&&Array.isArray(p.school)?{from:p.from,to:p.to,set:new Set(p.school.filter(ok))}:null;draw()},()=>{});
     watch()})();
+  (async()=>{saver=await use('downloads');$('bSend').hidden=!saver})();
   (async()=>{sample=await use('sample');limits=sample?await sample.limits().catch(()=>null):null;if(!ctl)lock(false)})();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);

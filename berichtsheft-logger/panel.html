@@ -7,11 +7,16 @@ header{background:var(--sheet);padding:18px 20px}h1{font-size:20px;margin:0 0 10
 header p{margin:8px 0 0}main{padding:4px 20px 24px}ol{margin:0;padding-left:22px}li{margin-bottom:4px}
 button,input,select{font:inherit;color:inherit;min-height:42px;border-radius:6px;border:0;background:var(--soft);padding:0 14px}button{font-weight:600;cursor:pointer}.go{background:var(--red);color:var(--on)}
 .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.r>*{flex:1}label{display:flex;gap:10px;align-items:flex-start;margin-top:14px}label input{min-height:20px;width:20px;height:20px;flex:none;margin-top:2px}
+#tl{list-style:none;padding:0;margin:0}#tl li{border-top:1px solid var(--sheet);padding:8px 0;overflow-wrap:anywhere}#tl small{margin:2px 0 0}#tl label{margin-top:6px}
 #last{list-style:none;padding:0;font:13px/1.5 Consolas,monospace;overflow-wrap:anywhere}small{display:block;overflow-wrap:anywhere;margin-top:12px}
 :focus-visible{outline:3px solid #2453e6;outline-offset:2px}
 </style></head><body>
 <header><h1>Журнал Berichtsheft</h1><div id="st">Запись идёт</div><p id="n"></p><div class="r"><button class="go" id="stop">Завершить и показать файл</button><button id="pause">Пауза</button></div></header>
-<main><h2>Выгрузить мои записи</h2><p style="margin:0">Войдите в Berichtsheft в соседнем окне. Программа только читает ваши дни и сохраняет их в файл для сверки в приложении заметок.</p>
+<main><h2>Перенести заметки</h2><p style="margin:0">В приложении заметок нажмите «Передать в Berichtsheft». Файл из папки загрузок подхватится сам.</p>
+<p id="tm" role="status" style="margin:8px 0;overflow-wrap:anywhere;font-weight:600"></p><ul id="tl"></ul>
+<div class="r"><button class="go" id="apply" hidden></button><button id="prev" hidden>Проверить</button><button id="pick">Выбрать файл</button></div><input type="file" id="tf" accept=".json" hidden>
+<p id="tw" hidden>Сохраняются только черновики. Freigabe отправляете вы сами после проверки. Несохранённый ввод в окне Berichtsheft пропадёт: оно перезагрузится.</p>
+<h2>Выгрузить мои записи</h2><p style="margin:0">Войдите в Berichtsheft в соседнем окне. Программа только читает ваши дни и сохраняет их в файл для сверки в приложении заметок.</p>
 <div class="r"><select id="months" aria-label="Период"><option value="1">этот месяц</option><option value="3" selected>3 месяца</option><option value="12">12 месяцев</option><option value="0">вся Ausbildung</option></select><button class="go" id="exp">Выгрузить</button></div><p id="em" role="status" style="margin:8px 0 0;overflow-wrap:anywhere"></p>
 <h2>Записать журнал запросов</h2><ol><li>Войти в аккаунт. Вход не записывается.</li><li>Открыть неделю и один день.</li><li>Внести настоящую запись и сохранить как черновик.</li><li>Изменить её и сохранить ещё раз.</li><li>Freigabe не нажимать.</li></ol>
 <div class="r"><button id="open">Открыть Berichtsheft ещё раз</button></div>
@@ -20,11 +25,20 @@ button,input,select{font:inherit;color:inherit;min-height:42px;border-radius:6px
 <h2>Последние запросы</h2><ul id="last"></ul><small id="file"></small></main>
 <script>
 const $=i=>document.getElementById(i);
+const ST={new:'будет записан',same:'уже совпадает',update:'будет обновлён',conflict:'в Berichtsheft другой текст',closed:'закрыт: отправлен или подтверждён',absent:'в Berichtsheft отмечено отсутствие',missing:'дня нет в Berichtsheft',nocode:'нет образца школьного дня, внесите вручную',format:'неизвестный формат, пропущен'},RS={saved:'сохранён и проверен',changed:'изменился после проверки, пропущен',failed:'не совпал после записи',unknown:'ответ не получен'};
+const N=n=>String(Math.round(n*100)/100).replace('.',','),rows=a=>a.map(x=>`${x.text||'без текста'} – ${N(x.hours||0)} h`).join('; '),rep=new Set();let shown='';
+const E=(t,p,...k)=>{const e=document.createElement(t);Object.assign(e,p);e.append(...k);return e};
+const tr=s=>{$('tm').textContent=s.trMsg||'';const n=s.tr.filter(d=>['new','update'].includes(d.status)||d.status==='conflict'&&rep.has(d.date)).length;
+$('apply').hidden=$('tw').hidden=!s.trReady;$('apply').disabled=s.expBusy||!n;$('apply').textContent=`Сохранить черновики: ${n}`;$('prev').hidden=!s.tr.length;$('prev').disabled=$('pick').disabled=s.expBusy;
+const key=JSON.stringify([s.tr,s.trReady]);if(key===shown)return;shown=key;
+$('tl').replaceChildren(...s.tr.map(d=>{const h=d.rows.reduce((a,x)=>a+x.hours,0),[y,m,t]=d.date.split('-'),l=E('li',{},E('b',{textContent:`${t}.${m}.${y}: `}),RS[d.result]||ST[d.status]||'не проверен',E('small',{textContent:`${rows(d.rows)}. Всего ${N(h)}${d.target&&Math.abs(d.target-h)>.01?` из ${N(d.target)}`:''} h`}));
+if(d.status==='conflict'){l.append(E('small',{textContent:'Сейчас в Berichtsheft: '+rows(d.existing)}));if(s.trReady){const c=E('input',{type:'checkbox',checked:rep.has(d.date),onchange:e=>{e.target.checked?rep.add(d.date):rep.delete(d.date);go('state')}});l.append(E('label',{},c,E('span',{textContent:'Заменить'})))}}return l}))};
 const show=s=>{$('st').textContent=s.paused?'Пауза':'Запись идёт';$('st').className=s.paused?'p':'';$('pause').textContent=s.paused?'Продолжить':'Пауза';$('text').checked=s.text;
-$('n').textContent=`Запросов: ${s.requests}, действий: ${s.clicks}. Пропущено при входе: ${s.logins}.`;$('file').textContent='Журнал: '+s.file;$('exp').disabled=s.expBusy;$('em').textContent=s.expMsg;
+$('n').textContent=`Запросов: ${s.requests}, действий: ${s.clicks}. Пропущено при входе: ${s.logins}.`;$('file').textContent='Журнал: '+s.file;$('exp').disabled=s.expBusy;tr(s);$('em').textContent=s.expMsg;
 $('last').replaceChildren(...s.last.reverse().map(x=>{const l=document.createElement('li');l.textContent=`${x.method} ${x.status??'—'} ${x.url.replace(/^https?:\/\/[^/]+/,'')}`;return l}))};
 let seq=0;const go=async(a,body)=>{const n=++seq;try{const s=await(await fetch(a,a==='state'?{}:{method:'POST',body})).json();if(n===seq)show(s)}catch{}};
 $('pause').onclick=()=>go('pause?on='+($('st').className==='p'?0:1));for(const a of['open','stop'])$(a).onclick=()=>{if(a==='stop'){$('stop').disabled=true;$('st').textContent='Сохраняю'}go(a)};
+$('pick').onclick=()=>$('tf').click();$('tf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){rep.clear();go('transfer',await f.text())}};$('prev').onclick=()=>go('preview');$('apply').onclick=()=>{$('apply').disabled=true;go('apply?'+[...rep].map(d=>'replace='+d).join('&'))};
 $('exp').onclick=()=>{$('exp').disabled=true;$('em').textContent='Начинаю';go('export?months='+$('months').value)};$('text').onchange=()=>go('text?on='+($('text').checked?1:0));$('f').onsubmit=e=>{e.preventDefault();if($('m').value.trim())go('mark',$('m').value.trim());$('m').value=''};
 go('state');setInterval(()=>$('stop').disabled||go('state'),1000);
 </script></body></html>

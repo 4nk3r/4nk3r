@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"syscall"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 func findBrowser() string {
@@ -22,6 +24,14 @@ func findBrowser() string {
 }
 
 func exists(p string) bool { st, err := os.Stat(p); return err == nil && !st.IsDir() }
+
+func downloadsDir() string {
+	if p, err := windows.KnownFolderPath(windows.FOLDERID_Downloads, 0); err == nil {
+		return p
+	}
+	h, _ := os.UserHomeDir()
+	return filepath.Join(h, "Downloads")
+}
 
 func showError(s string) {
 	t, _ := syscall.UTF16PtrFromString(s)

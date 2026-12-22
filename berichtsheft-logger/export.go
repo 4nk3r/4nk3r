@@ -79,62 +79,77 @@ func firstMonth(now time.Time, months int, start string) time.Time {
 	return begin
 }
 
-func (r *recorder) export(dir string, months int) {
-	set := func(busy bool, msg string) {
-		r.mu.Lock()
-		r.expBusy, r.expMsg = busy, msg
-		r.mu.Unlock()
-	}
-	r.mu.Lock()
-	if r.expBusy {
-		r.mu.Unlock()
-		return
-	}
-	r.expBusy, r.expMsg = true, "Ищу вкладку Berichtsheft"
-	tabs := []string{}
+// tabs: вкладки портала после входа. Вызывать под r.mu.
+func (r *recorder) tabs() []string {
+	out := []string{}
 	for s, id := range r.sessions {
 		if r.scope(r.urls[id]) == "rec" {
-			tabs = append(tabs, s)
+			out = append(out, s)
 		}
 	}
-	r.mu.Unlock()
-	sort.Strings(tabs)
+	sort.Strings(out)
+	return out
+}
 
+func (r *recorder) findSession() (session, start string) {
+	r.mu.Lock()
+	tabs := r.tabs()
+	r.mu.Unlock()
 	var info struct{ Start string }
-	session := ""
 	for _, s := range tabs {
 		if r.eval(s, infoJS, &info) == nil {
-			session = s
-			break
+			return s, info.Start
 		}
 	}
-	if session == "" {
-		set(false, "Сначала войдите в Berichtsheft в соседнем окне, затем повторите.")
-		return
-	}
-	r.write(H{"t": r.ms(), "kind": "export", "months": months})
+	return "", ""
+}
+
+// readMonths читает месяцы from..to и пишет файл выгрузки.
+func (r *recorder) readMonths(session, dir string, from, to time.Time, say func(string)) (string, int, error) {
 	now := time.Now()
-	from := firstMonth(now, months, info.Start)
 	days := []exportDay{}
-	for m := from; !m.After(now); m = m.AddDate(0, 1, 0) {
-		set(true, "Читаю "+m.Format("01.2006"))
+	for m := from; !m.After(to); m = m.AddDate(0, 1, 0) {
+		say("Читаю " + m.Format("01.2006"))
 		var part []exportDay
 		if err := r.eval(session, fmt.Sprintf(monthJS, int(m.Month()), m.Year()), &part); err != nil {
-			set(false, "Не прочитан месяц "+m.Format("01.2006")+". Файл не создан. Проверьте вход и повторите.")
-			return
+			return "", 0, fmt.Errorf("Не прочитан месяц %s. Файл не создан. Проверьте вход и повторите.", m.Format("01.2006"))
 		}
 		days = append(days, part...)
 		time.Sleep(exportPause)
 	}
 	sort.SliceStable(days, func(i, j int) bool { return days[i].Date < days[j].Date })
 	b, _ := json.MarshalIndent(H{"format": "berichtsheft-export", "version": 1, "created": now.Format(time.RFC3339),
-		"from": from.Format("2006-01-02"), "to": time.Date(now.Year(), now.Month()+1, 0, 0, 0, 0, 0, time.UTC).Format("2006-01-02"), "days": days}, "", " ")
+		"from": from.Format("2006-01-02"), "to": to.AddDate(0, 1, -1).Format("2006-01-02"), "days": days}, "", " ")
 	path := filepath.Join(dir, "berichtsheft-export-"+now.Format("2006-01-02_15-04-05")+".json")
 	if err := os.WriteFile(path, b, 0o600); err != nil {
-		set(false, "Не удалось сохранить файл.")
+		return "", 0, errors.New("Не удалось сохранить файл.")
+	}
+	return path, len(days), nil
+}
+
+func (r *recorder) export(dir string, months int) {
+	say := func(s string) { r.mu.Lock(); r.expMsg = s; r.mu.Unlock() }
+	r.mu.Lock()
+	if r.expBusy {
+		r.mu.Unlock()
 		return
 	}
-	set(false, fmt.Sprintf("Готово, дней: %d. Файл: %s", len(days), path))
+	r.expBusy, r.expMsg = true, "Ищу вкладку Berichtsheft"
+	r.mu.Unlock()
+	defer func() { r.mu.Lock(); r.expBusy = false; r.mu.Unlock() }()
+	session, start := r.findSession()
+	if session == "" {
+		say("Сначала войдите в Berichtsheft в соседнем окне, затем повторите.")
+		return
+	}
+	r.write(H{"t": r.ms(), "kind": "export", "months": months})
+	now := time.Now()
+	path, n, err := r.readMonths(session, dir, firstMonth(now, months, start), time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC), say)
+	if err != nil {
+		say(err.Error())
+		return
+	}
+	say(fmt.Sprintf("Готово, дней: %d. Файл: %s", n, path))
 	if !r.quiet {
 		reveal(path)
 	}

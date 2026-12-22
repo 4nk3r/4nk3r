@@ -22,9 +22,10 @@ func main() {
 	hosts := flag.String("hosts", "autofachmann.de,lernwelt.vogel.de", "сайты, запросы к которым пишутся")
 	browser := flag.String("browser", "", "путь к Chrome или Edge")
 	dir := flag.String("dir", "", "папка для журнала")
+	downloads := flag.String("downloads", "", "папка загрузок")
 	headless := flag.Bool("headless", false, "без окон, для тестов")
 	flag.Parse()
-	if err := run(*portal, strings.Split(*hosts, ","), *browser, *dir, *headless); err != nil {
+	if err := run(*portal, strings.Split(*hosts, ","), *browser, *dir, *downloads, *headless); err != nil {
 		showError(err.Error())
 		os.Exit(1)
 	}
@@ -54,7 +55,7 @@ func logDir(want string) (string, error) {
 	return "", fmt.Errorf("Не удалось создать папку для журнала.")
 }
 
-func run(portal string, hosts []string, browser, dir string, headless bool) error {
+func run(portal string, hosts []string, browser, dir, downloads string, headless bool) error {
 	if browser == "" {
 		browser = findBrowser()
 	}
@@ -139,6 +140,10 @@ func run(portal string, hosts []string, browser, dir string, headless bool) erro
 		return err
 	}
 	r.openPortal(portal)
+	if downloads == "" {
+		downloads = downloadsDir()
+	}
+	go r.watch([]string{downloads}, stop)
 
 	select {
 	case <-stop:

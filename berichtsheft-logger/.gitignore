@@ -1,4 +1,4 @@
 dist/
 logs/
 *.jsonl
-berichtsheft-export-*.json
+berichtsheft-*.json
