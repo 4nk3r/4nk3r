@@ -1,0 +1,76 @@
+package main
+
+import (
+	_ "embed"
+	"encoding/json"
+	"net"
+	"net/http"
+)
+
+//go:embed panel.html
+var panelHTML []byte
+
+// Панель доступна только этому компьютеру и только по случайному адресу.
+func servePanel(r *recorder, key, path, portal string, stop func()) (string, error) {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return "", err
+	}
+	host, base := l.Addr().String(), "/"+key+"/"
+	mux := http.NewServeMux()
+	mux.HandleFunc(base, func(w http.ResponseWriter, q *http.Request) {
+		if q.Host != host {
+			http.Error(w, "", http.StatusForbidden)
+			return
+		}
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		act := q.URL.Path[len(base):]
+		if act == "" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")
+			w.Write(panelHTML)
+			return
+		}
+		if act != "state" {
+			if q.Method != "POST" {
+				http.Error(w, "", http.StatusMethodNotAllowed)
+				return
+			}
+			switch act {
+			case "pause", "text":
+				r.mu.Lock()
+				v := false
+				if act == "pause" {
+					r.paused = !r.paused
+					v = r.paused
+				} else {
+					r.keepText = !r.keepText
+					v = r.keepText
+				}
+				r.mu.Unlock()
+				r.write(H{"t": r.ms(), "kind": act, "on": v})
+			case "mark":
+				b := make([]byte, 400)
+				n, _ := q.Body.Read(b)
+				if n > 0 {
+					r.write(H{"t": r.ms(), "kind": "mark", "text": cleaner{keepText: true}.str("", string(b[:n]))})
+				}
+			case "open":
+				go r.openPortal(portal)
+			case "stop":
+				stop()
+			default:
+				http.NotFound(w, q)
+				return
+			}
+		}
+		r.mu.Lock()
+		s := H{"paused": r.paused, "text": r.keepText, "requests": r.requests, "clicks": r.clicks, "logins": r.logins, "last": append([]H{}, r.last...), "file": path}
+		r.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(s)
+	})
+	go http.Serve(l, mux)
+	return "http://" + host + base, nil
+}

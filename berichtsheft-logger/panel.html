@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Журнал Berichtsheft</title><meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160b0e);--ink:light-dark(#2a0f17,#ffeef1);--sheet:light-dark(#ffc4d0,#4d1526);--soft:light-dark(#ffdfe6,#33101b);--red:light-dark(#c4003a,#ff7a9a);--on:light-dark(#fff,#2a0410)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+header{background:var(--sheet);padding:18px 20px}h1{font-size:20px;margin:0 0 10px}h2{font-size:17px;margin:20px 0 6px}
+#st{font-size:30px;font-weight:700;line-height:1.1}#st::before{content:"";display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--red);margin-right:10px}#st.p::before{background:none;border:3px solid}
+header p{margin:8px 0 0}main{padding:4px 20px 24px}ol{margin:0;padding-left:22px}li{margin-bottom:4px}
+button,input{font:inherit;color:inherit;min-height:42px;border-radius:6px;border:0;background:var(--soft);padding:0 14px}button{font-weight:600;cursor:pointer}.go{background:var(--red);color:var(--on)}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.r>*{flex:1}label{display:flex;gap:10px;align-items:flex-start;margin-top:14px}label input{min-height:20px;width:20px;height:20px;flex:none;margin-top:2px}
+#last{list-style:none;padding:0;font:13px/1.5 Consolas,monospace;overflow-wrap:anywhere}small{display:block;overflow-wrap:anywhere;margin-top:12px}
+:focus-visible{outline:3px solid #2453e6;outline-offset:2px}
+</style></head><body>
+<header><h1>Журнал Berichtsheft</h1><div id="st">Запись идёт</div><p id="n"></p><div class="r"><button class="go" id="stop">Завершить и показать файл</button><button id="pause">Пауза</button></div></header>
+<main><h2>Что сделать в соседнем окне</h2><ol><li>Войти в аккаунт. Вход не записывается.</li><li>Открыть неделю и один день.</li><li>Внести настоящую запись и сохранить как черновик.</li><li>Изменить её и сохранить ещё раз.</li><li>Freigabe не нажимать.</li></ol>
+<div class="r"><button id="open">Открыть Berichtsheft ещё раз</button></div>
+<label><input type="checkbox" id="text"><span>Сохранять тексты записей. Обычно не нужно: без этого вместо текста пишется только его длина.</span></label>
+<form class="r" id="f"><input id="m" maxlength="120" placeholder="Пометка, например: сохраняю черновик" aria-label="Пометка"><button style="flex:none">Добавить</button></form>
+<h2>Последние запросы</h2><ul id="last"></ul><small id="file"></small></main>
+<script>
+const $=i=>document.getElementById(i);
+const show=s=>{$('st').textContent=s.paused?'Пауза':'Запись идёт';$('st').className=s.paused?'p':'';$('pause').textContent=s.paused?'Продолжить':'Пауза';$('text').checked=s.text;
+$('n').textContent=`Запросов: ${s.requests}, действий: ${s.clicks}. Пропущено при входе: ${s.logins}.`;$('file').textContent='Файл: '+s.file;
+$('last').replaceChildren(...s.last.reverse().map(x=>{const l=document.createElement('li');l.textContent=`${x.method} ${x.status??'—'} ${x.url.replace(/^https?:\/\/[^/]+/,'')}`;return l}))};
+const go=async(a,body)=>{try{show(await(await fetch(a,a==='state'?{}:{method:'POST',body})).json())}catch{}};
+for(const a of['pause','open','stop'])$(a).onclick=()=>{if(a==='stop'){$('stop').disabled=true;$('st').textContent='Сохраняю'}go(a)};
+$('text').onchange=()=>go('text');$('f').onsubmit=e=>{e.preventDefault();if($('m').value.trim())go('mark',$('m').value.trim());$('m').value=''};
+go('state');setInterval(()=>$('stop').disabled||go('state'),1000);
+</script></body></html>
