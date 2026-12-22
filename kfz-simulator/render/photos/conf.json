@@ -1,0 +1,190 @@
+{
+ "x_golf2": {
+  "t": "VW Golf II GL (1986)",
+  "crop": [
+   0.05,
+   0.12,
+   1,
+   1
+  ],
+  "blur": [
+   [
+    0.21,
+    0.68,
+    0.31,
+    0.775
+   ]
+  ],
+  "cap": {
+   "de": "Golf II GL, Baujahr 1986",
+   "ru": "Golf II GL, 1986 год"
+  }
+ },
+ "x_w124": {
+  "t": "Mercedes-Benz 230 E (W 124)",
+  "crop": [
+   0.04,
+   0.1,
+   1,
+   0.88
+  ],
+  "blur": [
+   [
+    0.1,
+    0.505,
+    0.165,
+    0.565
+   ]
+  ]
+ },
+ "x_golf3": {
+  "t": "VW Golf III",
+  "cap": {
+   "de": "Golf III, Fahrwerk und Räder umgebaut",
+   "ru": "Golf III, подвеска и колёса нештатные"
+  }
+ },
+ "x_e46": {
+  "t": "BMW 320i (E46)",
+  "crop": [
+   0,
+   0.18,
+   1,
+   0.96
+  ],
+  "blur": [
+   [
+    0.112,
+    0.68,
+    0.155,
+    0.745
+   ]
+  ]
+ },
+ "x_a4": {
+  "t": "Audi A4 quattro (B8)",
+  "cap": {
+   "de": "A4 quattro (B8), Modelljahr 2012",
+   "ru": "A4 quattro (B8), модельный год 2012"
+  }
+ },
+ "x_astra": {
+  "t": "Opel Astra J (2010)",
+  "blur": [
+   [
+    0.63,
+    0.222,
+    0.674,
+    0.27
+   ]
+  ]
+ },
+ "x_focus": {
+  "t": "Ford Focus III Turnier (2011)",
+  "cap": {
+   "de": "Focus III Turnier, Baujahr 2011, vor der Modellpflege",
+   "ru": "Focus III Turnier (универсал), 2011 год, до рестайлинга"
+  }
+ },
+ "x_octavia": {
+  "t": "Škoda Octavia III Combi (2013)",
+  "blur": [
+   [
+    0.112,
+    0.42,
+    0.245,
+    0.53
+   ],
+   [
+    0.95,
+    0.315,
+    1,
+    0.37
+   ]
+  ],
+  "cap": {
+   "de": "Octavia III Combi 1.6 TDI, gleiche Karosserie",
+   "ru": "Octavia III Combi 1.6 TDI, такой же кузов"
+  }
+ },
+ "x_ev": {
+  "t": "VW e-Golf (2015)",
+  "crop": [
+   0.02,
+   0.2,
+   0.98,
+   0.98
+  ],
+  "cap": {
+   "de": "Beispielfoto: VW e-Golf. K-E400 ist ein Übungsfahrzeug",
+   "ru": "Пример: VW e-Golf. K-E400 является учебным автомобилем"
+  }
+ },
+ "i_astra": {
+  "t": "Opel Astra J GTC, Innenraum",
+  "cap": {
+   "de": "Astra J GTC, gleiches Cockpit",
+   "ru": "Astra J GTC, такая же панель"
+  },
+  "s": [
+   [
+    "radio",
+    0.692,
+    0.44,
+    0.035
+   ],
+   [
+    "doorEcu",
+    0.05,
+    0.7,
+    0.045
+   ],
+   [
+    "page:fuses",
+    0.245,
+    0.7,
+    0.035
+   ]
+  ]
+ },
+ "i_octavia": {
+  "t": "Škoda Octavia III, Innenraum",
+  "s": [
+   [
+    "radio",
+    0.69,
+    0.56,
+    0.07
+   ]
+  ]
+ },
+ "i_focus": {
+  "t": "Ford Focus III, Innenraum",
+  "cap": {
+   "de": "Focus III Electric, gleiche Armaturentafel",
+   "ru": "Focus III Electric, такая же панель"
+  },
+  "s": [
+   [
+    "radio",
+    0.745,
+    0.36,
+    0.05
+   ]
+  ]
+ },
+ "n_carb": {
+  "t": "Vergaser an einem Opel-Motor",
+  "cap": {
+   "de": "Vergaser mit abgenommenem Luftfilter. Mitte: Lufttrichter mit Vorzerstäuber, links oben: Unterdruckdose. Aufnahme an einem Opel",
+   "ru": "Карбюратор со снятым воздушным фильтром. В центре диффузор с распылителем, слева вверху вакуумная камера. Снято на автомобиле Opel"
+  }
+ },
+ "m_tdi": {
+  "t": "VW Tiguan TDI, Motorraum",
+  "cap": {
+   "de": "Quer eingebauter TDI im VW Tiguan. Links: Kühlmittelausgleichsbehälter, davor der Kraftstofffilter. Injektoren und Rail liegen unter der Abdeckung",
+   "ru": "Поперечный TDI в VW Tiguan. Слева бачок ОЖ, перед ним топливный фильтр. Форсунки и рампа находятся под крышкой"
+  }
+ }
+}

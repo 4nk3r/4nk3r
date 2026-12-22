@@ -17,15 +17,29 @@
   const okPart = (id, v) => { if (id.startsWith('page:')) { const p = K.PAGES[id.slice(5)]; return !p.ok || p.ok(v); } const c = K.COMPONENTS[id]; return c && (!c.ok || c.ok(v)); };
 
   /** Beschriftungen ohne Überdeckung setzen */
-  function labels(items, w, h) {
-    const fs = 30, done = [], hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  function labels(items, w, h, sc = 1) {
+    const fs = 30 * sc, done = [], hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
     return items.sort((a, b) => a.y - b.y).map((q) => {
-      const lw = q.n.length * fs * 0.54 + 22, lh = fs + 12; let best = null;
-      for (const rad of [0, 34, 60, 90, 125, 165, 210]) { for (let k = 0; k < (rad ? 12 : 1); k++) { const a = -Math.PI / 2 + k * Math.PI / 6, cx = q.x + Math.cos(a) * rad * 1.5, cy = q.y + Math.sin(a) * rad, b = [Math.min(w - lw - 6, Math.max(6, cx - lw / 2)), Math.min(h - lh - 6, Math.max(6, cy - lh / 2)), lw, lh]; if (rad === 0 && q.r < 26) continue; if (!done.some((o) => hit(b, o))) { best = b; break; } } if (best) break; }
-      if (!best) return ''; done.push(best); const mx = best[0] + lw / 2, my = best[1] + lh / 2, far = Math.hypot(mx - q.x, my - q.y) > 26;
-      return `<g class="lb">${far ? `<path d="M${q.x} ${q.y}L${mx.toFixed(0)} ${my.toFixed(0)}"/><circle cx="${q.x}" cy="${q.y}" r="6"/>` : ''}<rect x="${best[0].toFixed(0)}" y="${best[1].toFixed(0)}" width="${lw.toFixed(0)}" height="${lh}" rx="6"/><text x="${mx.toFixed(0)}" y="${(my + fs * 0.35).toFixed(0)}" font-size="${fs}">${q.n}</text></g>`;
+      const lw = q.n.length * fs * 0.54 + 22 * sc, lh = fs + 12 * sc; let best = null;
+      for (const rad of [0, 34, 60, 90, 125, 165, 210]) { for (let k = 0; k < (rad ? 12 : 1); k++) { const a = -Math.PI / 2 + k * Math.PI / 6, cx = q.x + Math.cos(a) * rad * 1.5 * sc, cy = q.y + Math.sin(a) * rad * sc, b = [Math.min(w - lw - 6, Math.max(6, cx - lw / 2)), Math.min(h - lh - 6, Math.max(6, cy - lh / 2)), lw, lh]; if (rad === 0 && q.r < 26) continue; if (!done.some((o) => hit(b, o))) { best = b; break; } } if (best) break; }
+      if (!best) return ''; done.push(best); const mx = best[0] + lw / 2, my = best[1] + lh / 2, far = Math.hypot(mx - q.x, my - q.y) > 26 * sc;
+      return `<g class="lb">${far ? `<path d="M${q.x} ${q.y}L${mx.toFixed(0)} ${my.toFixed(0)}"/><circle cx="${q.x}" cy="${q.y}" r="${6 * sc}"/>` : ''}<rect x="${best[0].toFixed(0)}" y="${best[1].toFixed(0)}" width="${lw.toFixed(0)}" height="${lh}" rx="6"/><text x="${mx.toFixed(0)}" y="${(my + fs * 0.35).toFixed(0)}" style="font-size:${fs}px">${q.n}</text></g>`;
     }).join('');
   }
+  /** Foto zum Fahrzeug, falls vorhanden: { f, w, h, by, lic, url, cap, s: [[Bauteil, x, y, Radius]] } */
+  const carPhoto = (id, cls) => { const p = K.PHOTO['x_' + id]; return `<span class="cph ${cls}"><img src="img/${p.f}" alt="${id === 'ev' ? 'VW e-Golf' : K.VEHICLES[id].n}" width="${p.w}" height="${p.h}" ${cls ? '' : 'loading="lazy"'}>${cls === 'big' || cls === 'dlg' ? `<small>${p.cap ? T(p.cap) + '. ' : ''}${K.credit(p)}</small>` : ''}</span>`; };
+  K.photoFor = (z, v = K.V) => K.PHOTO && K.PHOTO[`${z}_${v.id}`];
+  const name = (id) => T(S[id] || K.COMPONENTS[id].n), attr = (id) => (id.startsWith('page:') ? `data-page="${id.slice(5)}"` : `data-comp="${id}"`);
+  K.credit = (p) => `<a href="${p.url}" target="_blank" rel="noopener">${L('Foto', 'Фото')}: ${p.by}, ${p.lic}</a>`;
+  K.fig = (k) => { const p = K.PHOTO && K.PHOTO[k]; return p ? `<figure class="fig"><img src="img/${p.f}" alt="${p.t}" width="${p.w}" height="${p.h}" loading="lazy"><figcaption>${p.cap ? T(p.cap) + '. ' : ''}${K.credit(p)}</figcaption></figure>` : ''; };
+  K.drawPhoto = (z) => {
+    const v = K.V, p = K.photoFor(z), sp = p.s.filter(([id]) => okPart(id, v)), seen = new Set(sp.map((q) => q[0]));
+    const parts = sp.map(([id, x, y, r]) => `<g class="part ph" ${attr(id)} tabindex="0" role="button" aria-label="${name(id)}"><title>${name(id)}</title><circle cx="${x}" cy="${y}" r="${r}"/></g>`).join('');
+    const items = [...new Map(sp.map((q) => [q[0], q])).values()].map(([id, x, y]) => ({ n: name(id), x, y, r: 8 })), sc = p.w / 1250;
+    const rest = [...Object.keys(K.COMPONENTS).filter((id) => K.COMPONENTS[id].z === z), ...(z === 'i' ? ['page:fuses', 'page:can'] : [])].filter((id) => okPart(id, v) && !seen.has(id));
+    return { svg: `<svg class="scene photo" viewBox="0 0 ${p.w} ${p.h}" role="group" aria-label="${T(K.SCENES[z].n)}, ${v.n}"><image href="img/${p.f}" width="${p.w}" height="${p.h}"/>${parts}<g class="lbs">${labels(items, p.w, p.h, sc)}</g></svg>`,
+      chips: rest.map((id) => `<button type="button" ${attr(id)}>${name(id)}</button>`).join(''), cap: `${p.cap ? T(p.cap) + '. ' : ''}${K.credit(p)}` };
+  };
   K.drawScene = (z) => {
     const v = K.V, f = file(z, v), H = K.HOT[f]; if (!H) return '<p class="note">–</p>'; const P = Object.entries(H.p).filter(([id]) => okPart(id, v) && (S[id] || K.COMPONENTS[id]));
     const area = (r) => r[3]; P.sort((a, b) => area(b[1]) - area(a[1]));
@@ -34,5 +48,5 @@
     const big = P.filter(([, h]) => h[3] < 26).map(([id, [, x, y]]) => `<g class="part" ${id.startsWith('page:') ? `data-page="${id.slice(5)}"` : `data-comp="${id}"`}><circle cx="${x}" cy="${y}" r="34" class="sm"/></g>`).join('');
     return `<svg class="scene" viewBox="0 0 ${H.w} ${H.h}" role="group" aria-label="${T(K.SCENES[z].n)}, ${v.n}"><image href="img/${f}.webp" width="${H.w}" height="${H.h}"/>${big}${parts}<g class="lbs">${labels(P.map(([id, [, x, y, r]]) => ({ n: T(S[id] || K.COMPONENTS[id].n), x, y, r })), H.w, H.h)}</g></svg>`;
   };
-  K.carImg = (id, cls = '') => `<img class="car ${cls}" src="img/x_${id}.webp" alt="${id === 'ev' ? 'K-E400' : K.VEHICLES[id].n}" width="1500" height="760" ${cls ? '' : 'loading="lazy"'}>`;
+  K.carImg = (id, cls = '') => K.PHOTO && K.PHOTO['x_' + id] ? carPhoto(id, cls) : `<img class="car ${cls}" src="img/x_${id}.webp" alt="${id === 'ev' ? 'K-E400' : K.VEHICLES[id].n}" width="1500" height="760" ${cls ? '' : 'loading="lazy"'}>`;
 })(globalThis);

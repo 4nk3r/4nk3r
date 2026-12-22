@@ -29,7 +29,8 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 | `js/tools.js` | Prüfmittel |
 | `js/schematic.js`, `js/scene.js` | Stromlaufpläne, Fahrzeugansichten |
 | `js/hotspots.js`, `img/` | erzeugte Trefferflächen und Renderbilder |
-| `render/` | Blender-Skripte für alle Bilder |
+| `render/` | Blender-Skripte für die Renderbilder, `build_photos.py` für die Fotos |
+| `js/photos.js`, `img/p_*` | Fotos (CC BY 2.0) mit Urheber, Lizenz und Trefferflächen |
 | `js/lessons.js`, `js/lessons2.js`, `js/films.js` | Lernmaterial |
 | `js/app.js` | Ablauf, Bewertung, Ansichten |
 
@@ -56,3 +57,7 @@ python render/build_assets.py ausgabe .
 ## Grenzen
 
 Hubraum, Leistung, Drehmoment, Antrieb und Abgasnorm der Fahrzeuge folgen veröffentlichten Daten. Prüf- und Sollwerte, Schaltpläne und Preise sind Übungswerte. Der Motor ist ein Mittelwertmodell. Die Motorräume sind didaktisch angeordnet und keine maßstäbliche Wiedergabe. Kein Hersteller ist beteiligt. Die Simulation ersetzt keine Unterweisung und keine Hochvolt-Qualifikation nach DGUV Information 209-093.
+
+## Fotos
+
+Quelle: Google Open Images (Originale auf Flickr), Lizenz CC BY 2.0. Urheber und Links stehen in `js/photos.js` und in der Anwendung unter Lernstand. Zuschnitt und unkenntlich gemachte Kennzeichen sind in `render/photos/conf.json` festgelegt. Motorräume, Unterböden, der Golf 8 und die übrigen Innenräume sind Renderbilder.
