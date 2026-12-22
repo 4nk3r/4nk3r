@@ -64,12 +64,14 @@ label.c{display:flex;align-items:center;gap:10px;min-height:44px}
 .act{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}.act button{font-size:14px;padding:0 4px}
 .act .pm{font-size:20px;padding:0}
 #empty{background:var(--sheet2);border-radius:6px;padding:18px}
+button.cut{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+#cont{margin:14px 0}#cont button{width:100%;margin-top:6px}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:560px;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;z-index:9}
 #toast span{flex:1}#toast button{background:var(--bg);color:var(--ink)}
 dialog{border:0;border-radius:10px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:92dvh;overflow:auto;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#1a060cb0}
-dialog form,dialog .cap{display:grid;gap:14px}dialog h2{font-size:24px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+dialog form,dialog .cap{display:grid;gap:14px}dialog h2{font-size:24px}dialog .row button{padding:0 8px}
+.two{align-items:end;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sched{display:grid;grid-template-columns:32px 1fr 1fr 1.5fr;gap:6px;align-items:center}.sched input,.sched select{padding:6px}
 #shot{display:block;margin:auto;max-width:100%;max-height:52dvh;touch-action:none;cursor:crosshair;border:1.5px solid var(--line)}
 </style></head><body>
@@ -99,6 +101,7 @@ dialog form,dialog .cap{display:grid;gap:14px}dialog h2{font-size:24px}
     <h2 id="lh">Записи дня</h2>
     <ul id="list"></ul>
     <div id="empty" hidden></div>
+    <div id="cont" hidden></div>
     <div class="row" id="out"><button class="go" id="bCopy">Копировать день</button><button id="bWeek">Копировать неделю</button></div>
     <label class="c"><input type="checkbox" id="done"> Проверено и перенесено в Berichtsheft</label>
   </section>
@@ -115,8 +118,9 @@ dialog form,dialog .cap{display:grid;gap:14px}dialog h2{font-size:24px}
 <dialog id="dEdit"><form method="dialog"><h2>Запись</h2>
   <label class="f" for="eText">Текст для Berichtsheft<textarea id="eText" rows="4" maxlength="400"></textarea></label>
   <div class="two"><label class="f" for="ePlace">Место<select id="ePlace"><option value="betrieb">Betrieb</option><option value="schule">Berufsschule</option></select></label>
-  <label class="f" for="eDay">День<input type="date" id="eDay" required></label></div>
-  <label class="f" for="eH">Сколько часов заняло на самом деле<input id="eH" inputmode="decimal" placeholder="неизвестно"></label>
+  <label class="f" for="eH">Часов на самом деле, всего<input id="eH" inputmode="decimal" placeholder="неизвестно"></label></div>
+  <div class="two"><label class="f" for="eDay">Начато<input type="date" id="eDay" required></label><label class="f" for="eEnd">Закончено<input type="date" id="eEnd" required></label></div>
+  <p class="hint">Большую работу можно растянуть до 14 дней. Часы разойдутся по рабочим дням, дни школы и выходные пропускаются.</p>
   <label class="c"><input type="checkbox" id="ePin"> Не менять время при подгонке</label>
   <div class="row"><button type="button" id="eDel">Удалить</button><button type="button" id="eCancel">Отмена</button><button class="go" value="ok">Сохранить</button></div></form></dialog>
 
@@ -200,12 +204,12 @@ function write(kind,id,data){ // data=null удаляет
   const ref=db.doc(kind==='cfg'?`${base}/settings`:`${base}/lists/${kind}/${id}`),k=kind+id;
   return chain[k]=(chain[k]||Promise.resolve()).then(()=>data?ref.set(data):ref.delete()).catch(fail);
 }
-function loadLocal(){const s=local(),a=monday(sel),b=add(a,6);
+function loadLocal(){const s=local(),a=add(monday(sel),-SPAN),b=add(monday(sel),6+SPAN);
   items=Object.entries(s.items||{}).map(([id,d])=>({...d,id})).filter(i=>i.day>=a&&i.day<=b);days=s.days||{};
   if(s.cfg?.one)cfg={...structuredClone(DEF),...s.cfg.one};cfgOk=daysOk=true;draw()}
 function watch(){
   if(!base)return loadLocal();
-  const a=monday(sel),b=add(a,6);if(watched===a)return draw();
+  const a=add(monday(sel),-SPAN),b=add(monday(sel),6+SPAN);if(watched===a)return draw();
   watched=a;subs.forEach(f=>f());items=[];days={};daysOk=false;
   clearTimeout(timer);timer=setTimeout(()=>state(LATE),10000);
   const dead=()=>{clearTimeout(timer);state('Связь с хранилищем потеряна. Откройте страницу заново.')};
@@ -219,16 +223,43 @@ const state=t=>{$('state').textContent=t};
 let tt;function toast(t,undo){const b=$('toast'),[s,u]=b.children;s.textContent=t;u.hidden=!undo;u.onclick=()=>{b.hidden=true;undo()};b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,undo?9000:5000)}
 
 /* ---------- отображение ---------- */
+const SPAN=14; // запись длится не дольше 14 календарных дней, поэтому хватает данных двух соседних недель
+const endOf=i=>i.end>i.day?i.end:i.day;
+function dayLen(day){const w=cfg.week[(dt(day).getDay()+6)%7]||{t:0,s:0,c:'all'},o=days[day]||{},t=o.t??w.t;return{t,s:Math.min(t,w.c==='all'||+w.c===phase(day)?w.s:0),o}}
+const room=(day,place)=>{const{t,s}=dayLen(day);return place==='schule'?s:t-s};
+const covers=(i,d)=>d>=i.day&&d<=endOf(i)&&(d===i.day||d===endOf(i)||room(d,i.place)>0);
+const daysOf=i=>{const a=[];for(let d=i.day;d<=endOf(i);d=add(d,1))if(covers(i,d))a.push(d);return a};
+const nextDay=(i,from)=>{for(let d=add(from,1);d<=add(i.day,SPAN);d=add(d,1))if(room(d,i.place)>0)return d;return''};
+let parts=new Map(); // `${id} ${день}` -> часы работы, приходящиеся на этот день (null: неизвестно)
+function split(){
+  parts=new Map();const multi=items.filter(i=>endOf(i)>i.day).sort((a,b)=>a.at-b.at),used={};if(!multi.length)return;
+  const last=multi.reduce((m,i)=>endOf(i)>m?endOf(i):m,'');
+  for(let d=multi.reduce((m,i)=>i.day<m?i.day:m,last);d<=last;d=add(d,1)){
+    const now=multi.filter(i=>covers(i,d));if(!now.length)continue;
+    const{t,s}=dayLen(d),two=s>0&&s<t;
+    for(const pl of two?['schule','betrieb']:['']){
+      const mine=i=>!pl||i.place===pl,todo=[];
+      let free=(pl==='schule'?s:pl?t-s:t)-items.filter(i=>mine(i)&&i.day===d&&endOf(i)===d).reduce((a,i)=>a+(i.h>0?i.h:cfg.step),0);
+      for(const i of now.filter(mine)){const own=i.parts?.[d];if(own>0){parts.set(i.id+' '+d,own);used[i.id]=(used[i.id]||0)+own;free-=own}else todo.push(i)}
+      todo.forEach((i,n)=>{const left=i.h>0?i.h-(used[i.id]||0):0;let p=null;
+        if(left>.01){p=d===endOf(i)?left:Math.min(left,Math.max(cfg.step,free/(todo.length-n)));p=Math.round(p*100)/100;used[i.id]=(used[i.id]||0)+p}
+        free-=p??cfg.step;parts.set(i.id+' '+d,p)});
+    }
+  }
+}
 function plan(day){
-  const w=cfg.week[(dt(day).getDay()+6)%7]||{t:0,s:0,c:'all'},o=days[day]||{};
-  const t=o.t??w.t,s=Math.min(t,w.c==='all'||+w.c===phase(day)?w.s:0);
-  const list=items.filter(i=>i.day===day).sort((a,b)=>a.at-b.at);
+  const{t,s,o}=dayLen(day);
+  const list=items.filter(i=>covers(i,day)).sort((a,b)=>a.at-b.at).map(i=>{
+    if(endOf(i)===i.day)return{...i,ref:i,n:1};
+    const ds=daysOf(i),k=ds.indexOf(day)+1,h=parts.get(i.id+' '+day)??null;
+    return{...i,ref:i,h,total:i.h,basis:'',pin:h>0&&(!!i.pin||i.parts?.[day]>0),k,n:ds.length,text:k>1?i.text+' (Fortsetzung)':i.text}});
   return{t,s,list,o,...fitDay(list,t,s,cfg,!!o.force)};
 }
 function setDay(p){if(!daysOk)return toast('Данные ещё загружаются.');const d={...days[sel],day:sel,...p};days={...days,[sel]:d};write('days',sel,d);draw()}
 function saveItem(i,p){const{id,...d}={...i,...p};items=items.map(x=>x.id===id?{...d,id}:x);write('items',id,d);draw()}
+const when=d=>`${RU[(dt(d).getDay()+6)%7]||'Вс'}, ${dt(d).getDate()}.${pad(dt(d).getMonth()+1)}.`;
 function draw(){
-  const f=document.activeElement?.dataset?.k,m=monday(sel),P=plan(sel),now=ymd(new Date());
+  split();const f=document.activeElement?.dataset?.k,m=monday(sel),P=plan(sel),now=ymd(new Date());
   $('today').textContent=`KW ${kw(sel)}, ${dt(m).getDate()}.${pad(dt(m).getMonth()+1)}. – ${dt(add(m,5)).getDate()}.${pad(dt(add(m,5)).getMonth()+1)}.`;
   $('days').replaceChildren(...RU.map((n,x)=>{const d=add(m,x),p=plan(d),pc=p.t?Math.min(100,p.sum/p.t*100):p.sum?100:0;
     const u=el('u');u.style.width=pc+'%';
@@ -244,21 +275,29 @@ function draw(){
     const miss=P.parts.filter(p=>p[1]>0),over=P.parts.filter(p=>p[1]<0),nm=(p,s)=>`${num(Math.abs(p[1]))} ч${p[0]?` (${p[0]})`:''}`;
     if(miss.length)M.append(`Не описано ${miss.map(p=>nm(p)).join(' и ')}. Добавьте, что ещё делали. `);
     if(over.length)M.append(`Лишние ${over.map(p=>nm(p)).join(' и ')}. Проверьте время или удалите чужие позиции. `);
-    if((miss.length||over.length)&&!P.o.force&&P.list.some(i=>!i.pin))M.append(el('br'),el('button',{textContent:'Распределить на весь день',data:{k:'force'},onclick:()=>setDay({force:true})}));
+    if(over.length){const pl=over[0][0],i=P.list.filter(i=>endOf(i)===sel&&i.h>0&&(!pl||(i.place==='schule')===(pl==='школа'))).sort((a,b)=>b.h-a.h)[0],n=i&&nextDay(i,sel);
+      if(n)M.append(el('button',{className:'cut',textContent:`Продолжить ${when(n)}: ${i.text}`,data:{k:'over'},onclick:()=>{saveItem(i.ref,{end:n});toast(`Остаток времени перенесён на ${when(n)}`,()=>saveItem(i.ref,{}))}}))}
+    if((miss.length||over.length)&&!P.o.force&&P.list.some(i=>!i.pin))M.append(el('button',{className:'cut',textContent:'Распределить на весь день',data:{k:'force'},onclick:()=>setDay({force:true})}));
     if(P.o.force)M.append('Время распределено на весь день без ограничения. ',el('button',{textContent:'Вернуть ограничение',data:{k:'force'},onclick:()=>setDay({force:false})}));
     if(!miss.length&&!over.length&&!P.o.force)M.append('День заполнен.');
   }
   const d=dt(sel);$('lh').textContent=`${RU[(d.getDay()+6)%7]||'Вс'}, ${pad(d.getDate())}.${pad(d.getMonth()+1)}.`;
-  $('list').replaceChildren(...P.list.map(i=>{const h=P.h.get(i.id),k=a=>({k:a+i.id}),was=i.h>0?(Math.abs(i.h-h)>.01?`было ${num(i.h)} ч${i.basis?` (${i.basis})`:''}`:i.basis||''):'время подобрано';
-    const pm=s=>()=>saveItem(i,{h:Math.max(cfg.step,h+s*cfg.step),pin:true,basis:''});
+  $('list').replaceChildren(...P.list.map(i=>{const h=P.h.get(i.id),k=a=>({k:a+i.id}),was=i.h>0?(Math.abs(i.h-h)>.01?`было ${num(i.h)} ч${i.basis?` (${i.basis})`:''}`:i.basis||''):'время подобрано',span=i.n>1?`, день ${i.k} из ${i.n}${i.total>0?`, всего ${num(i.total)} ч`:''}`:'';
+    const pm=s=>()=>{const v=Math.max(cfg.step,h+s*cfg.step);saveItem(i.ref,i.n>1?{parts:{...i.ref.parts,[sel]:v}}:{h:v,pin:true,basis:''})};
     return el('li',{},el('p',{textContent:i.text}),el('div',{className:'hrs',textContent:num(h)+' ч'}),
-      el('div',{className:'src'},el('span',{className:'tag'+(i.place==='schule'?' s':''),textContent:i.place==='schule'?'Berufsschule':'Betrieb'}),i.pin?'закреплено':was),el('span'),
+      el('div',{className:'src'},el('span',{className:'tag'+(i.place==='schule'?' s':''),textContent:i.place==='schule'?'Berufsschule':'Betrieb'}),(i.pin?'закреплено':was||(span?'по времени работы':''))+span),el('span'),
       el('div',{className:'act'},el('button',{className:'pm',textContent:'−','aria-label':'Меньше времени',data:k('m'),onclick:pm(-1)}),el('button',{className:'pm',textContent:'+','aria-label':'Больше времени',data:k('p'),onclick:pm(1)}),
-        el('button',{textContent:'Копировать',data:k('c'),onclick:()=>copy(i.text)}),el('button',{textContent:'Изменить',data:k('e'),onclick:()=>openEdit(i)}),el('button',{textContent:'Удалить',data:k('x'),onclick:()=>drop([i])})))}));
-  const none=!P.list.length;$('empty').hidden=!none;$('out').hidden=none&&!items.length;$('bCopy').disabled=none;
+        el('button',{textContent:'Копировать',data:k('c'),onclick:()=>copy(i.text)}),el('button',{textContent:'Изменить',data:k('e'),onclick:()=>openEdit(i.ref)}),i.k>1?el('button',{textContent:'Убрать','aria-label':'Убрать продолжение с этого дня',data:k('x'),onclick:()=>{const old=i.ref;saveItem(old,{end:daysOf(old)[i.k-2]});toast('Продолжение убрано',()=>saveItem(old,{}))}}):el('button',{textContent:'Удалить',data:k('x'),onclick:()=>drop([i.ref])})))}));
+  drawCont(P);
+  const none=!P.list.length;$('empty').hidden=!none;$('out').hidden=none&&!RU.some((_,x)=>plan(add(m,x)).list.length);$('bCopy').disabled=none;
   $('empty').textContent=P.t?'Пока пусто. Снимите Kundenauftrag или напишите пару слов о том, что делали.':'Выходной. Если работали, увеличьте длину дня кнопкой «+».';
   $('done').checked=!!P.o.done;$('done').disabled=none;
   if(f)document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
+}
+function drawCont(P){ // работы прошлого рабочего дня, которые можно продолжить сегодня
+  let p=add(sel,-1),n=0;while(n++<7&&!dayLen(p).t)p=add(p,-1);
+  const can=P.t&&(!P.list.length||P.parts.some(x=>x[1]>0))?plan(p).list.filter(i=>endOf(i)===p&&room(sel,i.place)>0&&sel<=add(i.day,SPAN)).slice(-3):[];
+  $('cont').hidden=!can.length;if(can.length)$('cont').replaceChildren(el('p',{className:'hint',textContent:`Работа не закончилась ${when(p)}? Продолжить:`}),...can.map(i=>el('button',{className:'cut',textContent:i.ref.text,data:{k:'g'+i.id},onclick:()=>{const old=i.ref;saveItem(old,{end:sel});toast('Запись продолжена',()=>saveItem(old,{}))}})));
 }
 function drop(a){a.forEach(i=>write('items',i.id,null));items=items.filter(x=>!a.some(i=>i.id===x.id));draw();
   toast(a.length>1?`Удалено: ${a.length}`:'Запись удалена',()=>{a.forEach(({id,...d})=>{items=[...items.filter(x=>x.id!==id),{...d,id}];write('items',id,d)});draw()})}
@@ -280,8 +319,9 @@ Regeln:
 - Schulmaterial: Thema und behandelte Inhalte in 1 bis 3 Zeilen, Lernfeld nur wenn angegeben.
 - Niemals ausgeben: Namen, Adressen, Telefonnummern, Kennzeichen, FIN, Auftrags- oder Kundennummern.
 - value/unit: Zeit nur, wenn sie dort steht. unit: "h", "min", "AW", "ZE" oder "UStd" (Unterrichtsstunde). Sonst beide null.
+- days: Zahl der Arbeitstage, nur wenn ausdrücklich dasteht, dass dieselbe Arbeit mehrere Tage dauerte oder am nächsten Tag weiterging; value ist dann die Gesamtzeit. Sonst null.
 - Unlesbares nicht raten, sondern kurz auf Russisch in "unclear" nennen.
-Antworte nur mit JSON: {"items":[{"place":"betrieb"|"schule","text":"...","value":12,"unit":"AW"}],"unclear":["..."]}. Höchstens 8 items.`;
+Antworte nur mit JSON: {"items":[{"place":"betrieb"|"schule","text":"...","value":12,"unit":"AW","days":null}],"unclear":["..."]}. Höchstens 8 items.`;
 const ERR={not_granted:'Доступ к Claude не разрешён. Записи можно вводить вручную.',sampling_disabled:'Claude недоступен для этого аккаунта.',rate_limited:'Лимит запросов исчерпан. Повторите позже.',image_rejected:'Файл не подошёл. Сделайте фото ещё раз.',images_unavailable:'Здесь нельзя отправить фото. Введите текстом.',session_expired:'Войдите в Claude заново.',refused:'Claude не обработал этот документ.',invalid_json:'Ответ не распознан. Повторите.'};
 async function ask(content,images,day){
   if(ctl)return false;ctl=new AbortController();const t0=Date.now(),lab=images?'Читаю документ':'Оформляю заметку';
@@ -290,7 +330,8 @@ async function ask(content,images,day){
   try{
     const r=await sample.json(rules()+'\n\n'+content,{signal:ctl.signal,...(images?{images}:{}),cache:false});
     const got=(Array.isArray(r?.items)?r.items:[]).slice(0,8).map((x,n)=>{const h=toHours(x?.value,x?.unit,cfg.aw);
-      return{id:crypto.randomUUID(),day,place:x?.place==='schule'?'schule':'betrieb',text:scrub(x?.text),h,pin:false,basis:h&&(x.unit==='AW'||x.unit==='ZE'||x.unit==='UStd')?`${num(+x.value)} ${x.unit}`:'',at:Date.now()+n}}).filter(x=>x.text);
+      const place=x?.place==='schule'?'schule':'betrieb';let end=day;for(let q=Math.min(10,Math.floor(+x?.days)||1);q>1;q--)end=nextDay({day,place},end)||end;
+      return{id:crypto.randomUUID(),day,end,place,text:scrub(x?.text),h,pin:false,basis:h&&(x.unit==='AW'||x.unit==='ZE'||x.unit==='UStd')?`${num(+x.value)} ${x.unit}`:'',at:Date.now()+n}}).filter(x=>x.text);
     if(!got.length){state('В документе не найдено работ или тем. Попробуйте более чёткое фото или текст.');return false}
     got.forEach(({id,...d})=>{if(monday(day)===monday(sel))items=[...items.filter(x=>x.id!==id),{...d,id}];write('items',id,d)});draw();
     const un=(Array.isArray(r.unclear)?r.unclear:[]).map(String).filter(Boolean).slice(0,3);
@@ -351,11 +392,13 @@ $('fCam').onchange=e=>take(e.target);$('fFile').onchange=e=>take(e.target);
 
 /* ---------- правка и настройки ---------- */
 const hv=s=>{const v=parseFloat(String(s).replace(',','.'));return v>0&&v<=24?Math.round(v*100)/100:null};
-function openEdit(i,v){editing=i;$('eText').value=v?.text??i.text;$('ePlace').value=v?.place??i.place;$('eDay').value=v?.day??i.day;$('eH').value=v?.h??(i.h>0?num(i.h):'');$('ePin').checked=v?.pin??!!i.pin;$('dEdit').returnValue='';$('dEdit').showModal()}
+function openEdit(i,v){editing=i;$('eText').value=v?.text??i.text;$('ePlace').value=v?.place??i.place;$('eDay').value=v?.day??i.day;$('eEnd').value=v?.end??endOf(i);lims();$('eH').value=v?.h??(i.h>0?num(i.h):'');$('ePin').checked=v?.pin??!!i.pin;$('dEdit').returnValue='';$('dEdit').showModal()}
+const lims=()=>{const a=$('eDay').value;if(!a)return;const e=$('eEnd');e.min=a;e.max=add(a,SPAN);if(e.value<a)e.value=a;if(e.value>e.max)e.value=e.max};$('eDay').onchange=lims;
 $('eCancel').onclick=()=>$('dEdit').close();
 $('eDel').onclick=()=>{const i=editing;$('dEdit').close();drop([i])};
 $('dEdit').onclose=()=>{const i=editing;editing=null;if($('dEdit').returnValue!=='ok'||!i)return;const h=hv($('eH').value),t=$('eText').value.trim();if(!t)return toast('Пустой текст не сохранён.');
-  saveItem(i,{text:t,place:$('ePlace').value,day:$('eDay').value||i.day,h,pin:$('ePin').checked&&h>0,basis:h===i.h?i.basis:''})};
+  const day=$('eDay').value||i.day,end=$('eEnd').value>day?$('eEnd').value:day,same=day===i.day&&end===endOf(i)&&h===i.h;
+  saveItem(i,{text:t,place:$('ePlace').value,day,end,parts:same?i.parts||{}:{},h,pin:$('ePin').checked&&h>0,basis:h===i.h?i.basis:''})};
 $('bSet').onclick=()=>{if(!cfgOk)return toast('Настройки ещё загружаются.');const p=phase(sel),k=kw(sel),k2=kw(add(sel,7));
   $('sched').replaceChildren(...['','Всего','Школа','Недели'].map(t=>el('span',{className:'hint',textContent:t})),...cfg.week.flatMap((w,i)=>{
     const s=el('select',{id:'wc'+i,'aria-label':RU[i]+', недели со школой'},el('option',{value:'all',textContent:'каждая'}),el('option',{value:String(p),textContent:`как KW ${k}`}),el('option',{value:String(1-p),textContent:`как KW ${k2}`}));s.value=w.c;
@@ -373,7 +416,7 @@ $('done').onchange=e=>setDay({done:e.target.checked});
 
 /* ---------- запуск ---------- */
 const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-window.claude?.hot?.snapshot(()=>({sel,note:$('note').value,edit:editing&&$('dEdit').open?{i:editing,v:{text:$('eText').value,place:$('ePlace').value,day:$('eDay').value,h:$('eH').value,pin:$('ePin').checked}}:null}));
+window.claude?.hot?.snapshot(()=>({sel,note:$('note').value,edit:editing&&$('dEdit').open?{i:editing,v:{text:$('eText').value,place:$('ePlace').value,day:$('eDay').value,end:$('eEnd').value,h:$('eH').value,pin:$('ePin').checked}}:null}));
 function start(d){
   if(d?.sel)sel=d.sel;if(d?.note)$('note').value=d.note;draw();lock(false);
   if(d?.edit)openEdit(d.edit.i,d.edit.v);
