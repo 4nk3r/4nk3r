@@ -64,7 +64,7 @@ Quelle: Google Open Images (Originale auf Flickr), Lizenz CC BY 2.0. Urheber und
 
 ## Ton
 
-`js/sound.js` rechnet das Motorgeräusch aus dem Fahrzeugmodell: Drehzahl, Last, Zylinderzahl, Aussetzer, Kompression, Falschluft, Ladeluftverlust, Starter und Kraftstoffpumpe. Der Hörort folgt der Ansicht. Prüfung: `test/sound.test.js`.
+`js/sound.js` spielt echte Aufnahmen (`js/sounds.js`) starr zur Kurbelwelle des Fahrzeugmodells ab: Drehzahl, Last, Zylinderzahl, Aussetzer und Kompression kommen aus dem Modell, dazu Falschluft, Ladeluftverlust und Kraftstoffpumpe. Der Hörort folgt der Ansicht. Quellen: Freesound über FSD50K, nur CC0 und CC BY, Nachweis in der Anwendung unter Lernstand und in `sound/quellen.json`. Aufbereitung: `sound/bank.py`, danach `sound/pack.py` (Aufnahmen als `sound/w/<Nummer>.wav` ablegen). Prüfung: `test/sound.test.js`.
 
 Die Sprechertexte der Lehrfilme stehen in `voice/texte.json`. Vertont mit Qwen3-TTS (Apache 2.0), die Stimmen sind frei entworfen und gehören keiner realen Person. `voice/build_voice.py` verpackt die Aufnahmen nach `js/voice/`.
 
