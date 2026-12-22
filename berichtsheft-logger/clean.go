@@ -22,7 +22,7 @@ const removed = "[удалено]"
 var (
 	reSecretKey = regexp.MustCompile(`(?i)(pass(wor[dt])?|pwd|token|secret|session|cookie|jwt|csrf|xsrf|nonce|api_?key|credential|authoriz|^auth$|^_?sid$)`)
 	reOAuthKey  = regexp.MustCompile(`(?i)^(code|state|session_state|iss|ticket|assertion)$`)
-	rePersonKey = regexp.MustCompile(`(?i)(e-?mail|phone|telefon|mobil|handy|vorname|nachname|(first|last|full|display|user|given|family|sur)_?-?name|benutzername|geburt|birth|adresse|address|stra(ss|ß)e|street|postal|^plz$|^zip$|^(wohn)?ort$|^city$|iban|kunde|kennzeichen|^fin$|^vin$|avatar|signature|unterschrift|photo|foto)`)
+	rePersonKey = regexp.MustCompile(`(?i)(e-?mail|phone|telefon|mobil|handy|vorname|nachname|(first|last|full|display|user|given|family|sur)_?-?name|benutzername|geburt|birth|adresse|address|stra(ss|ß)e|street|postal|^plz$|^zip$|^(wohn)?ort$|^city$|iban|kunde|kennzeichen|^fin$|^vin$|avatar|signature|unterschrift|photo|foto|^sender$|absender|empf(ae|ä)nger|recipient|_by$|(crea|modi)user$)`)
 	rePersonObj = regexp.MustCompile(`(?i)(user|azubi|auszubildend|ausbilder|trainer|lehrer|teacher|person|betrieb$|company|firma|schule$|school$|student|apprentice|owner|author|creator|instructor|profile?$)`)
 	reTextKey   = regexp.MustCompile(`(?i)(taetigkeit|tätigkeit|text|beschreibung|description|kommentar|comment|bemerkung|content|activit|notiz|^notes?$|message|nachricht)`)
 
@@ -33,6 +33,7 @@ var (
 	reUUID     = regexp.MustCompile(`(?i)^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`)
 	reOpaque   = regexp.MustCompile(`^[\w+/=.~-]{32,}$`)
 	reNameKey  = regexp.MustCompile(`(?i)^(name|label|title|bezeichnung)$`)
+	reEnumKey  = regexp.MustCompile(`(?i)(status|state|type|presence|approval|class|department|abteilung|label)`)
 	reFullName = regexp.MustCompile(`^(\p{Lu}[\p{Ll}-]+[, ]+){1,2}\p{Lu}[\p{L}-]+$`)
 	rePlain    = regexp.MustCompile(`^[\d.,:/ TZ+-]{0,32}$`) // числа, даты, время
 	reIdent    = regexp.MustCompile(`^[\p{L}\d_.:#/-]{1,40}$`)
@@ -50,7 +51,8 @@ func (c cleaner) str(key, v string) string {
 	if t := strings.TrimSpace(v); strings.HasPrefix(t, "<") && strings.Contains(t, ">") {
 		return c.html([]byte(v))
 	}
-	if reNameKey.MatchString(key) && reFullName.MatchString(v) {
+	// Два слова с большой буквы: скорее имя. Исключение: поля со статусами и отделами.
+	if key != "" && !reEnumKey.MatchString(key) && reFullName.MatchString(v) {
 		return removed
 	}
 	v = reJWT.ReplaceAllString(v, removed)

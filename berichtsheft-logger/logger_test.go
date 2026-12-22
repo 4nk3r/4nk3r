@@ -24,14 +24,14 @@ func js(v any) string {
 
 func TestClean(t *testing.T) {
 	c := cleaner{}
-	in := `{"id":17,"uuid":"2b1c0a9e-1111-4222-8333-123456789abc","datum":"2026-12-22","dauer":2.5,"status":"draft","taetigkeit":"Bremsen vorne am Golf F-AB 123 erneuert","csrf_token":"abc","user":{"id":5,"name":"Max","role":"azubi"},"items":[{"name":"Max Mustermann","email":"max@firma.de"}],"wort":"ok","telefon":491701234567,"x":"eyJhbGciOi.eyJzdWIi.sig","blob":"QWxhZGRpbjpvcGVuIHNlc2FtZQQWxhZGRpbjpvcGVu","ausbilder":["Erika Muster"],"frag":"<div><input name='dauer' value='2,5'>Hans Meier</div>"}`
+	in := `{"id":17,"uuid":"2b1c0a9e-1111-4222-8333-123456789abc","datum":"2026-12-22","dauer":2.5,"status":"draft","taetigkeit":"Bremsen vorne am Golf F-AB 123 erneuert","csrf_token":"abc","user":{"id":5,"name":"Max","role":"azubi"},"items":[{"name":"Max Mustermann","email":"max@firma.de"}],"wort":"ok","telefon":491701234567,"x":"eyJhbGciOi.eyJzdWIi.sig","blob":"QWxhZGRpbjpvcGVuIHNlc2FtZQQWxhZGRpbjpvcGVu","ausbilder":["Erika Muster"],"sender":"Paul","approved_by":"Paula","sonst":"Hanna Beispiel","presence":"Betrieb Schule","frag":"<div><input name='dauer' value='2,5'>Hans Meier</div>"}`
 	s := js(c.body("application/json; charset=utf-8", []byte(in)))
-	for _, bad := range []string{"Bremsen", "F-AB", "abc\"", "Max", "firma.de", "49170", "eyJ", "QWxh", "Erika", "Hans", "azubi\""} {
+	for _, bad := range []string{"Bremsen", "F-AB", "abc\"", "Max", "firma.de", "49170", "eyJ", "QWxh", "Erika", "Hans", "Paul", "Hanna", "azubi\""} {
 		if strings.Contains(strings.Replace(s, "123456789abc", "", 1), bad) {
 			t.Errorf("утечка %q: %s", bad, s)
 		}
 	}
-	for _, good := range []string{`"id":17`, "2b1c0a9e-1111", "2026-12-22", "2.5", `"draft"`, `"wort":"ok"`, "[текст, 39 знаков]", "name=\\\"dauer\\\" value=\\\"2,5\\\"", `"csrf_token"`} {
+	for _, good := range []string{`"id":17`, "2b1c0a9e-1111", "2026-12-22", "2.5", `"draft"`, `"wort":"ok"`, `"presence":"Betrieb Schule"`, "[текст, 39 знаков]", "name=\\\"dauer\\\" value=\\\"2,5\\\"", `"csrf_token"`} {
 		if !strings.Contains(s, good) {
 			t.Errorf("нет %q: %s", good, s)
 		}
@@ -139,6 +139,14 @@ func TestEndToEnd(t *testing.T) {
 	}
 	if res, _ := http.Get(u[:strings.Index(u[8:], "/")+8] + "/falsch/state"); res.StatusCode != 404 {
 		t.Error("чужой ключ принят")
+	}
+	for _, on := range []string{"1", "1", "0"} { // повтор не должен переключать обратно
+		res, _ := http.Post(u+"text?on="+on, "", nil)
+		var st struct{ Text bool }
+		json.NewDecoder(res.Body).Decode(&st)
+		if st.Text != (on == "1") {
+			t.Error("text?on=" + on)
+		}
 	}
 	http.Post(u+"mark", "text/plain", strings.NewReader("Entwurf gespeichert"))
 	http.Post(u+"stop", "", nil)

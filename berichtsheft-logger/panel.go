@@ -40,13 +40,11 @@ func servePanel(r *recorder, key, path, portal string, stop func()) (string, err
 			switch act {
 			case "pause", "text":
 				r.mu.Lock()
-				v := false
+				v := q.URL.Query().Get("on") == "1"
 				if act == "pause" {
-					r.paused = !r.paused
-					v = r.paused
+					r.paused = v
 				} else {
-					r.keepText = !r.keepText
-					v = r.keepText
+					r.keepText = v
 				}
 				r.mu.Unlock()
 				r.write(H{"t": r.ms(), "kind": act, "on": v})
