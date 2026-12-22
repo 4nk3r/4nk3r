@@ -16,18 +16,21 @@ import zlib
 from dataclasses import dataclass
 from typing import Any
 
+from . import drawing
+
 CODE_PREFIX = "CH1-"
 MAX_CODE_LENGTH = 8_192
 MAX_JSON_LENGTH = 65_536
 
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
+_CELLS = re.compile(r"[.%s]{0,%d}" % (drawing.COLORS, drawing.GRID ** 2))
 
 
 @dataclass(frozen=True)
 class Field:
     key: str
     label: str
-    kind: str  # int | float | bool | choice | color | file
+    kind: str  # int | float | bool | choice | color | file | cells
     default: Any
     lo: float = 0
     hi: float = 0
@@ -56,6 +59,8 @@ class Field:
             if self.optional and value == "":
                 return ""
             return value.lower() if _HEX.fullmatch(value) else self.default
+        if self.kind == "cells":
+            return value.rstrip(".") if _CELLS.fullmatch(value) else self.default
         return value
 
 
@@ -109,6 +114,17 @@ SPEC: tuple[Section, ...] = (
         _bool("pixel_snap", "Привязка к пикселям", True,
               "Округляет размеры до целых пикселей: прямые линии остаются четкими."),
     )),
+    Section("Рисунок по клеткам", (
+        _bool("draw_on", "Включено"),
+        Field("draw_cells", "Клетки", "cells", ""),
+        _choice("draw_center", "Центр прицела", "gap",
+                ("gap", "Между пикселями"), ("pixel", "Пиксель"),
+                tip="«Пиксель» дает нечетную ширину: одна клетка лежит точно в центре."),
+        _color("draw_c1", "Цвет 2", "#ffffff", optional=False),
+        _color("draw_c2", "Цвет 3", "#ff2d55", optional=False),
+        _color("draw_c3", "Цвет 4", "#101010", optional=False),
+        _opacity("draw_opacity"),
+    ), "draw_on"),
     Section("Внутренние лучи", (
         _bool("rays_on", "Включено", True),
         _int("rays_count", "Количество лучей", 4, 1, 12, ""),
@@ -268,12 +284,28 @@ def decode(code: str) -> dict[str, Any]:
 VIVID = ("#00ff66", "#00e5ff", "#ff2d55", "#ffe600", "#ff00d4", "#ffffff", "#ff8a00", "#9dff00")
 
 
+def _random_drawing(rng: random.Random, color: str, accent: str) -> dict[str, Any]:
+    """Симметричный узор с пустым центром, чтобы цель оставалась видна."""
+    reach = rng.randint(5, 9)
+    pixel = rng.random() < 0.5
+    seeds = {(x, y): rng.choice("0001") for x in range(reach) for y in range(reach)
+             if 3 < x + y < reach + 2 and rng.random() < 0.3}
+    seeds = seeds or {(0, 5): "0"}
+    symmetry = rng.choice(("quad", "spin", "oct"))
+    painted = {c: tone for cell, tone in seeds.items()
+               for c in drawing.mirror([cell], symmetry, pixel)}
+    return make(color=color, rays_on=False, draw_on=True, draw_cells=drawing.pack(painted),
+                draw_center="pixel" if pixel else "gap", draw_c1=accent)
+
+
 def randomize(rng: random.Random | None = None) -> dict[str, Any]:
     """Случайный прицел с пригодными для игры размерами."""
     rng = rng or random.Random()
     color, accent = rng.sample(VIVID, 2)
     chance = lambda p: rng.random() < p  # noqa: E731
-    base = rng.choice(("rays", "rays", "rays", "ring", "dot"))
+    base = rng.choice(("rays", "rays", "rays", "ring", "dot", "draw"))
+    if base == "draw":
+        return _random_drawing(rng, color, accent)
     rays = base == "rays" or (base == "ring" and chance(0.4))
     gap = rng.randint(2, 10)
     length = rng.randint(3, 16)

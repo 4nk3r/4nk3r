@@ -9,10 +9,11 @@ from PySide6.QtCore import QLockFile, QObject, QStandardPaths, QTimer
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 
-from . import system
+from . import system, theme
 from .overlay import WATCH_MS, Overlay
 from .state import State
-from .ui import SettingsWindow, apply_theme, thumbnail
+from .ui import SettingsWindow
+from .widgets import thumbnail
 
 
 class Application(QObject):
@@ -63,8 +64,8 @@ class Application(QObject):
         self.watcher.start()
 
     def refresh(self) -> None:
-        name = self.state.active(system.foreground_title())
-        self.overlay.show_crosshair(self.state.get(name) if name else None, self.state.screen)
+        ch = self.state.shown(system.foreground_title(), self.window.editing)
+        self.overlay.show_crosshair(ch, self.state.screen)
 
     def on_changed(self) -> None:
         self.refresh()
@@ -119,7 +120,7 @@ def main() -> int:
     qt = QApplication(sys.argv)
     qt.setApplicationName("CrosshairOverlay")
     qt.setQuitOnLastWindowClosed(False)
-    apply_theme(qt)
+    theme.setup(qt)
     folder = Path(QStandardPaths.writableLocation(
         QStandardPaths.StandardLocation.AppConfigLocation))
     folder.mkdir(parents=True, exist_ok=True)

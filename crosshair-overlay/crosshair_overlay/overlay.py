@@ -73,7 +73,7 @@ class Overlay(QWidget):
             self.show()
             system.never_activate(self)
         self._place()
-        if render.is_animated(ch) or ch["fire_on"] or ch["ads"] != "none":
+        if render.is_live(ch):
             if not self.ticker.isActive():
                 self.ticker.start()
         else:

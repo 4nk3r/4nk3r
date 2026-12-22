@@ -11,6 +11,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QColor, QImage, QImageReader, QPainter, QPainterPath,
                            QPainterPathStroker, QPen, QTransform)
 
+from . import drawing
+
 GLOW_STEPS = 8
 
 
@@ -35,7 +37,10 @@ class _Metrics:
         self.k = ch["scale"] / 100
         self.snap = ch["pixel_snap"]
         self.odd = 0
-        if self.snap:
+        if self.snap and ch["draw_on"]:
+            # Рисунок задает четность сам: его центр выбран явно.
+            self.odd = self._round(self.k) % 2 if ch["draw_center"] == "pixel" else 0
+        elif self.snap:
             for on, key in (("rays_on", "rays_thickness"), ("dot_on", "dot_size"),
                             ("outer_on", "outer_thickness"), ("ring_on", None)):
                 if ch[on]:
@@ -64,6 +69,11 @@ class _Metrics:
         """Расстояние от центра."""
         v *= self.k
         return math.floor(v + 0.5) + self.odd / 2 if self.snap else v
+
+    def edge(self, v: float) -> float:
+        """Граница клетки рисунка."""
+        v *= self.k
+        return math.floor(v - self.odd / 2 + 0.5) + self.odd / 2 if self.snap else v
 
     @property
     def shift(self) -> float:
@@ -197,6 +207,26 @@ def _ticks(m: _Metrics, ch: dict) -> QPainterPath:
     return path
 
 
+@lru_cache(maxsize=64)
+def _contours(cells: str) -> tuple[list, ...]:
+    painted = drawing.parse(cells)
+    return tuple(drawing.contours(c for c, tone in painted.items() if tone == color)
+                 for color in drawing.COLORS)
+
+
+def _drawing(m: _Metrics, ch: dict) -> list[QPainterPath]:
+    """Фигуры рисунка по одной на цвет."""
+    start = 0.5 if ch["draw_center"] == "pixel" else 0
+    paths = []
+    for loops in _contours(ch["draw_cells"]):
+        path = QPainterPath()
+        for loop in loops:
+            path.addPolygon([QPointF(m.edge(x - start), m.edge(y - start)) for x, y in loop])
+            path.closeSubpath()
+        paths.append(path)
+    return paths
+
+
 def _layers(ch: dict, m: _Metrics, frame: Frame) -> list[tuple[QPainterPath, str, float]]:
     spread = ch["fire_spread"] * frame.spread if ch["fire_on"] else 0
     only_dot = frame.ads and ch["ads"] == "dot"
@@ -217,6 +247,10 @@ def _layers(ch: dict, m: _Metrics, frame: Frame) -> list[tuple[QPainterPath, str
             add("rays", _rays(m, ch, "rays", spread))
     if ch["dot_on"]:
         add("dot", _dot(m, ch))
+    if ch["draw_on"] and not only_dot:
+        tones = ("", ch["draw_c1"], ch["draw_c2"], ch["draw_c3"])
+        out += [(path, tone, ch["draw_opacity"] / 100)
+                for path, tone in zip(_drawing(m, ch), tones) if not path.isEmpty()]
     return out
 
 
@@ -336,3 +370,22 @@ def draw(p: QPainter, ch: dict, frame: Frame = Frame()) -> None:
 
 def is_animated(ch: dict) -> bool:
     return ch["anim"] != "none"
+
+
+def is_live(ch: dict) -> bool:
+    """Меняется ли прицел со временем или от кнопок мыши."""
+    return is_animated(ch) or ch["fire_on"] or ch["ads"] != "none"
+
+
+def center_shift(ch: dict) -> float:
+    """Смещение центра прицела от границы пикселей: 0 или 0.5."""
+    return _Metrics(ch).shift
+
+
+def cell_at(ch: dict, x: int, y: int) -> tuple[int, int]:
+    """Клетка рисунка под пикселем экрана; координаты пикселя — от центра окна."""
+    m = _Metrics(ch)
+    back = QTransform().rotate(-ch["rotation"])
+    p = back.map(QPointF(x + 0.5 - m.shift, y + 0.5 - m.shift)) / m.k
+    start = 0.5 if ch["draw_center"] == "pixel" else 0
+    return math.floor(p.x() + start + 1e-6), math.floor(p.y() + start + 1e-6)

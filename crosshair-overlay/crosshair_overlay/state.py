@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import random
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -18,11 +19,22 @@ DEFAULT_HOTKEYS = {
     "settings": "Ctrl+F8",
 }
 RANDOM_NAME = "Случайный"
+NEW_NAME = "Мой прицел"
 MAX_NAME = 60
 
 
+@dataclass
+class Draft:
+    """Прицел в работе. Существует отдельно от сохраненных, пока не сохранен."""
+
+    ch: dict[str, Any]
+    name: str
+    source: str = ""  # имя изменяемого пользовательского прицела; пусто — новый
+    changed: bool = False
+
+
 class State:
-    """Стандартные прицелы неизменяемы: правка создает пользовательскую копию."""
+    """Сохраненные прицелы меняются только через черновик конструктора."""
 
     def __init__(self) -> None:
         self.user: dict[str, dict[str, Any]] = {}
@@ -32,6 +44,8 @@ class State:
         self.screen = ""  # имя монитора; пусто — основной
         self.rules: list[dict[str, str]] = []  # {"title": ..., "preset": ...}
         self.hotkeys = dict(DEFAULT_HOTKEYS)
+        self.draft = Draft(model.make(rays_on=False), NEW_NAME)
+        self.try_draft = False  # показывать на экране черновик вместо выбранного прицела
 
     # --- прицелы ---
 
@@ -66,16 +80,27 @@ class State:
         self.selected = name
         return name
 
-    def edit(self, key: str, value: Any) -> bool:
-        """Изменить параметр. True, если при этом создана копия стандартного."""
-        value = model.FIELDS[key].clean(value)
-        if self.current[key] == value:
-            return False
-        forked = self.selected not in self.user
-        if forked:
-            self.add(f"{self.selected} (копия)", self.current)
-        self.user[self.selected][key] = value
-        return forked
+    def open_draft(self, name: str) -> None:
+        """Взять прицел в конструктор. Стандартный будет сохранен под новым именем."""
+        ch = dict(self.get(name))
+        if name in self.user:
+            self.draft = Draft(ch, name, source=name)
+        else:
+            self.draft = Draft(ch, self.unique(f"{name} (копия)"))
+
+    def save_draft(self) -> str:
+        """Сохранить черновик и выбрать его. Возвращает имя, под которым он сохранен."""
+        d = self.draft
+        if d.source in self.user:
+            self.user[d.source] = model.normalize(d.ch)
+            self.selected = d.source
+            if d.name.strip() != d.source:
+                self.rename(d.name)
+        else:
+            self.add(d.name, d.ch)
+        d.name = d.source = self.selected
+        d.changed = False
+        return self.selected
 
     def duplicate(self) -> str:
         return self.add(f"{self.selected} (копия)", self.current)
@@ -89,6 +114,8 @@ class State:
         for rule in self.rules:
             if rule["preset"] == old:
                 rule["preset"] = new
+        if self.draft.source == old:
+            self.draft.source = self.draft.name = new
         self.selected = new
         return True
 
@@ -99,6 +126,8 @@ class State:
         index = names.index(self.selected)
         del self.user[self.selected]
         self.rules = [r for r in self.rules if r["preset"] != self.selected]
+        if self.draft.source == self.selected:
+            self.draft.source, self.draft.changed = "", True
         self.selected = names[index - 1]
         return True
 
@@ -128,6 +157,15 @@ class State:
                 return rule["preset"]
         return None if self.only_in_games else self.selected
 
+    def shown(self, title: str | None, editing: bool) -> dict[str, Any] | None:
+        """Что показать на экране с учетом открытого конструктора."""
+        if self.visible and self.try_draft:
+            return self.draft.ch
+        if editing and title is None:
+            return None
+        name = self.active(title)
+        return self.get(name) if name else None
+
     # --- хранение ---
 
     def to_dict(self) -> dict[str, Any]:
@@ -139,6 +177,8 @@ class State:
             "screen": self.screen,
             "rules": self.rules,
             "hotkeys": self.hotkeys,
+            "draft": {"name": self.draft.name, "source": self.draft.source,
+                      "changed": self.draft.changed, "crosshair": model.diff(self.draft.ch)},
             "crosshairs": {n: model.diff(c) for n, c in self.user.items()},
         }
 
@@ -169,6 +209,12 @@ class State:
             for action in s.hotkeys:
                 if isinstance(hotkeys.get(action), str):
                     s.hotkeys[action] = hotkeys[action]
+        draft = data.get("draft")
+        if isinstance(draft, dict) and isinstance(draft.get("name"), str):
+            s.draft = Draft(model.normalize(draft.get("crosshair")), draft["name"][:MAX_NAME],
+                            changed=draft.get("changed") is True)
+            if isinstance(draft.get("source"), str) and draft["source"] in s.user:
+                s.draft.source = draft["source"]
         return s
 
     @classmethod

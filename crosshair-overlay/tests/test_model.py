@@ -53,6 +53,18 @@ def test_values_are_clamped_and_replaced():
     assert ch.keys() == model.FIELDS.keys()
 
 
+def test_cells_are_validated():
+    assert model.make(draw_cells="01..23...")["draw_cells"] == "01..23"
+    for bad in ("4", "0\n", "x", "0" * (65 * 65 + 1), 5):
+        assert model.normalize({"draw_cells": bad})["draw_cells"] == ""
+
+
+def test_dense_drawing_fits_into_a_code():
+    rng = random.Random(1)
+    ch = model.make(draw_on=True, draw_cells="".join(rng.choice("0123.") for _ in range(4224)) + "0")
+    assert model.decode(model.encode(ch)) == ch
+
+
 def test_image_path_never_travels():
     ch = model.make(image_on=True, image_path="C:/Users/secret/a.png")
     assert model.decode(model.encode(ch))["image_path"] == ""
@@ -65,4 +77,4 @@ def test_random_is_always_visible():
     for seed in range(500):
         ch = model.randomize(random.Random(seed))
         assert ch == model.normalize(ch)
-        assert ch["rays_on"] or ch["dot_on"] or ch["ring_on"]
+        assert ch["rays_on"] or ch["dot_on"] or ch["ring_on"] or ch["draw_cells"]

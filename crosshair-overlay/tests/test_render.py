@@ -3,7 +3,7 @@ import random
 import pytest
 from PySide6.QtGui import QColor, QImage, QPainter
 
-from crosshair_overlay import model, render
+from crosshair_overlay import drawing, model, render
 from crosshair_overlay.presets import PRESETS
 
 
@@ -117,6 +117,37 @@ def test_image(tmp_path):
     (tmp_path / "bad.png").write_text("x")
     ch["image_path"] = str(tmp_path / "bad.png")
     assert not pixels(paint(ch))
+
+
+@pytest.mark.parametrize("center", ["gap", "pixel"])
+@pytest.mark.parametrize("scale", [100, 200, 300])
+def test_drawing_is_exact(center, scale):
+    """Каждая клетка занимает ровно scale x scale пикселей и распознается обратно."""
+    painted = {(0, 0): "0", (3, -2): "1", (4, -2): "1", (-5, 6): "2", (4, -1): "3"}
+    ch = model.make(rays_on=False, outline_on=False, scale=scale, draw_on=True,
+                    draw_center=center, draw_cells=drawing.pack(painted))
+    half = render.extent(ch)
+    px = pixels(paint(ch, half=half))
+    k = scale // 100
+    assert len(px) == len(painted) * k * k
+    tones = {"0": ch["color"], "1": ch["draw_c1"], "2": ch["draw_c2"], "3": ch["draw_c3"]}
+    for (x, y), color in px.items():
+        cell = render.cell_at(ch, x - half, y - half)
+        assert color == QColor(tones[painted[cell]])
+
+
+def test_drawing_center():
+    for center, side in (("pixel", 1), ("gap", 2)):
+        pixel = center == "pixel"
+        cells = drawing.mirror([(0, 0)], "quad", pixel)
+        ch = model.make(rays_on=False, outline_on=False, draw_on=True, draw_center=center,
+                        draw_cells=drawing.pack(dict.fromkeys(cells, "0")))
+        assert len(pixels(paint(ch))) == side * side
+
+
+def test_cell_under_rotation():
+    ch = model.make(draw_on=True, rotation=90)
+    assert render.cell_at(ch, 5, 0) == (0, -6)
 
 
 def test_every_choice_draws():
