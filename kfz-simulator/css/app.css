@@ -59,3 +59,4 @@ footer{border-top:1px solid var(--ln);font-size:14px;color:var(--mut)}
 #rest{padding-top:8px;font-size:14px}#rest small{color:var(--mut)}.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px}.chips button{min-height:38px;padding:4px 10px;font-size:14px}
 .cph{display:block}.cph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:5px;height:auto}.cph small{display:block;font-size:13px;margin-top:6px;opacity:.9}.cph small a{color:inherit}.cph.mini{width:112px;flex:none}.cph.dlg{max-width:620px;margin:0 auto}.gar .cph{width:100%}
 .fig{margin:14px 0}.fig img{display:block;width:100%;max-width:760px;height:auto;border-radius:5px}.fig figcaption{font-size:14px;color:var(--mut);margin-top:6px;max-width:760px}
+.snd{display:inline-flex;gap:8px;align-items:center}.snd input{width:96px}

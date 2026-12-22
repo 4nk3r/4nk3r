@@ -224,6 +224,8 @@
       return 0.62 * mm2 * 1e-6 * pUp * 1000 / Math.sqrt(287 * 293) * psi * 1000;
     }
     get glowOn() { return this.V.ign === 'glow' && this.key > 0 && this.Tc < 60 && this.glowT < 8 + (this.running ? 40 : 0); }
+    /** Elektrische Kraftstoffpumpe läuft hörbar */
+    pumpHum() { return this.V.pump === 'el' && !!this.fpOn && this.key > 0; }
     step(dt) {
       const P = this.P, V = this.V, diesel = V.fuel === 'diesel'; this.t += dt;
       if (this.key > 0) { for (const f in FUSES) this.offT[f] = 0; this.primeT = Math.max(0, (this.primeT ?? 2) - dt); this.glowT += dt; }
@@ -275,7 +277,7 @@
       const P = this.P, V = this.V; let pT = 0;
       if (V.pump === 'mech') { pT = this.rpm > 60 ? V.pLow : 0; this.pRail += (pT - this.pRail) * (1 - Math.exp(-dt / (pT ? 0.3 : 900))); if (this.pRail < 0.2 && this.rpm < 60) this.pRail = 0.2; } // Schwimmerkammer gefüllt
       else {
-        const uP = Math.max(0, N.v('FP:1c') - N.v('FP:2c')), on = uP > 4 && P.pumpR < 50;
+        const uP = Math.max(0, N.v('FP:1c') - N.v('FP:2c')), on = uP > 4 && P.pumpR < 50; this.fpOn = on;
         pT = on ? Math.min(V.pLow, Math.max(V.pLow * 0.46, V.pLow * (1.63 * Math.min(1, uP / 12.5) - 0.16 - (0.005 + 0.08 * this.fuel * 1.364 / V.vd) * (1 / P.filter ** 2 - 1)))) : 0;
         this.pRail += (pT - this.pRail) * (1 - Math.exp(-dt / (on ? 0.35 : 400)));
       }

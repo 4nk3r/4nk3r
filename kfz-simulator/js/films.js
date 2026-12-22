@@ -53,14 +53,39 @@
         if (T > 31) { rc(x, 380, 314, 290, 84, C.dk); const k = Math.min(1, (T - 31) / 4); graph(x, 380, 320, 290 * k, 74, (q) => { const s = q * k; return s < 0.1 ? 0 : s < 0.25 ? (s - 0.1) / 0.15 * 0.95 : s < 0.8 ? 0.24 + 0.71 * Math.exp(-(s - 0.25) / 0.03) : 0.24 * Math.max(0, 1 - (s - 0.8) / 0.04); }, C.ye, 300); tx(x, '11 A', 666, 330, C.dim, 14, 'right'); tx(x, L('Haltestrom', 'Ток удержания'), 560, 366, C.dim, 14); } } },
   });
 
+  /* Sprecher: vertonte Sätze aus js/voice/<film>.<sprache>.js (MP3 als Base64). Fehlt die Datei, spricht die Gerätestimme. */
+  K.VOICE = {}; const ready = {};
+  const load = (key) => ready[key] || (ready[key] = new Promise((ok) => {
+    const s = document.createElement('script'); s.src = `js/voice/${key}.js`; s.onerror = () => ok(null);
+    s.onload = () => { const c = K.Sound.unlock(); if (!c || !K.VOICE[key]) return ok(null); Promise.all(K.VOICE[key].map((b) => { const q = atob(b), u = new Uint8Array(q.length); for (let i = 0; i < q.length; i++) u[i] = q.charCodeAt(i); return c.decodeAudioData(u.buffer); })).then(ok, () => ok(null)); };
+    document.head.append(s);
+  }));
+
   /** Abspielgerät */
   K.mountFilm = function (el, id) {
-    const F = K.FILMS[id]; el.innerHTML = `<figure class="film"><canvas width="1440" height="810" aria-label="${K.T(F.n)}"></canvas><figcaption class="cue" aria-live="polite"></figcaption><div class="row"><button type="button" class="pri" data-p>${L('Abspielen', 'Воспроизвести')}</button><input type="range" min="0" max="${F.dur}" step="0.1" value="0" aria-label="${L('Position', 'Позиция')}"><output></output>${'speechSynthesis' in window ? `<label class="ck"><input type="checkbox" data-s> ${L('Sprecher', 'Озвучка')}</label>` : ''}</div></figure>`;
-    const cv = el.querySelector('canvas'), x = cv.getContext('2d'), R = el.querySelector('input[type=range]'), O = el.querySelector('output'), B = el.querySelector('[data-p]'), Q = el.querySelector('.cue'), S = el.querySelector('[data-s]'); let T = 0, play = false, last = 0, said = -1;
-    const draw = () => { x.setTransform(2, 0, 0, 2, 0, 0); x.fillStyle = C.bg; x.fillRect(0, 0, 720, 405); x.lineCap = 'round'; F.draw(x, T); let i = 0; F.cues.forEach((c, k) => { if (T >= c[0]) i = k; }); const s = K.T(F.cues[i][1]); if (Q.textContent !== s) Q.textContent = s; R.value = T; O.textContent = `${Math.floor(T)} / ${F.dur} s`; if (play && S && S.checked && said !== i) { said = i; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = K.lang === 'ru' ? 'ru-RU' : 'de-DE'; speechSynthesis.speak(u); } catch { /* keine Stimme vorhanden */ } } };
-    const stop = () => { play = false; B.textContent = L('Abspielen', 'Воспроизвести'); try { speechSynthesis.cancel(); } catch { /* – */ } };
-    const loop = (n) => { if (!play || !el.isConnected) return; T += Math.min(0.1, (n - last) / 1000); last = n; if (T >= F.dur) { T = F.dur; stop(); } draw(); if (play) requestAnimationFrame(loop); };
-    B.onclick = () => { if (play) return stop(); if (T >= F.dur - 0.05) { T = 0; said = -1; } play = true; last = performance.now(); B.textContent = L('Pause', 'Пауза'); requestAnimationFrame(loop); }; R.oninput = () => { T = +R.value; said = -1; draw(); };
+    const F = K.FILMS[id]; let spk = true; try { spk = localStorage.getItem('kfz.spk') !== '0'; } catch { /* – */ }
+    el.innerHTML = `<figure class="film"><canvas width="1440" height="810" aria-label="${K.T(F.n)}"></canvas><figcaption class="cue" aria-live="polite"></figcaption><div class="row"><button type="button" class="pri" data-p>${L('Abspielen', 'Воспроизвести')}</button><input type="range" min="0" max="${F.dur}" step="0.1" value="0" aria-label="${L('Position', 'Позиция')}"><output></output><label class="ck"><input type="checkbox" data-s ${spk ? 'checked' : ''}> ${L('Sprecher (KI-Stimme)', 'Озвучка (голос ИИ)')}</label></div></figure>`;
+    const cv = el.querySelector('canvas'), x = cv.getContext('2d'), R = el.querySelector('input[type=range]'), O = el.querySelector('output'), B = el.querySelector('[data-p]'), Q = el.querySelector('.cue'), S = el.querySelector('[data-s]'), lang = K.lang;
+    let T = 0, play = false, last = 0, said = -1, clips = null, src = null, off = 0, from = 0, pace = 1;
+    const cue = () => { let i = 0; F.cues.forEach((c, k) => { if (T >= c[0]) i = k; }); return i; };
+    const hush = () => { if (src) { off = Math.max(0, K.Sound.ctx.currentTime - from); src.onended = null; try { src.stop(); } catch { /* schon beendet */ } src = null; } try { G.speechSynthesis && speechSynthesis.cancel(); } catch { /* – */ } K.Sound.duck(false); };
+    /* Satz sprechen. Das Bild läuft so langsam, dass der Satz in seinen Abschnitt passt. */
+    const speak = (i, at) => {
+      hush(); said = i; pace = 1; off = at; if (!S.checked) return; const s = K.T(F.cues[i][1]);
+      if (!clips) { try { const u = new SpeechSynthesisUtterance(s); u.lang = lang === 'ru' ? 'ru-RU' : 'de-DE'; speechSynthesis.speak(u); } catch { /* keine Stimme vorhanden */ } return; }
+      const b = clips[i], end = i + 1 < F.cues.length ? F.cues[i + 1][0] : F.dur, rest = b.duration - at; if (rest < 0.05) return;
+      pace = Math.min(1, Math.max(0.05, end - T) / (rest + 0.45)); const c = K.Sound.ctx; src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); from = c.currentTime - at; src.start(0, at); src.onended = () => { src = null; off = b.duration; K.Sound.duck(false); }; K.Sound.duck(true);
+    };
+    const draw = () => { x.setTransform(2, 0, 0, 2, 0, 0); x.fillStyle = C.bg; x.fillRect(0, 0, 720, 405); x.lineCap = 'round'; F.draw(x, T); const i = cue(), s = K.T(F.cues[i][1]); if (Q.textContent !== s) Q.textContent = s; R.value = T; O.textContent = `${Math.floor(T)} / ${F.dur} s`; if (play && said !== i) speak(i, 0); };
+    const stop = () => { play = false; hush(); B.textContent = L('Abspielen', 'Воспроизвести'); };
+    const loop = (n) => { if (!play) return; if (!el.isConnected) return stop(); T += Math.min(0.1, (n - last) / 1000) * pace; last = n; if (T >= F.dur) { T = F.dur; stop(); } draw(); if (play) requestAnimationFrame(loop); };
+    B.onclick = async () => {
+      if (play) return stop(); K.Sound.unlock(); if (T >= F.dur - 0.05) { T = 0; said = -1; } play = true; B.textContent = L('Pause', 'Пауза');
+      if (S.checked && !clips) { clips = await load(`${id}.${lang}`); if (!play || !el.isConnected) return; }
+      if (said === cue()) speak(said, off); last = performance.now(); requestAnimationFrame(loop);
+    };
+    R.oninput = () => { T = +R.value; hush(); said = -1; off = 0; draw(); };
+    S.onchange = async () => { try { localStorage.setItem('kfz.spk', S.checked ? '1' : '0'); } catch { /* – */ } hush(); pace = 1; if (S.checked && play) { K.Sound.unlock(); if (!clips) clips = await load(`${id}.${lang}`); said = -1; } };
     T = F.dur * 0.55; draw(); T = 0; R.value = 0; O.textContent = `0 / ${F.dur} s`; Q.textContent = K.T(F.cues[0][1]);
   };
 })(globalThis);

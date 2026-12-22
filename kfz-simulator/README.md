@@ -61,3 +61,13 @@ Hubraum, Leistung, Drehmoment, Antrieb und Abgasnorm der Fahrzeuge folgen veröf
 ## Fotos
 
 Quelle: Google Open Images (Originale auf Flickr), Lizenz CC BY 2.0. Urheber und Links stehen in `js/photos.js` und in der Anwendung unter Lernstand. Zuschnitt und unkenntlich gemachte Kennzeichen sind in `render/photos/conf.json` festgelegt. Motorräume, Unterböden, der Golf 8 und die übrigen Innenräume sind Renderbilder.
+
+## Ton
+
+`js/sound.js` rechnet das Motorgeräusch aus dem Fahrzeugmodell: Drehzahl, Last, Zylinderzahl, Aussetzer, Kompression, Falschluft, Ladeluftverlust, Starter und Kraftstoffpumpe. Der Hörort folgt der Ansicht. Prüfung: `test/sound.test.js`.
+
+Die Sprechertexte der Lehrfilme stehen in `voice/texte.json`. Vertont mit Qwen3-TTS (Apache 2.0), die Stimmen sind frei entworfen und gehören keiner realen Person. `voice/build_voice.py` verpackt die Aufnahmen nach `js/voice/`.
+
+## Bilder mit Gemini
+
+`gemini/PROMPT.md` enthält die Bildaufträge. Neu erzeugen und Vorlagen schreiben: `python3 render/gemini_prompt.py <Ordner>`. Fertige Bilder übernehmen: `python3 render/import_gemini.py <Ordner>`. Bilder mit über 2 % Versatz werden abgelehnt. Eingebundene Bilder tragen in der Anwendung den Hinweis auf KI-Erzeugung.

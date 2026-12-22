@@ -40,13 +40,18 @@
     return { svg: `<svg class="scene photo" viewBox="0 0 ${p.w} ${p.h}" role="group" aria-label="${T(K.SCENES[z].n)}, ${v.n}"><image href="img/${p.f}" width="${p.w}" height="${p.h}"/>${parts}<g class="lbs">${labels(items, p.w, p.h, sc)}</g></svg>`,
       chips: rest.map((id) => `<button type="button" ${attr(id)}>${name(id)}</button>`).join(''), cap: `${p.cap ? T(p.cap) + '. ' : ''}${K.credit(p)}` };
   };
+  /** KI-Bild anstelle des Renderbildes, sobald es eingebunden ist. Gleicher Ausschnitt, daher gelten dieselben Trefferflächen. */
+  K.genOf = (f) => (K.GEN && K.GEN[f] ? 'g_' + f : f);
+  K.genNote = () => L('Bild mit KI erzeugt (Gemini)', 'Изображение создано ИИ (Gemini)');
+  K.isGen = (z) => !!(K.GEN && K.GEN[file(z, K.V)]);
+  K.findImg = (id) => (K.GEN && K.GEN['d_' + id] ? `<figure class="fig"><img src="img/g_d_${id}.webp" alt="" width="${K.GEN['d_' + id][0]}" height="${K.GEN['d_' + id][1]}"><figcaption>${K.genNote()}</figcaption></figure>` : '');
   K.drawScene = (z) => {
     const v = K.V, f = file(z, v), H = K.HOT[f]; if (!H) return '<p class="note">–</p>'; const P = Object.entries(H.p).filter(([id]) => okPart(id, v) && (S[id] || K.COMPONENTS[id]));
     const area = (r) => r[3]; P.sort((a, b) => area(b[1]) - area(a[1]));
     const parts = P.map(([id, [d, x, y, r]]) => { const pg = id.startsWith('page:'), n = pg ? T(S[id]) : T(K.COMPONENTS[id].n); return `<g class="part" ${pg ? `data-page="${id.slice(5)}"` : `data-comp="${id}"`} tabindex="0" role="button" aria-label="${n}"><title>${n}</title><path d="${d}"/></g>`; }).join('');
     // vergrößerte Tippflächen kleiner Teile liegen unter allen Bauteilflächen
     const big = P.filter(([, h]) => h[3] < 26).map(([id, [, x, y]]) => `<g class="part" ${id.startsWith('page:') ? `data-page="${id.slice(5)}"` : `data-comp="${id}"`}><circle cx="${x}" cy="${y}" r="34" class="sm"/></g>`).join('');
-    return `<svg class="scene" viewBox="0 0 ${H.w} ${H.h}" role="group" aria-label="${T(K.SCENES[z].n)}, ${v.n}"><image href="img/${f}.webp" width="${H.w}" height="${H.h}"/>${big}${parts}<g class="lbs">${labels(P.map(([id, [, x, y, r]]) => ({ n: T(S[id] || K.COMPONENTS[id].n), x, y, r })), H.w, H.h)}</g></svg>`;
+    return `<svg class="scene" viewBox="0 0 ${H.w} ${H.h}" role="group" aria-label="${T(K.SCENES[z].n)}, ${v.n}"><image href="img/${K.genOf(f)}.webp" width="${H.w}" height="${H.h}"/>${big}${parts}<g class="lbs">${labels(P.map(([id, [, x, y, r]]) => ({ n: T(S[id] || K.COMPONENTS[id].n), x, y, r })), H.w, H.h)}</g></svg>`;
   };
-  K.carImg = (id, cls = '') => K.PHOTO && K.PHOTO['x_' + id] ? carPhoto(id, cls) : `<img class="car ${cls}" src="img/x_${id}.webp" alt="${id === 'ev' ? 'K-E400' : K.VEHICLES[id].n}" width="1500" height="760" ${cls ? '' : 'loading="lazy"'}>`;
+  K.carImg = (id, cls = '') => K.PHOTO && K.PHOTO['x_' + id] ? carPhoto(id, cls) : `<img class="car ${cls}" src="img/${K.genOf('x_' + id)}.webp" alt="${id === 'ev' ? 'K-E400' : K.VEHICLES[id].n}" width="1500" height="760" ${cls ? '' : 'loading="lazy"'}>`;
 })(globalThis);
