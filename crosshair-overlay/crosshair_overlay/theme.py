@@ -58,11 +58,12 @@ QPushButton#tool { padding: 0; min-width: 38px; max-width: 38px; min-height: 38p
                    background: transparent; }
 QPushButton#tool:hover { background: %RAISED%; }
 
-QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox { background: %NAV%; border: 1px solid %LINE%;
+QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QPlainTextEdit { background: %NAV%; border: 1px solid %LINE%;
     border-radius: 7px; padding: 6px 8px; selection-background-color: %FAINT%;
     selection-color: %TEXT%; }
 QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover, QComboBox:hover { border-color: %HOVER%; }
-QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: %MUTED%; }
+QPlainTextEdit { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12px; }
+QLineEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: %MUTED%; }
 QLineEdit#title { font-size: 18px; font-weight: 700; background: transparent; border-color: transparent;
                   padding: 5px 8px; }
 QLineEdit#title:hover { border-color: %LINE%; }
@@ -158,6 +159,8 @@ _ICONS = {
     "trash": '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     "plus": '<path d="M12 5v14M5 12h14"/>',
     "minus": '<path d="M5 12h14"/>',
+    "generate": '<path d="M11 4l1.7 5.300L18 11l-5.300 1.700L11 18l-1.700-5.300L4 11l5.300-1.700z"/><path d="M19 3v4M17 5h4M19 17v4M17 19h4"/>',
+    "file": '<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
     "undo": '<path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 5 5v1"/>',
     "redo": '<path d="M15 7l5 5-5 5"/><path d="M20 12H10a5 5 0 0 0-5 5v1"/>',
     "brush": '<path d="M4 20l1-5L16 4l4 4L9 19z"/>',

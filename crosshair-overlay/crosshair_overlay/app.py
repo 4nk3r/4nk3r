@@ -22,7 +22,7 @@ class Application(QObject):
         self.path = path
         self.state = State.load(path)
         self.overlay = Overlay()
-        self.window = SettingsWindow(self.state)
+        self.window = SettingsWindow(self.state, path.parent / "images")
         self.window.changed.connect(self.on_changed)
         self.window.hotkeys_changed.connect(self.bind_hotkeys)
         self.window.quit_requested.connect(self.quit)

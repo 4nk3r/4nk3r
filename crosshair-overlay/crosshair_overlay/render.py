@@ -255,7 +255,7 @@ def _layers(ch: dict, m: _Metrics, frame: Frame) -> list[tuple[QPainterPath, str
 
 
 @lru_cache(maxsize=16)
-def _read_image(path: str, _mtime: float) -> QImage:
+def _read_image(path: str, _mtime: int) -> QImage:
     reader = QImageReader(path)
     reader.setAutoTransform(True)
     return reader.read()
@@ -264,7 +264,7 @@ def _read_image(path: str, _mtime: float) -> QImage:
 def load_image(path: str) -> QImage:
     """Изображение с диска; пустое, если файл недоступен или не распознан."""
     try:
-        return _read_image(path, os.stat(path).st_mtime)
+        return _read_image(path, os.stat(path).st_mtime_ns)
     except (OSError, ValueError):
         return QImage()
 

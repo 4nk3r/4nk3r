@@ -70,8 +70,14 @@ def box(a: Cell, b: Cell) -> list[Cell]:
             if x in (left, right) or y in (top, bottom)]
 
 
-def ellipse(a: Cell, b: Cell) -> list[Cell]:
-    """Эллипс толщиной в одну клетку, вписанный в прямоугольник."""
+def solid_box(a: Cell, b: Cell) -> list[Cell]:
+    left, right = sorted((a[0], b[0]))
+    top, bottom = sorted((a[1], b[1]))
+    return [(x, y) for y in range(top, bottom + 1) for x in range(left, right + 1)]
+
+
+def ellipse(a: Cell, b: Cell, solid: bool = False) -> list[Cell]:
+    """Эллипс, вписанный в прямоугольник: контур в одну клетку или сплошной."""
     left, right = sorted((a[0], b[0]))
     top, bottom = sorted((a[1], b[1]))
     cx, cy = (left + right) / 2, (top + bottom) / 2
@@ -81,8 +87,8 @@ def ellipse(a: Cell, b: Cell) -> list[Cell]:
         return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
 
     return [(x, y) for y in range(top, bottom + 1) for x in range(left, right + 1)
-            if full(x, y) and not all(full(x + dx, y + dy)
-                                      for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+            if full(x, y) and (solid or not all(full(x + dx, y + dy)
+                                      for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))))]
 
 
 def fill(painted: dict[Cell, str], start: Cell, pixel_center: bool) -> list[Cell]:

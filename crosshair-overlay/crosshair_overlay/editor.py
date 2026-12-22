@@ -380,6 +380,15 @@ class EditorPage(QWidget):
         self.changed.emit()
         return True
 
+    def begin(self, ch: dict, name: str) -> bool:
+        """Взять в работу готовый, еще не сохраненный прицел."""
+        if not self._may_discard():
+            return False
+        self.state.draft = Draft(dict(ch), self.state.unique(name), changed=True)
+        self.load()
+        self.changed.emit()
+        return True
+
     def open(self, name: str) -> bool:
         """Открыть сохраненный прицел. False, если пользователь оставил прежний черновик."""
         if self.draft.source == name and name in self.state.user:

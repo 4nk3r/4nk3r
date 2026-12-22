@@ -47,7 +47,7 @@ class Field:
         if self.kind in ("int", "float"):
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 return self.default
-            if not math.isfinite(value):
+            if isinstance(value, float) and not math.isfinite(value):
                 return self.default
             value = min(max(value, self.lo), self.hi)
             return int(round(value)) if self.kind == "int" else round(float(value), 3)

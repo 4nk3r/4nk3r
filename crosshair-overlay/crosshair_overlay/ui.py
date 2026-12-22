@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QGuiApplication, QIcon, QKeySequence
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, QKeySequenceEdit,
@@ -11,6 +13,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, 
 from . import system, theme
 from .editor import EditorPage
 from .gallery import GalleryPage
+from .generate import GeneratePage
 from .state import State
 from .widgets import Combo, Switch, Toast, button, label, thumbnail
 
@@ -20,8 +23,8 @@ HOTKEY_LABELS = {
     "next": "Следующий прицел",
     "settings": "Открыть это окно",
 }
-PAGES = (("gallery", "Прицелы"), ("editor", "Конструктор"), ("games", "Игры"),
-         ("settings", "Настройки"))
+PAGES = (("gallery", "Прицелы"), ("generate", "Генерация"), ("editor", "Конструктор"),
+         ("games", "Игры"), ("settings", "Настройки"))
 
 
 def _page(title: str) -> tuple[QWidget, QVBoxLayout]:
@@ -235,7 +238,7 @@ class SettingsWindow(QMainWindow):
     hotkeys_changed = Signal()
     quit_requested = Signal()
 
-    def __init__(self, state: State) -> None:
+    def __init__(self, state: State, images: Path) -> None:
         super().__init__()
         self.state = state
         self.hide_on_close = True
@@ -256,11 +259,12 @@ class SettingsWindow(QMainWindow):
         self.toast = Toast(self)
 
         self.gallery = GalleryPage(state)
+        self.generate = GeneratePage(state, images)
         self.editor = EditorPage(state)
         self.games = GamesPage(state)
         self.settings = SettingsPage(state)
-        self.pages = {"gallery": self.gallery, "editor": self.editor, "games": self.games,
-                      "settings": self.settings}
+        self.pages = {"gallery": self.gallery, "generate": self.generate,
+                      "editor": self.editor, "games": self.games, "settings": self.settings}
         for page in self.pages.values():
             self.stack.addWidget(page)
 
@@ -268,6 +272,9 @@ class SettingsWindow(QMainWindow):
         self.gallery.edit_requested.connect(self._edit)
         self.gallery.create_requested.connect(self._create)
         self.gallery.message.connect(self.toast.say)
+        self.generate.saved.connect(self.reload)
+        self.generate.construct_requested.connect(self._construct)
+        self.generate.message.connect(self.toast.say)
         self.editor.changed.connect(self.changed)
         self.editor.saved.connect(self.reload)
         self.editor.message.connect(self.toast.say)
@@ -316,8 +323,8 @@ class SettingsWindow(QMainWindow):
 
     @property
     def editing(self) -> bool:
-        """Открыт ли конструктор: наложенный прицел закрывал бы холст."""
-        return self.isVisible() and self.stack.currentWidget() is self.editor
+        """Открыт ли раздел, содержимое которого закрывал бы наложенный прицел."""
+        return self.isVisible() and self.stack.currentWidget() in (self.editor, self.generate)
 
     def open_page(self, key: str) -> None:
         if key != "editor":
@@ -366,6 +373,10 @@ class SettingsWindow(QMainWindow):
 
     def _edit(self, name: str) -> None:
         if self.editor.open(name):
+            self.open_page("editor")
+
+    def _construct(self, ch: dict, name: str) -> None:
+        if self.editor.begin(ch, name):
             self.open_page("editor")
 
     def _create(self) -> None:

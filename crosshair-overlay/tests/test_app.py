@@ -1,11 +1,11 @@
 import sys
 
 import pytest
-from PySide6.QtCore import QEvent, QObject, QPointF, Qt
-from PySide6.QtGui import QColor, QGuiApplication, QMouseEvent
+from PySide6.QtCore import QEvent, QMimeData, QObject, QPointF, Qt, QUrl
+from PySide6.QtGui import QColor, QGuiApplication, QImage, QMouseEvent
 from PySide6.QtTest import QTest
 
-from crosshair_overlay import drawing, editor, model, render, system, theme
+from crosshair_overlay import drawing, editor, model, prompts, render, system, theme
 from crosshair_overlay.app import Application
 from crosshair_overlay.overlay import Motion
 from crosshair_overlay.presets import PRESETS
@@ -166,6 +166,80 @@ def test_color_popup(app):
         popup._typed(text)
     popup._finish("")
     assert seen == ["#808080", "#00ff00", ""]
+
+
+def _picture():
+    image = QImage(200, 200, QImage.Format.Format_RGB32)
+    image.fill(QColor("black"))
+    for i in range(40, 160):
+        for j in range(95, 105):
+            image.setPixelColor(i, j, QColor("#ff2020"))
+            image.setPixelColor(j, i, QColor("#ff2020"))
+    return image
+
+
+def test_generation_from_text(app):
+    page = app.window.generate
+    app.window.open_page("generate")
+    assert not app.overlay.isVisible()  # прицел не должен закрывать текст
+    page.request.setText("зеленая точка")
+    page._copy_prompt()
+    assert "зеленая точка" in QGuiApplication.clipboard().text()
+    QGuiApplication.clipboard().setText(f"[{prompts.EXAMPLES[0]}, {prompts.EXAMPLES[1]}]")
+    page._paste()
+    assert len(page.found) == 2 and not page.variants.isHidden()
+    page.variants.setCurrentIndex(1)
+    page.name.setText("Ромб ИИ")
+    page.save()
+    assert app.state.selected == "Ромб ИИ" and app.state.current["draw_on"]
+    page.save_all()
+    assert list(app.state.user) == ["Ромб ИИ", "Неоновый круг", "Пиксельный ромб"]
+    page.inbox.setPlainText("ничего")
+    page.save()  # ввод еще не обработан: старый результат сохраняться не должен
+    assert len(app.state.user) == 3 and not page.save_button.isEnabled()
+
+
+def test_generation_from_clipboard_image(app):
+    page = app.window.generate
+    QGuiApplication.clipboard().setImage(_picture())
+    page._paste()
+    assert page.source is not None and page.chosen.ch["draw_on"]
+    page.modes.items["picture"].click()
+    preview = page.chosen.ch["image_path"]
+    page.save()
+    path = app.state.current["image_path"]
+    assert path != preview and app.state.current["image_on"]
+    page.picture_size.set_value(100)
+    assert page.chosen.ch["image_size"] == 100
+    assert app.state.current["image_path"] == path and not render.load_image(path).isNull()
+
+
+def test_generation_from_files(app, tmp_path):
+    page = app.window.generate
+    _picture().save(str(tmp_path / "крест.png"))
+    (tmp_path / "a.svg").write_text('<svg viewBox="0 0 9 9"><circle cx="4" cy="4" r="3" '
+                                    'fill="lime"/></svg>', encoding="utf-8")
+    (tmp_path / "a.json").write_text(prompts.EXAMPLES[0], encoding="utf-8")
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(str(tmp_path / "крест.png"))])
+    page.inbox.insertFromMimeData(mime)
+    assert page.chosen.name == "крест"
+    page.open_file(str(tmp_path / "a.svg"))
+    assert page.source is not None and page.chosen.ch["color"] == "#00ff00"
+    page.open_file(str(tmp_path / "a.json"))
+    assert page.source is None and page.chosen.name == "Неоновый круг"
+    page.open_file(str(tmp_path / "missing.png"))
+    page.clear()
+    assert page.chosen is None
+
+
+def test_generated_crosshair_opens_in_the_constructor(app):
+    page = app.window.generate
+    page.set_text(prompts.EXAMPLES[1])
+    page.construct_button.click()
+    assert app.window.stack.currentWidget() is app.window.editor
+    assert app.state.draft.name == "Пиксельный ромб"
+    assert app.state.draft.changed and not app.state.user
 
 
 @pytest.mark.parametrize("color", ["#000000", "#ffffff", "#0000ff", "#ffff00", "#400000"])
