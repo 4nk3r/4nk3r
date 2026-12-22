@@ -1,0 +1,19 @@
+# Personal data and secrets: this repository is public
+app_config.json
+history_berichte.json
+filled_drafts_log.json
+tagesnotizen.json
+fes_11bm09_plan.json
+hessen_ferien.json
+selector_report.json
+selftest.json
+browser_profile/
+browsers/
+*.pdf
+# Build output
+.venv/
+build/
+dist/
+*.spec
+__pycache__/
+.pytest_cache/

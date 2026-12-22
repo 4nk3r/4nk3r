@@ -1,0 +1,47 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "autofachmann/**"
+      - ".github/workflows/build_windows_exe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: autofachmann
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\autofachmann\browsers
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        shell: cmd
+        run: call BUILD_WINDOWS_EXE.bat
+      - name: Tests
+        run: .venv\Scripts\python -m pytest -q tests
+      - name: Self-test of the packaged app
+        run: |
+          Move-Item browsers dist\AutoFACHMANN_Agent\browsers
+          Remove-Item Env:PLAYWRIGHT_BROWSERS_PATH
+          $dir = "dist\AutoFACHMANN_Agent"
+          $p = Start-Process "$dir\AutoFACHMANN_Agent.exe" -ArgumentList "--selftest" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "self-test timed out" }
+          Get-Content "$dir\selftest.json"
+          if (-not (Get-Content "$dir\selftest.json" | ConvertFrom-Json).ok) { throw "self-test failed" }
+          Remove-Item -Recurse -Force "$dir\selftest.json", "$dir\browser_profile"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AutoFACHMANN_Agent_Windows_x64
+          path: autofachmann/dist/AutoFACHMANN_Agent/
+          retention-days: 14
