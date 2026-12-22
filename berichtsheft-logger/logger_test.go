@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -110,6 +111,16 @@ func TestEndToEnd(t *testing.T) {
 			http.Redirect(w, q, "/done", 302)
 		case q.URL.Path == "/done":
 			fmt.Fprint(w, `<p>Gespeichert</p>`)
+		case q.URL.Path == "/auszubildende/kalender/woche/":
+			fmt.Fprint(w, `<div id="root" data-student-id="abc" data-student-start-date="2025-08-01"></div>`)
+		case q.URL.Path == "/auszubildende/api/reports/month/":
+			v := q.URL.Query()
+			if q.Method != "GET" || v.Get("id") != "abc" {
+				w.WriteHeader(403)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			fmt.Fprintf(w, `{"activity_reports":[{"date":"%s-%02s-02","approval":"draft","presence":"full-present","user_id":"GEHEIMID","comments":[{"sender":"GEHEIM"}],"activities":[{"department":"Werkstatt","description":"Eigener Text","duration":1.53},{"department":null,"description":null,"duration":null}]}]}`, v.Get("year"), v.Get("month"))
 		default:
 			w.Header().Set("Content-Type", "application/json")
 			fmt.Fprint(w, `{"datum":"2026-12-22","rows":[{"id":1,"dauer":2.5}],"user":{"name":"Max Mustermann"}}`)
@@ -140,6 +151,23 @@ func TestEndToEnd(t *testing.T) {
 	if res, _ := http.Get(u[:strings.Index(u[8:], "/")+8] + "/falsch/state"); res.StatusCode != 404 {
 		t.Error("чужой ключ принят")
 	}
+	http.Post(u+"export?months=2", "", nil)
+	var exp []string
+	for i := 0; i < 80 && len(exp) == 0; i++ {
+		time.Sleep(100 * time.Millisecond)
+		exp, _ = filepath.Glob(filepath.Join(dir, "*.json"))
+	}
+	if len(exp) != 1 {
+		res, _ := http.Get(u + "state")
+		b, _ := io.ReadAll(res.Body)
+		t.Fatalf("нет выгрузки: %s", b)
+	}
+	time.Sleep(100 * time.Millisecond)
+	eb, _ := os.ReadFile(exp[0])
+	var ex struct{ Days []exportDay }
+	if json.Unmarshal(eb, &ex) != nil || len(ex.Days) != 2 || len(ex.Days[0].Rows) != 1 || *ex.Days[0].Rows[0].Hours != 1.53 || ex.Days[0].Rows[0].Text != "Eigener Text" || strings.Contains(string(eb), "GEHEIM") || strings.Contains(string(eb), "abc") {
+		t.Errorf("выгрузка: %s", eb)
+	}
 	for _, on := range []string{"1", "1", "0"} { // повтор не должен переключать обратно
 		res, _ := http.Post(u+"text?on="+on, "", nil)
 		var st struct{ Text bool }
@@ -162,7 +190,7 @@ func TestEndToEnd(t *testing.T) {
 	if os.Getenv("SHOW") != "" {
 		fmt.Println(s)
 	}
-	for _, bad := range []string{"GEHEIM", "Mustermann", "Bremsen", "sso.localhost"} {
+	for _, bad := range []string{"GEHEIM", "Mustermann", "Bremsen", "sso.localhost", "Eigener Text"} {
 		if strings.Contains(s, bad) {
 			t.Errorf("утечка %q", bad)
 		}
@@ -179,5 +207,17 @@ func TestEndToEnd(t *testing.T) {
 	}
 	if l, _ := filepath.Glob(filepath.Join(os.TempDir(), tmpPrefix+"*")); len(l) > 0 {
 		t.Error("профиль не удалён", l)
+	}
+}
+
+func TestFirstMonth(t *testing.T) {
+	now := time.Date(2026, 12, 31, 12, 0, 0, 0, time.UTC)
+	for _, c := range []struct {
+		m           int
+		start, want string
+	}{{1, "2025-08-01", "2026-12"}, {3, "2025-08-01", "2026-10"}, {12, "2025-08-01", "2026-01"}, {0, "2025-08-01", "2025-08"}, {12, "2026-09-01", "2026-09"}, {0, "", "2022-12"}, {3, "2027-01-01", "2026-12"}} {
+		if g := firstMonth(now, c.m, c.start).Format("2006-01"); g != c.want {
+			t.Errorf("%+v: %s", c, g)
+		}
 	}
 }

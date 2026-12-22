@@ -83,7 +83,7 @@ func run(portal string, hosts []string, browser, dir string, headless bool) erro
 		}
 	}()
 
-	r := &recorder{hosts: hosts, start: time.Now(), open: map[string]H{}, others: map[string]bool{}, pages: map[string]bool{}}
+	r := &recorder{hosts: hosts, start: time.Now(), open: map[string]H{}, others: map[string]bool{}, pages: map[string]bool{}, sessions: map[string]string{}, urls: map[string]string{}, quiet: headless}
 	path := filepath.Join(dir, "berichtsheft-log-"+r.start.Format("2006-01-02_15-04-05")+".jsonl")
 	if r.f, err = os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600); err != nil {
 		return err

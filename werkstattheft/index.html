@@ -68,7 +68,7 @@ button.cut{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;w
 #cont{margin:14px 0}#cont button{width:100%;margin-top:6px}
 #sync{background:var(--bg);border:2px solid var(--red);border-radius:6px;padding:12px;margin-top:12px}#sync p{margin:4px 0}#sync ul,#cOut ul{margin:6px 0 12px;padding-left:20px}#sync li,#cOut li{overflow-wrap:anywhere;margin-bottom:4px}
 .days .fix{background:var(--red);color:var(--onred);border-radius:3px;padding:0 3px}
-#todo .row button{flex:none}#chk{margin-top:16px}#chk .hint{margin-top:6px}#cOut h3{margin:14px 0 4px;font-size:18px}#cOut p{margin:0 0 8px}
+#todo .row button{flex:none}#chk,#chx{margin-top:16px}#chk .hint,#chx .hint{margin-top:6px}#cOut h3{margin:14px 0 4px;font-size:18px}#cOut p{margin:0 0 8px}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:560px;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;z-index:9}
 #toast span{flex:1}#toast button{background:var(--bg);color:var(--ink)}
 dialog{border:0;border-radius:10px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:92dvh;overflow:auto;background:var(--bg);color:var(--ink)}
@@ -109,6 +109,7 @@ dialog form,dialog .cap{display:grid;gap:14px}dialog h2{font-size:24px}dialog .r
     <div class="row" id="out"><button class="go" id="bCopy">Копировать день</button><button id="bWeek">Копировать неделю</button></div>
     <label class="c"><input type="checkbox" id="done"> Проверено и перенесено в Berichtsheft</label>
     <div id="todo" hidden></div>
+    <div id="chx"><button id="bExp">Сверить с выгрузкой</button><p class="hint">Файл berichtsheft-export из программы для Windows. Точное сравнение за весь период, Claude не нужен.</p><input type="file" id="fExp" accept=".json,application/json" hidden></div>
     <div id="chk" hidden><button id="bChk">Сверить со скриншотом</button><p class="hint">Скриншот или PDF из Berichtsheft. Приложение сравнит дни, строки и часы.</p><input type="file" id="fChk" accept="image/*,application/pdf" multiple hidden></div>
   </section>
 </main>
@@ -386,9 +387,9 @@ function compare(day,rows){ // rows: строки из Berichtsheft
   for(const p of pairs)if(!got.has(p.i.id)&&!used.has(p.x)){got.set(p.i.id,p);used.add(p.x)}
   for(const i of P.list){const p=got.get(i.id),h=P.h.get(i.id);
     if(!p){out.push(`Нет в Berichtsheft: ${i.text} – ${num(h)} h`);continue}
-    if(p.x.h==null)out.push(`Часы не видны: ${i.text}`);else if(Math.abs(p.x.h-h)>.01)out.push(`Часы: в приложении ${num(h)}, в Berichtsheft ${num(p.x.h)}: ${i.text}`);
+    if(p.x.h==null)out.push(`Часы не видны: ${i.text}`);else if(Math.abs(p.x.h-h)>.02)out.push(`Часы: в приложении ${num(h)}, в Berichtsheft ${num(p.x.h)}: ${i.text}`);
     if(p.q<.9)out.push(`Текст отличается. В приложении: ${i.text}. В Berichtsheft: ${p.x.text}`)}
-  for(const x of free)if(!used.has(x))out.push(`Только в Berichtsheft: ${x.text}${x.h==null?'':` – ${num(x.h)} h`}`);
+  for(const x of free)if(!used.has(x))out.push(`Только в Berichtsheft: ${x.text||'без текста'}${x.h==null?'':` – ${num(x.h)} h`}`);
   return out;
 }
 const checkShots=imgs=>job('Сверяю с Berichtsheft',async signal=>{
@@ -409,6 +410,45 @@ Antworte nur mit JSON: {"days":[{"date":"YYYY-MM-DD","rows":[{"text":"...","hour
   if(miss.length)C.append(el('p',{textContent:`Не видно на скриншоте: ${miss.join(' ')}`}));
   $('dChk').showModal();return true;
 });
+
+/* ---------- точная сверка с выгрузкой из программы для Windows ---------- */
+function readExport(t){ // только проверенные поля, остальное отбрасывается
+  let j;try{j=JSON.parse(t)}catch{return null}
+  if(j?.format!=='berichtsheft-export'||j.version!==1||!Array.isArray(j.days))return null;
+  const by=new Map();for(const d of j.days.slice(0,2000)){if(!/^\d{4}-\d\d-\d\d$/.test(d?.date)||ymd(dt(d.date))!==d.date)continue;
+    by.set(d.date,{approval:String(d.approval??''),presence:String(d.presence??''),rows:(Array.isArray(d.rows)?d.rows:[]).slice(0,40).map(x=>({text:String(x?.text??'').trim(),h:typeof x?.hours==='number'&&Number.isFinite(x.hours)?x.hours:null})).filter(x=>x.text||x.h)})}
+  return by.size?{by,created:Date.parse(j.created)||0}:null;
+}
+async function fetchRange(a,b){ // записи приложения за период файла, без смены открытой недели
+  if(!base){const s=local();return[Object.entries(s.items||{}).map(([id,d])=>({...d,id})),s.days||{}]}
+  const q=async k=>(await db.collection(`${base}/lists/${k}`).where('day','>=',a).where('day','<=',b).get()).docs;
+  const[i,d]=await Promise.all([q('items'),q('days')]);return[i.map(x=>({...x.data(),id:x.id})),Object.fromEntries(d.map(x=>[x.id,x.data()]))];
+}
+async function checkExport(f){
+  if(!cfgOk)return toast('Данные ещё загружаются.');
+  const E=f.size<2e7?readExport(await f.text()):null;if(!E)return state('Это не файл berichtsheft-export или он повреждён.');
+  const ds=[...E.by.keys()].sort(),now=ymd(new Date());let R;
+  try{R=await fetchRange(add(ds[0],-SPAN),ds.at(-1))}catch{return state('Записи приложения не загрузились. Проверьте соединение и повторите.')}
+  // plan() и compare() читают общие переменные: на время синхронного расчёта подставляется весь период.
+  const keep=[items,days],same=[],bad=[],todo=[],only=[],none=[];
+  try{[items,days]=R;split();
+    for(const d of ds){const x=E.by.get(d),P=plan(d);if(x.presence==='full-off'&&!P.list.length)continue;
+      if(P.list.length&&!x.rows.length)todo.push(d);
+      else if(P.list.length){const o=compare(d,x.rows);if(o.length)bad.push([d,o,x.approval]);else same.push([d,!sentOf(d)||diff(d,P).length>0?{...days[d],day:d,done:true,sent:shotOf(d),copied:null}:null])}
+      else if(x.rows.length)only.push(d);
+      else if(d<=now&&x.approval==='open')none.push(d)}
+  }finally{[items,days]=keep;split()}
+  const C=$('cOut'),y=d=>`${when(d)}${d.slice(0,4)===now.slice(0,4)?'':d.slice(0,4)}`,go=d=>el('button',{textContent:'Открыть день',onclick:()=>{$('dChk').close();sel=d;watch();scrollTo(0,0)}}),
+    list=(h,p,a)=>a.length?[el('h3',{textContent:`${h}: ${a.length}`}),el('p',{textContent:p}),el('p',{textContent:a.slice(0,80).map(y).join(' ')+(a.length>80?' …':'')})]:[];
+  C.replaceChildren(el('p',{className:'hint',textContent:`Период ${y(ds[0])} – ${y(ds.at(-1))}${E.created?`, выгружено ${new Date(E.created).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}`:''}. Более поздние правки в Berichtsheft в файл не входят.`}));
+  if(bad.length){C.append(el('h3',{textContent:`Отличается: ${bad.length}`}));for(const[d,o,s]of bad.slice(0,60))C.append(el('p',{},el('b',{textContent:y(d)}),s==='accepted'?' уже подтверждён Ausbilder':''),el('ul',{},...o.map(x=>el('li',{textContent:x}))),go(d))}
+  if(todo.length){C.append(el('h3',{textContent:`Ещё не внесено в Berichtsheft: ${todo.length}`}),el('div',{className:'row'},...todo.slice(0,40).map(d=>el('button',{textContent:y(d),style:'flex:none',onclick:()=>{$('dChk').close();sel=d;watch();scrollTo(0,0)}}))))}
+  if(same.length){const w=same.filter(x=>x[1]);C.append(el('h3',{textContent:`Совпадает: ${same.length}`}));
+    if(w.length)C.append(el('button',{textContent:`Отметить перенесёнными: ${w.length}`,onclick:async e=>{e.target.disabled=true;for(const[d,doc]of w)await write('days',d,doc);toast(`Отмечено дней: ${w.length}`)}}))}
+  C.append(...list('Пусто и там, и там','Прошедшие открытые дни без записей. Заполняйте по реальным заметкам или документам.',none),...list('Есть только в Berichtsheft','В приложении записей за эти дни нет. Исправлять ничего не нужно.',only));
+  state('');$('dChk').showModal();
+}
+$('bExp').onclick=()=>$('fExp').click();$('fExp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)checkExport(f)};
 $('cClose').onclick=()=>$('dChk').close();$('bChk').onclick=()=>$('fChk').click();
 $('fChk').onchange=async e=>{const out=await load(e.target);if(!out.length)return;checkShots(await Promise.all(out.map(c=>new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)))))};
 const lock=b=>{const im=!!(sample&&limits?.images);$('bCam').disabled=$('bFile').disabled=b||!im;$('bChk').disabled=b;$('chk').hidden=!im;$('bNote').disabled=b;$('bNote').textContent=sample?'Добавить заметку':'Добавить без обработки'};

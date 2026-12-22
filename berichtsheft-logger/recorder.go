@@ -35,6 +35,11 @@ type recorder struct {
 	others   map[string]bool
 	pages    map[string]bool // открытые вкладки, кроме панели
 	bodies   sync.WaitGroup
+	sessions map[string]string // сессия отладки -> вкладка
+	urls     map[string]string // вкладка -> адрес
+	expBusy  bool
+	expMsg   string
+	quiet    bool
 }
 
 var (
@@ -133,10 +138,18 @@ func (r *recorder) event(m message) {
 		var p struct {
 			SessionID  string `json:"sessionId"`
 			TargetInfo struct {
-				Type string `json:"type"`
+				TargetID string `json:"targetId"`
+				Type     string `json:"type"`
+				URL      string `json:"url"`
 			} `json:"targetInfo"`
 		}
 		json.Unmarshal(m.Params, &p)
+		if p.TargetInfo.Type == "page" {
+			r.mu.Lock()
+			r.sessions[p.SessionID] = p.TargetInfo.TargetID
+			r.urls[p.TargetInfo.TargetID] = p.TargetInfo.URL
+			r.mu.Unlock()
+		}
 		go r.attach(p.SessionID)
 
 	case "Runtime.bindingCalled":
@@ -269,6 +282,7 @@ func (r *recorder) event(m message) {
 		if p.TargetInfo.Type == "page" {
 			r.mu.Lock()
 			r.pages[p.TargetInfo.TargetID] = true
+			r.urls[p.TargetInfo.TargetID] = p.TargetInfo.URL
 			r.mu.Unlock()
 		}
 	case "Target.targetDestroyed":
@@ -276,6 +290,7 @@ func (r *recorder) event(m message) {
 		json.Unmarshal(m.Params, &p)
 		r.mu.Lock()
 		delete(r.pages, p.TargetID)
+		delete(r.urls, p.TargetID)
 		empty := len(r.pages) == 0
 		r.mu.Unlock()
 		if empty { // все окна закрыты: не оставлять браузер в фоне

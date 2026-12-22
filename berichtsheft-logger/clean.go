@@ -22,7 +22,7 @@ const removed = "[удалено]"
 var (
 	reSecretKey = regexp.MustCompile(`(?i)(pass(wor[dt])?|pwd|token|secret|session|cookie|jwt|csrf|xsrf|nonce|api_?key|credential|authoriz|^auth$|^_?sid$)`)
 	reOAuthKey  = regexp.MustCompile(`(?i)^(code|state|session_state|iss|ticket|assertion)$`)
-	rePersonKey = regexp.MustCompile(`(?i)(e-?mail|phone|telefon|mobil|handy|vorname|nachname|(first|last|full|display|user|given|family|sur)_?-?name|benutzername|geburt|birth|adresse|address|stra(ss|ß)e|street|postal|^plz$|^zip$|^(wohn)?ort$|^city$|iban|kunde|kennzeichen|^fin$|^vin$|avatar|signature|unterschrift|photo|foto|^sender$|absender|empf(ae|ä)nger|recipient|_by$|(crea|modi)user$)`)
+	rePersonKey = regexp.MustCompile(`(?i)(e-?mail|phone|telefon|mobil|handy|vorname|nachname|(first|last|full|display|user|given|family|sur)_?-?name|benutzername|geburt|birth|adresse|address|stra(ss|ß)e|street|postal|^plz$|^zip$|^(wohn)?ort$|^city$|iban|kunde|kennzeichen|^fin$|^vin$|avatar|signature|unterschrift|photo|foto|(user|student|instructor|sender|target)_?-?id$|^sender$|absender|empf(ae|ä)nger|recipient|_by$|(crea|modi)user$)`)
 	rePersonObj = regexp.MustCompile(`(?i)(user|azubi|auszubildend|ausbilder|trainer|lehrer|teacher|person|betrieb$|company|firma|schule$|school$|student|apprentice|owner|author|creator|instructor|profile?$)`)
 	reTextKey   = regexp.MustCompile(`(?i)(taetigkeit|tätigkeit|text|beschreibung|description|kommentar|comment|bemerkung|content|activit|notiz|^notes?$|message|nachricht)`)
 

@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"path/filepath"
+	"strconv"
 )
 
 //go:embed panel.html
@@ -54,6 +56,13 @@ func servePanel(r *recorder, key, path, portal string, stop func()) (string, err
 				if n > 0 {
 					r.write(H{"t": r.ms(), "kind": "mark", "text": cleaner{keepText: true}.str("", string(b[:n]))})
 				}
+			case "export":
+				months, err := strconv.Atoi(q.URL.Query().Get("months"))
+				if err != nil || months < 0 || months > 48 {
+					http.Error(w, "", http.StatusBadRequest)
+					return
+				}
+				go r.export(filepath.Dir(path), months)
 			case "open":
 				go r.openPortal(portal)
 			case "stop":
@@ -64,7 +73,7 @@ func servePanel(r *recorder, key, path, portal string, stop func()) (string, err
 			}
 		}
 		r.mu.Lock()
-		s := H{"paused": r.paused, "text": r.keepText, "requests": r.requests, "clicks": r.clicks, "logins": r.logins, "last": append([]H{}, r.last...), "file": path}
+		s := H{"paused": r.paused, "text": r.keepText, "requests": r.requests, "clicks": r.clicks, "logins": r.logins, "last": append([]H{}, r.last...), "file": path, "expBusy": r.expBusy, "expMsg": r.expMsg}
 		r.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(s)
