@@ -26,7 +26,7 @@
  .lesson{max-width:1500px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 36px;align-items:start}
  .lesson>*{grid-column:1/-1}.lesson>h1{margin-bottom:12px}
  .lesson:has([data-film])>[data-film]{grid-column:1;position:sticky;top:12px}
- .lesson:has([data-film])>.art{grid-column:2;grid-template-columns:minmax(0,1fr)}
+ .lesson:has([data-film])>.art{grid-column:2;margin-top:0;grid-template-columns:minmax(0,1fr)}
  .lesson .art h3{margin-top:16px}
 }
 /* Arbeitsplatz füllt genau einen Bildschirm */
@@ -59,3 +59,8 @@
 @media(min-width:1200px) and (min-height:640px){.desk .stagew{flex:1;min-height:0;display:flex}.desk #stage{width:100%}.desk .car.mini{width:96px}.desk .jobhead p{max-width:none}}
 @media(min-width:1200px){.garage{grid-template-columns:repeat(5,minmax(0,1fr))}.lesson .tbw{grid-column:1/-1}}
 @media(min-width:1200px) and (min-height:640px){.desk #rest{flex:none}.desk .chips{max-height:92px;overflow-y:auto}.desk .cph.mini{width:84px}}
+@media(min-width:1200px) and (min-height:640px){.desk .tg{gap:4px}.desk .tg button{font-size:14px;padding:5px 8px;min-height:44px}.desk .snd{gap:4px}.desk .snd input{width:64px}.desk .toolbox .pick select{margin-bottom:8px}}
+@media(max-width:1080px){#nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto}#nav a{flex:none}header .wrap{justify-content:flex-start}header b{flex:1}}
+.toolbox:has(.empty) .pickrow{display:block}
+/* Telefon quer: Kopf und Cockpit flach halten */
+@media(max-height:480px) and (max-width:1000px){header .wrap{padding-block:2px}#nav{order:0;flex:0 1 auto}#nav a{padding:8px}.jobhead{padding-block:6px}.jobhead .cph.mini,.jobhead .car.mini{display:none}.jobhead .wrap{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.jobhead .row{grid-column:auto;margin:0}.jobhead h1{font-size:20px}.jobhead p{font-size:14px;line-height:1.25}.dials .dial{width:78px}.cp{gap:6px 14px;padding-block:6px}}

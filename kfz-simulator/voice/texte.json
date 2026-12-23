@@ -1,26 +1,308 @@
 {
-"drop":{"ru":["Смотри, простейшая цепь: аккумулятор, выключатель, лампа и масса. Выключатель пока разомкнут, значит, ток не идёт.","А вот здесь, в точке массы, спряталось лишнее сопротивление. Полтора ома. Но вольтметр показывает ноль! Тока ведь нет.","Замыкаем выключатель. Видишь? Ток пошёл, и на плохом контакте сразу пропадает больше четырёх вольт. Лампе их и не хватает.","Чистим контакт, и всё: потери исчезли, лампа горит как надо. Запомни: падение напряжения измеряют только под нагрузкой."],
-"de":["Schau, ein ganz einfacher Stromkreis: Batterie, Schalter, Lampe und Masse. Der Schalter ist noch offen, also fließt kein Strom.","Und hier im Massepunkt versteckt sich ein Widerstand. Eineinhalb Ohm. Trotzdem zeigt das Voltmeter null! Es fließt ja noch kein Strom.","Jetzt schließen wir den Schalter. Siehst du? Der Strom fließt, und am schlechten Kontakt gehen sofort über vier Volt verloren. Genau die fehlen der Lampe.","Kontakt sauber gemacht, und schon ist der Verlust weg, die Lampe leuchtet richtig hell. Merk dir: Spannungsfall misst man nur unter Last."]},
-"sleep":{"ru":["Машину закрыли, но она ещё не спит. Первое время ток вполне может быть в несколько ампер, это нормально.","Дальше блоки засыпают по очереди: магнитола, двери, приборы, шлюз. Смотри на график: ток падает ступеньками.","А вот тут он застрял. Почти пол-ампера! А должно быть меньше пяти сотых. Кто-то не уснул.","Меряем падение на предохранителях. На втором больше милливольта, на остальных почти ноль. Значит, виновник сидит на втором."],
-"de":["Das Auto ist verriegelt, aber es schläft noch nicht. Am Anfang dürfen ruhig ein paar Ampere fließen, das ist normal.","Dann schläft ein Steuergerät nach dem anderen ein: Radio, Türen, Kombi, Gateway. Und der Strom sinkt, wie du siehst, in Stufen.","Aber hier bleibt er hängen. Fast ein halbes Ampere! Normal wäre weniger als ein Zehntel davon. Da ist jemand wach geblieben.","Wir messen den Spannungsfall an den Sicherungen. An der zweiten liegt über ein Millivolt, an den anderen fast nichts. Also hängt der Übeltäter an der zweiten."]},
-"can":{"ru":["Шина отдыхает: на обеих линиях по два с половиной вольта. Разницы нет.","Теперь передаём бит. Верхняя линия поднимается, нижняя опускается. И вот эта разница между ними и есть информация.","Допустим, рядом сработала катушка и дала помеху. Она бьёт по обеим линиям одинаково, а в разнице её просто нет. Хитро придумано.","А если пропал один из двух резисторов на концах, сигнал отражается и звенит. Проверить легко: вместо шестидесяти ом намеряешь сто двадцать."],
-"de":["Der Bus ruht gerade: Auf beiden Leitungen liegen zweieinhalb Volt. Kein Unterschied.","Jetzt wird ein Bit gesendet. Die eine Leitung geht hoch, die andere runter. Und genau dieser Unterschied ist die Information.","Angenommen, nebenan stört eine Zündspule. Das trifft beide Leitungen gleich, und im Unterschied ist davon nichts mehr zu sehen. Clever gelöst.","Fehlt aber einer der beiden Abschlusswiderstände, wird das Signal reflektiert und schwingt nach. Das prüfst du ganz leicht: Statt sechzig Ohm misst du dann hundertzwanzig."]},
-"otto":{"ru":["Первый такт, впуск. Клапан открыт, поршень идёт вниз и засасывает смесь, как шприц.","Второй такт, сжатие. Оба клапана закрыты, деваться смеси некуда, и давление растёт.","Чуть раньше верхней точки проскакивает искра. Смеси нужно время, чтобы разгореться, поэтому самый сильный толчок приходит уже после верхней точки.","И выпуск: выгоняем отработавшие газы. Если нет искры, топлива или сжатия, вот этой высокой горы на графике просто не будет."],
-"de":["Erster Takt, Ansaugen. Das Ventil ist offen, der Kolben geht runter und zieht das Gemisch an, wie eine Spritze.","Zweiter Takt, Verdichten. Beide Ventile sind zu, das Gemisch kann nirgendwohin, und der Druck steigt.","Kurz vor dem oberen Totpunkt kommt der Funke. Das Gemisch braucht einen Moment zum Durchbrennen, deshalb kommt der größte Druck erst kurz danach.","Und dann Ausstoßen: Die Abgase müssen raus. Fehlt der Funke, der Kraftstoff oder die Verdichtung, dann gibt es diesen hohen Berg in der Kurve einfach nicht."]},
-"ckp":{"ru":["Вот зубчатый диск на коленвале. Каждый зуб, проходя мимо датчика, меняет магнитное поле, и датчик выдаёт маленькую волну.","А здесь двух зубьев нарочно не хватает. Появился пропуск, и блок управления сразу понимает, где сейчас коленвал.","Прибавим обороты: волны идут чаще и становятся выше. Поэтому при вялом стартере сигнал может оказаться слишком слабым."],
-"de":["Hier siehst du das Impulsrad an der Kurbelwelle. Jeder Zahn, der am Sensor vorbeiläuft, verändert das Magnetfeld, und der Sensor liefert eine kleine Welle.","Hier fehlen absichtlich zwei Zähne. Dadurch entsteht eine Lücke, und das Steuergerät weiß sofort, wo die Kurbelwelle gerade steht.","Jetzt drehen wir schneller: Die Wellen kommen dichter und werden höher. Dreht der Anlasser müde, kann das Signal also zu schwach sein."]},
-"trim":{"ru":["Мотор на холостых. Расходомер посчитал воздух, блок отмерил топливо, всё сходится. Поправка ноль.","А теперь за расходомером появилась щель. Воздух идёт мимо счётчика, смесь беднеет, и блоку приходится добавлять всё больше топлива.","Прибавим газу. Воздуха нужно раз в десять больше, а щель-то прежняя! Её доля теперь крошечная, и поправка почти уходит. Вот по этому признаку подсос и узнают."],
-"de":["Der Motor läuft im Leerlauf. Der Luftmassenmesser zählt die Luft, das Steuergerät gibt den passenden Kraftstoff dazu. Alles stimmt, Korrektur null.","Jetzt ist hinter dem Messer eine undichte Stelle. Luft kommt am Zähler vorbei, das Gemisch wird mager, und das Steuergerät muss immer mehr Kraftstoff nachlegen.","Wir geben Gas. Der Motor braucht jetzt etwa zehnmal so viel Luft, aber das Leck ist gleich geblieben! Sein Anteil ist winzig, und die Korrektur geht fast weg. Genau daran erkennst du Falschluft."]},
-"boost":{"ru":["Выхлопные газы крутят турбину. На том же валу сидит компрессор, и он загоняет воздух в мотор.","Давление набрали, больше не нужно. Открывается перепускной клапан, и часть газов идёт мимо турбины.","А если этот клапан застрял открытым? Тогда турбина так и не раскрутится как следует, и машина просто не едет."],
-"de":["Die Abgase treiben die Turbine an. Auf derselben Welle sitzt der Verdichter, und der drückt Luft in den Motor.","Der Druck ist erreicht, mehr brauchen wir nicht. Das Wastegate öffnet, und ein Teil der Abgase geht an der Turbine vorbei.","Und wenn dieses Ventil offen hängen bleibt? Dann kommt die Turbine nie richtig auf Drehzahl, und der Wagen zieht einfach nicht."]},
-"cool":{"ru":["Холодный пуск. Термостат закрыт, и жидкость бегает по малому кругу, только внутри мотора. Так он быстрее прогревается.","Около восьмидесяти семи градусов термостат открывается и пускает жидкость в радиатор. Потрогай верхний патрубок: вот сейчас он резко станет горячим.","А это термостат, который застрял открытым. Мотор никак не прогреется: печка еле тёплая, расход выше."],
-"de":["Kaltstart. Das Thermostat ist zu, und das Kühlmittel läuft nur im kleinen Kreislauf durch den Motor. So wird er schneller warm.","Bei etwa siebenundachtzig Grad öffnet das Thermostat und lässt das Kühlmittel zum Kühler. Am oberen Schlauch merkst du es sofort: Er wird plötzlich heiß.","Und hier hängt das Thermostat offen. Der Motor wird einfach nicht richtig warm, die Heizung bleibt lau, und der Verbrauch steigt."]},
-"brake":{"ru":["Нажимаем на педаль, и в трубках растёт давление. Причём одинаково, ко всем колёсам.","Стенд измеряет силу на каждом колесе. Складываем все четыре, делим на вес машины и получаем коэффициент торможения.","Справа сзади суппорт закис, и колесо тормозит слабее. Если разница между сторонами больше двадцати пяти процентов, техосмотр не пройти."],
-"de":["Wir treten aufs Pedal, und in den Leitungen steigt der Druck. Und zwar überall gleich, an jedem Rad.","Der Prüfstand misst die Kraft an jedem einzelnen Rad. Alle vier zusammenzählen, durch die Gewichtskraft teilen, und du hast die Abbremsung.","Hinten rechts ist der Sattel fest, das Rad bremst schwächer. Liegt der Unterschied zwischen links und rechts über fünfundzwanzig Prozent, gibt es keine Plakette."]},
-"hv":{"ru":["Здесь почти четыреста вольт, и шутить с этим нельзя. Сначала ограждаем место и ставим предупреждающие знаки.","Правило первое: отключить. Выключаем зажигание, снимаем клемму обычного аккумулятора и вынимаем сервисный разъём. Контакторы размыкаются.","Правило второе: защитить от включения. Ключ и сервисный разъём убираем под замок, чтобы никто случайно не включил.","Но и сейчас ещё опасно! Конденсатор внутри держит заряд. Ждём столько, сколько указал производитель. Не меньше.","Правило третье: убедиться, что напряжения нет. Проверяем прибор, измеряем и проверяем прибор ещё раз. И только теперь можно работать."],
-"de":["Hier liegen fast vierhundert Volt an, damit ist nicht zu spaßen. Zuerst sperren wir den Bereich ab und stellen die Warnschilder auf.","Regel eins: Freischalten. Zündung aus, die normale Batterie abklemmen und den Wartungsstecker ziehen. Die Schütze öffnen.","Regel zwei: Gegen Wiedereinschalten sichern. Schlüssel und Wartungsstecker kommen unter Verschluss, damit niemand versehentlich einschaltet.","Aber Vorsicht, noch ist es gefährlich! Der Kondensator hält seine Ladung. Wir warten so lange, wie der Hersteller es vorschreibt. Nicht kürzer.","Regel drei: Spannungsfreiheit feststellen. Prüfgerät testen, messen, und das Prüfgerät noch einmal testen. Erst jetzt darfst du anfangen."]},
-"carb":{"ru":["Холостой ход. Заслонка внизу почти закрыта, и топливо идёт только через маленькое отверстие под ней.","Нажимаем на газ. Заслонка открылась, воздух в узком месте разгоняется и сам вытягивает топливо из главного жиклёра. Никакой электроники!","А это холодный пуск. Закрывается верхняя заслонка, тяга усиливается, и смесь получается очень богатой. Холодному мотору это и нужно.","Но прогрелся, и она должна открыться! Если застряла, мотор заливает топливом, и угарного газа будет в разы больше."],
-"de":["Leerlauf. Die Drosselklappe unten ist fast zu, und der Kraftstoff kommt nur aus der kleinen Bohrung darunter.","Jetzt geben wir Gas. Die Klappe geht auf, die Luft wird an der engen Stelle schneller und zieht den Kraftstoff selbst aus der Hauptdüse. Ganz ohne Elektronik!","Und das ist der Kaltstart. Die obere Klappe schließt, der Sog wird stärker, und das Gemisch wird richtig fett. Genau das braucht der kalte Motor.","Ist er warm, muss sie aber wieder aufgehen! Bleibt sie hängen, bekommt der Motor viel zu viel Kraftstoff, und der Kohlenmonoxidwert schießt nach oben."]},
-"di":{"ru":["Слева обычный впрыск во впускной канал. Давление небольшое, топливо попадает прямо на клапан и заодно его моет.","Справа топливо бьёт сразу в цилиндр. Давление здесь до трёхсот пятидесяти бар, поэтому туман очень мелкий, а момент точный.","Но есть и минус. Клапан больше никто не моет: масляный туман пригорает, и нарастает нагар.","А вот ток форсунки. Сначала резкий рывок высоким напряжением, чтобы она открылась мгновенно, а потом небольшой ток, чтобы просто удержать."],
-"de":["Links die klassische Saugrohreinspritzung. Wenig Druck, der Kraftstoff landet direkt auf dem Ventil und wäscht es dabei gleich mit.","Rechts geht es direkt in den Zylinder. Hier sind es bis zu dreihundertfünfzig bar, deshalb wird der Nebel sehr fein und der Zeitpunkt sehr genau.","Das hat aber einen Haken: Das Ventil wird nicht mehr gewaschen. Öldampf brennt sich fest, und das Ventil verkokt.","Und das ist der Strom am Einspritzventil. Erst ein kräftiger Stoß mit hoher Spannung, damit es sofort öffnet, und danach nur noch wenig Strom zum Halten."]}
+ "drop": {
+  "ru": [
+   "Смотри, простейшая цепь: аккумулятор, выключатель, лампа и масса. Выключатель пока разомкнут, значит, ток не идёт.",
+   "А вот здесь, в точке массы, спряталось лишнее сопротивление. Полтора ома. Но вольтметр показывает ноль! Тока ведь нет.",
+   "Замыкаем выключатель. Видишь? Ток пошёл, и на плохом контакте сразу пропадает больше четырёх вольт. Лампе их и не хватает.",
+   "Чистим контакт, и всё: потери исчезли, лампа горит как надо. Запомни: падение напряжения измеряют только под нагрузкой."
+  ],
+  "de": [
+   "Schau, ein ganz einfacher Stromkreis: Batterie, Schalter, Lampe und Masse. Der Schalter ist noch offen, also fließt kein Strom.",
+   "Und hier im Massepunkt versteckt sich ein Widerstand. Eineinhalb Ohm. Trotzdem zeigt das Voltmeter null! Es fließt ja noch kein Strom.",
+   "Jetzt schließen wir den Schalter. Siehst du? Der Strom fließt, und am schlechten Kontakt gehen sofort über vier Volt verloren. Genau die fehlen der Lampe.",
+   "Kontakt sauber gemacht, und schon ist der Verlust weg, die Lampe leuchtet richtig hell. Merk dir: Spannungsfall misst man nur unter Last."
+  ]
+ },
+ "sleep": {
+  "ru": [
+   "Машину закрыли, но она ещё не спит. Первое время ток вполне может быть в несколько ампер, это нормально.",
+   "Дальше блоки засыпают по очереди: магнитола, двери, приборы, шлюз. Смотри на график: ток падает ступеньками.",
+   "А вот тут он застрял. Почти пол-ампера! А должно быть меньше пяти сотых. Кто-то не уснул.",
+   "Меряем падение на предохранителях. На втором больше милливольта, на остальных почти ноль. Значит, виновник сидит на втором."
+  ],
+  "de": [
+   "Das Auto ist verriegelt, aber es schläft noch nicht. Am Anfang dürfen ruhig ein paar Ampere fließen, das ist normal.",
+   "Dann schläft ein Steuergerät nach dem anderen ein: Radio, Türen, Kombi, Gateway. Und der Strom sinkt, wie du siehst, in Stufen.",
+   "Aber hier bleibt er hängen. Fast ein halbes Ampere! Normal wäre weniger als ein Zehntel davon. Da ist jemand wach geblieben.",
+   "Wir messen den Spannungsfall an den Sicherungen. An der zweiten liegt über ein Millivolt, an den anderen fast nichts. Also hängt der Übeltäter an der zweiten."
+  ]
+ },
+ "can": {
+  "ru": [
+   "Шина отдыхает: на обеих линиях по два с половиной вольта. Разницы нет.",
+   "Теперь передаём бит. Верхняя линия поднимается, нижняя опускается. И вот эта разница между ними и есть информация.",
+   "Допустим, рядом сработала катушка и дала помеху. Она бьёт по обеим линиям одинаково, а в разнице её просто нет. Хитро придумано.",
+   "А если пропал один из двух резисторов на концах, сигнал отражается и звенит. Проверить легко: вместо шестидесяти ом намеряешь сто двадцать."
+  ],
+  "de": [
+   "Der Bus ruht gerade: Auf beiden Leitungen liegen zweieinhalb Volt. Kein Unterschied.",
+   "Jetzt wird ein Bit gesendet. Die eine Leitung geht hoch, die andere runter. Und genau dieser Unterschied ist die Information.",
+   "Angenommen, nebenan stört eine Zündspule. Das trifft beide Leitungen gleich, und im Unterschied ist davon nichts mehr zu sehen. Clever gelöst.",
+   "Fehlt aber einer der beiden Abschlusswiderstände, wird das Signal reflektiert und schwingt nach. Das prüfst du ganz leicht: Statt sechzig Ohm misst du dann hundertzwanzig."
+  ]
+ },
+ "otto": {
+  "ru": [
+   "Первый такт, впуск. Клапан открыт, поршень идёт вниз и засасывает смесь, как шприц.",
+   "Второй такт, сжатие. Оба клапана закрыты, деваться смеси некуда, и давление растёт.",
+   "Чуть раньше верхней точки проскакивает искра. Смеси нужно время, чтобы разгореться, поэтому самый сильный толчок приходит уже после верхней точки.",
+   "И выпуск: выгоняем отработавшие газы. Если нет искры, топлива или сжатия, вот этой высокой горы на графике просто не будет."
+  ],
+  "de": [
+   "Erster Takt, Ansaugen. Das Ventil ist offen, der Kolben geht runter und zieht das Gemisch an, wie eine Spritze.",
+   "Zweiter Takt, Verdichten. Beide Ventile sind zu, das Gemisch kann nirgendwohin, und der Druck steigt.",
+   "Kurz vor dem oberen Totpunkt kommt der Funke. Das Gemisch braucht einen Moment zum Durchbrennen, deshalb kommt der größte Druck erst kurz danach.",
+   "Und dann Ausstoßen: Die Abgase müssen raus. Fehlt der Funke, der Kraftstoff oder die Verdichtung, dann gibt es diesen hohen Berg in der Kurve einfach nicht."
+  ]
+ },
+ "ckp": {
+  "ru": [
+   "Вот зубчатый диск на коленвале. Каждый зуб, проходя мимо датчика, меняет магнитное поле, и датчик выдаёт маленькую волну.",
+   "А здесь двух зубьев нарочно не хватает. Появился пропуск, и блок управления сразу понимает, где сейчас коленвал.",
+   "Прибавим обороты: волны идут чаще и становятся выше. Поэтому при вялом стартере сигнал может оказаться слишком слабым."
+  ],
+  "de": [
+   "Hier siehst du das Impulsrad an der Kurbelwelle. Jeder Zahn, der am Sensor vorbeiläuft, verändert das Magnetfeld, und der Sensor liefert eine kleine Welle.",
+   "Hier fehlen absichtlich zwei Zähne. Dadurch entsteht eine Lücke, und das Steuergerät weiß sofort, wo die Kurbelwelle gerade steht.",
+   "Jetzt drehen wir schneller: Die Wellen kommen dichter und werden höher. Dreht der Anlasser müde, kann das Signal also zu schwach sein."
+  ]
+ },
+ "trim": {
+  "ru": [
+   "Мотор на холостых. Расходомер посчитал воздух, блок отмерил топливо, всё сходится. Поправка ноль.",
+   "А теперь за расходомером появилась щель. Воздух идёт мимо счётчика, смесь беднеет, и блоку приходится добавлять всё больше топлива.",
+   "Прибавим газу. Воздуха нужно раз в десять больше, а щель-то прежняя! Её доля теперь крошечная, и поправка почти уходит. Вот по этому признаку подсос и узнают."
+  ],
+  "de": [
+   "Der Motor läuft im Leerlauf. Der Luftmassenmesser zählt die Luft, das Steuergerät gibt den passenden Kraftstoff dazu. Alles stimmt, Korrektur null.",
+   "Jetzt ist hinter dem Messer eine undichte Stelle. Luft kommt am Zähler vorbei, das Gemisch wird mager, und das Steuergerät muss immer mehr Kraftstoff nachlegen.",
+   "Wir geben Gas. Der Motor braucht jetzt etwa zehnmal so viel Luft, aber das Leck ist gleich geblieben! Sein Anteil ist winzig, und die Korrektur geht fast weg. Genau daran erkennst du Falschluft."
+  ]
+ },
+ "boost": {
+  "ru": [
+   "Выхлопные газы крутят турбину. На том же валу сидит компрессор, и он загоняет воздух в мотор.",
+   "Давление набрали, больше не нужно. Открывается перепускной клапан, и часть газов идёт мимо турбины.",
+   "А если этот клапан застрял открытым? Тогда турбина так и не раскрутится как следует, и машина просто не едет."
+  ],
+  "de": [
+   "Die Abgase treiben die Turbine an. Auf derselben Welle sitzt der Verdichter, und der drückt Luft in den Motor.",
+   "Der Druck ist erreicht, mehr brauchen wir nicht. Das Wastegate öffnet, und ein Teil der Abgase geht an der Turbine vorbei.",
+   "Und wenn dieses Ventil offen hängen bleibt? Dann kommt die Turbine nie richtig auf Drehzahl, und der Wagen zieht einfach nicht."
+  ]
+ },
+ "cool": {
+  "ru": [
+   "Холодный пуск. Термостат закрыт, и жидкость бегает по малому кругу, только внутри мотора. Так он быстрее прогревается.",
+   "Около восьмидесяти семи градусов термостат открывается и пускает жидкость в радиатор. Потрогай верхний патрубок: вот сейчас он резко станет горячим.",
+   "А это термостат, который застрял открытым. Мотор никак не прогреется: печка еле тёплая, расход выше."
+  ],
+  "de": [
+   "Kaltstart. Das Thermostat ist zu, und das Kühlmittel läuft nur im kleinen Kreislauf durch den Motor. So wird er schneller warm.",
+   "Bei etwa siebenundachtzig Grad öffnet das Thermostat und lässt das Kühlmittel zum Kühler. Am oberen Schlauch merkst du es sofort: Er wird plötzlich heiß.",
+   "Und hier hängt das Thermostat offen. Der Motor wird einfach nicht richtig warm, die Heizung bleibt lau, und der Verbrauch steigt."
+  ]
+ },
+ "brake": {
+  "ru": [
+   "Нажимаем на педаль, и в трубках растёт давление. Причём одинаково, ко всем колёсам.",
+   "Стенд измеряет силу на каждом колесе. Складываем все четыре, делим на вес машины и получаем коэффициент торможения.",
+   "Справа сзади суппорт закис, и колесо тормозит слабее. Если разница между сторонами больше двадцати пяти процентов, техосмотр не пройти."
+  ],
+  "de": [
+   "Wir treten aufs Pedal, und in den Leitungen steigt der Druck. Und zwar überall gleich, an jedem Rad.",
+   "Der Prüfstand misst die Kraft an jedem einzelnen Rad. Alle vier zusammenzählen, durch die Gewichtskraft teilen, und du hast die Abbremsung.",
+   "Hinten rechts ist der Sattel fest, das Rad bremst schwächer. Liegt der Unterschied zwischen links und rechts über fünfundzwanzig Prozent, gibt es keine Plakette."
+  ]
+ },
+ "hv": {
+  "ru": [
+   "Здесь почти четыреста вольт, и шутить с этим нельзя. Сначала ограждаем место и ставим предупреждающие знаки.",
+   "Правило первое: отключить. Выключаем зажигание, снимаем клемму обычного аккумулятора и вынимаем сервисный разъём. Контакторы размыкаются.",
+   "Правило второе: защитить от включения. Ключ и сервисный разъём убираем под замок, чтобы никто случайно не включил.",
+   "Но и сейчас ещё опасно! Конденсатор внутри держит заряд. Ждём столько, сколько указал производитель. Не меньше.",
+   "Правило третье: убедиться, что напряжения нет. Проверяем прибор, измеряем и проверяем прибор ещё раз. И только теперь можно работать."
+  ],
+  "de": [
+   "Hier liegen fast vierhundert Volt an, damit ist nicht zu spaßen. Zuerst sperren wir den Bereich ab und stellen die Warnschilder auf.",
+   "Regel eins: Freischalten. Zündung aus, die normale Batterie abklemmen und den Wartungsstecker ziehen. Die Schütze öffnen.",
+   "Regel zwei: Gegen Wiedereinschalten sichern. Schlüssel und Wartungsstecker kommen unter Verschluss, damit niemand versehentlich einschaltet.",
+   "Aber Vorsicht, noch ist es gefährlich! Der Kondensator hält seine Ladung. Wir warten so lange, wie der Hersteller es vorschreibt. Nicht kürzer.",
+   "Regel drei: Spannungsfreiheit feststellen. Prüfgerät testen, messen, und das Prüfgerät noch einmal testen. Erst jetzt darfst du anfangen."
+  ]
+ },
+ "carb": {
+  "ru": [
+   "Холостой ход. Заслонка внизу почти закрыта, и топливо идёт только через маленькое отверстие под ней.",
+   "Нажимаем на газ. Заслонка открылась, воздух в узком месте разгоняется и сам вытягивает топливо из главного жиклёра. Никакой электроники!",
+   "А это холодный пуск. Закрывается верхняя заслонка, тяга усиливается, и смесь получается очень богатой. Холодному мотору это и нужно.",
+   "Но прогрелся, и она должна открыться! Если застряла, мотор заливает топливом, и угарного газа будет в разы больше."
+  ],
+  "de": [
+   "Leerlauf. Die Drosselklappe unten ist fast zu, und der Kraftstoff kommt nur aus der kleinen Bohrung darunter.",
+   "Jetzt geben wir Gas. Die Klappe geht auf, die Luft wird an der engen Stelle schneller und zieht den Kraftstoff selbst aus der Hauptdüse. Ganz ohne Elektronik!",
+   "Und das ist der Kaltstart. Die obere Klappe schließt, der Sog wird stärker, und das Gemisch wird richtig fett. Genau das braucht der kalte Motor.",
+   "Ist er warm, muss sie aber wieder aufgehen! Bleibt sie hängen, bekommt der Motor viel zu viel Kraftstoff, und der Kohlenmonoxidwert schießt nach oben."
+  ]
+ },
+ "di": {
+  "ru": [
+   "Слева обычный впрыск во впускной канал. Давление небольшое, топливо попадает прямо на клапан и заодно его моет.",
+   "Справа топливо бьёт сразу в цилиндр. Давление здесь до трёхсот пятидесяти бар, поэтому туман очень мелкий, а момент точный.",
+   "Но есть и минус. Клапан больше никто не моет: масляный туман пригорает, и нарастает нагар.",
+   "А вот ток форсунки. Сначала резкий рывок высоким напряжением, чтобы она открылась мгновенно, а потом небольшой ток, чтобы просто удержать."
+  ],
+  "de": [
+   "Links die klassische Saugrohreinspritzung. Wenig Druck, der Kraftstoff landet direkt auf dem Ventil und wäscht es dabei gleich mit.",
+   "Rechts geht es direkt in den Zylinder. Hier sind es bis zu dreihundertfünfzig bar, deshalb wird der Nebel sehr fein und der Zeitpunkt sehr genau.",
+   "Das hat aber einen Haken: Das Ventil wird nicht mehr gewaschen. Öldampf brennt sich fest, und das Ventil verkokt.",
+   "Und das ist der Strom am Einspritzventil. Erst ein kräftiger Stoß mit hoher Spannung, damit es sofort öffnet, und danach nur noch wenig Strom zum Halten."
+  ]
+ },
+ "charge": {
+  "ru": [
+   "Внутри генератора три обмотки. Каждая даёт свою волну, и они немного сдвинуты друг относительно друга.",
+   "Диоды переворачивают нижние половинки наверх. В сумме получается почти ровное напряжение, около четырнадцати вольт, с мелкой рябью.",
+   "А теперь один диод умер. Среднее значение почти в норме, мультиметр ничего не заметит! Зато на осциллографе сразу виден провал.",
+   "И не забудь про провод. На генераторе четырнадцать с половиной, а на аккумуляторе только тринадцать. Полтора вольта потерялись по дороге."
+  ],
+  "de": [
+   "Im Generator sitzen drei Wicklungen. Jede liefert ihre eigene Welle, und die drei sind gegeneinander etwas versetzt.",
+   "Die Dioden klappen die unteren Hälften nach oben. Zusammen ergibt das eine fast glatte Spannung von rund vierzehn Volt, mit kleiner Welligkeit.",
+   "Jetzt ist eine Diode kaputt. Der Mittelwert ist fast normal, das Multimeter merkt nichts! Auf dem Oszilloskop siehst du die Lücke aber sofort.",
+   "Und vergiss die Leitung nicht. Am Generator vierzehneinhalb Volt, an der Batterie nur dreizehn. Eineinhalb Volt sind unterwegs verloren gegangen."
+  ]
+ },
+ "comp": {
+  "ru": [
+   "Меряем компрессию. Газ в пол, стартер крутит, и с каждым сжатием стрелка поднимается выше, пока не остановится.",
+   "Важна не столько сама цифра, сколько разница. Три цилиндра одинаковые, а четвёртый сильно отстал. С ним и разбираемся.",
+   "Капнем в цилиндр немного масла и повторим. Давление выросло? Значит, виноваты кольца. Не изменилось? Тогда ищем клапан или прокладку.",
+   "Точное место покажет воздух. Подаём его в цилиндр и слушаем: шипит в выхлопе, значит, выпускной клапан, из маслозаливной горловины, значит, кольца."
+  ],
+  "de": [
+   "Wir messen die Kompression. Vollgas, der Anlasser dreht, und mit jedem Verdichten steigt der Zeiger ein Stück höher, bis er stehen bleibt.",
+   "Wichtig ist weniger die Zahl selbst als der Unterschied. Drei Zylinder sind gleich, der vierte liegt weit zurück. Um den kümmern wir uns.",
+   "Wir geben etwas Öl in den Zylinder und messen noch einmal. Der Druck ist gestiegen? Dann sind es die Kolbenringe. Keine Änderung? Dann suchen wir am Ventil oder an der Dichtung.",
+   "Die genaue Stelle verrät uns die Druckluft. Wir blasen sie in den Zylinder und hören hin: Zischt es im Auspuff, ist es das Auslassventil. Zischt es am Öldeckel, sind es die Ringe."
+  ]
+ },
+ "fuel": {
+  "ru": [
+   "Включаем зажигание, реле щёлкает, и насос пару секунд гудит. Если тихо, начинаем искать.",
+   "Идём по порядку: предохранитель, реле, разъём насоса, масса. Мерить надо быстро, пока реле включено!",
+   "До насоса напряжение дошло, но тока нет совсем. Проводка тут ни при чём, обрыв внутри самого насоса.",
+   "А это забитый фильтр. На холостых давление отличное, но стоит нажать на газ, и оно проваливается. Поэтому проверяй всегда под нагрузкой."
+  ],
+  "de": [
+   "Zündung an, das Relais klickt, und die Pumpe summt ein paar Sekunden. Bleibt es still, fangen wir an zu suchen.",
+   "Immer der Reihe nach: Sicherung, Relais, Pumpenstecker, Masse. Und zügig messen, solange das Relais angezogen ist!",
+   "Die Spannung kommt an der Pumpe an, aber es fließt kein Strom. Die Leitungen sind also in Ordnung, die Unterbrechung sitzt in der Pumpe.",
+   "Und hier ist der Filter zu. Im Leerlauf ist der Druck bestens, aber sobald du Gas gibst, bricht er ein. Deshalb prüfst du immer unter Last."
+  ]
+ },
+ "abs": {
+  "ru": [
+   "В подшипнике спрятано магнитное кольцо: север, юг, север, юг. Датчик следит, какой полюс сейчас перед ним.",
+   "Он отвечает током: семь миллиампер или четырнадцать. Блок видит ровные прямоугольники, причём даже на самой малой скорости.",
+   "Поэтому омметр здесь бесполезен. Проверь питание датчика, а потом посмотри сигнал и покрути колесо рукой.",
+   "Раз за оборот прямоугольник пропадает. Датчик исправен! Повреждено кольцо, и менять придётся подшипник."
+  ],
+  "de": [
+   "Im Radlager steckt ein Magnetring: Nord, Süd, Nord, Süd. Der Sensor schaut, welcher Pol gerade vor ihm steht.",
+   "Er antwortet mit Strom: sieben Milliampere oder vierzehn. Das Steuergerät sieht saubere Rechtecke, und zwar selbst bei ganz langsamer Fahrt.",
+   "Deshalb hilft dir hier kein Ohmmeter. Prüf die Versorgung am Sensor, schau dir dann das Signal an und dreh das Rad von Hand.",
+   "Einmal pro Umdrehung fehlt ein Rechteck. Der Sensor ist in Ordnung! Der Magnetring ist beschädigt, also muss das Radlager neu."
+  ]
+ },
+ "exam": {
+  "ru": [
+   "Экзамен на подмастерье состоит из двух частей. Первая даёт тридцать пять процентов оценки, вторая шестьдесят пять.",
+   "Во второй части главное практическое задание, это ещё тридцать пять процентов. Три письменных раздела дают по десять.",
+   "Времени хватает, если не паниковать. На практику в первой части три часа, во второй пять. Письменные разделы идут от часа до двух.",
+   "Чтобы сдать, нужна хотя бы четвёрка: в общем итоге, во второй части, в практическом задании и в двух письменных разделах из трёх. И ни одной шестёрки.",
+   "Не хватило совсем чуть-чуть? Можно попросить устный экзамен, примерно пятнадцать минут. Он может всё решить."
+  ],
+  "de": [
+   "Die Gesellenprüfung hat zwei Teile. Der erste zählt fünfunddreißig Prozent, der zweite fünfundsechzig.",
+   "Im zweiten Teil ist der Kundenauftrag das Wichtigste, er bringt noch einmal fünfunddreißig Prozent. Die drei schriftlichen Bereiche zählen je zehn.",
+   "Die Zeit reicht, wenn du ruhig bleibst. Für die Praxis hast du im ersten Teil drei Stunden, im zweiten fünf. Schriftlich sind es jeweils ein bis zwei Stunden.",
+   "Zum Bestehen brauchst du mindestens eine Vier: im Gesamtergebnis, im zweiten Teil, im Kundenauftrag und in zwei der drei schriftlichen Bereiche. Und nirgends im zweiten Teil eine Sechs.",
+   "Ganz knapp daneben? Dann kannst du eine mündliche Ergänzungsprüfung beantragen, ungefähr fünfzehn Minuten. Die kann dich retten."
+  ]
+ },
+ "dist": {
+  "ru": [
+   "Здесь одна катушка на все цилиндры. Бегунок крутится и по очереди раздаёт искру: первый, третий, четвёртый, второй.",
+   "Так искра выглядит на осциллографе. Сначала острый пик: напряжение пробивает зазор. Потом ровная полочка, это она горит.",
+   "А вот провод с обрывом. Пик взлетел почти вдвое, а полочка стала совсем короткой. Сразу видно, какой цилиндр.",
+   "Момент зажигания проверяем стробоскопом. Он освещает метку, и она будто застыла. Не на месте? Поворачиваем трамблёр, пока не совпадёт."
+  ],
+  "de": [
+   "Hier gibt es eine Zündspule für alle Zylinder. Der Verteilerfinger dreht sich und verteilt den Funken der Reihe nach: eins, drei, vier, zwei.",
+   "So sieht der Funke auf dem Oszilloskop aus. Erst die spitze Nadel: Die Spannung schlägt über. Dann die flache Linie, da brennt er.",
+   "Und das ist ein gebrochenes Zündkabel. Die Nadel ist fast doppelt so hoch, und die Brennlinie wird ganz kurz. Du siehst sofort, welcher Zylinder es ist.",
+   "Den Zündzeitpunkt prüfen wir mit der Stroboskoplampe. Sie blitzt die Markierung an, und die scheint stillzustehen. Passt sie nicht? Dann drehen wir den Verteiler, bis es stimmt."
+  ]
+ },
+ "ke": {
+  "ru": [
+   "Воздух поднимает вот эту тарелку. Она толкает плунжер, и топлива становится больше. Чистая механика, и форсунки льют непрерывно.",
+   "Электроника лишь слегка подправляет смесь. Если она отключилась, мотор всё равно едет, просто хуже.",
+   "Пропала коррекция, и сразу не работает АБС? Два блока вместе не умирают. Ищи общее питание, вот это реле.",
+   "А это уже следующий шаг: одна форсунка на весь мотор. И слабое место, резиновая проставка под ней. Треснула, и двигатель сосёт лишний воздух."
+  ],
+  "de": [
+   "Die Luft hebt diese Scheibe an. Die drückt auf den Steuerkolben, und es kommt mehr Kraftstoff. Reine Mechanik, und die Ventile spritzen ununterbrochen.",
+   "Die Elektronik korrigiert das Gemisch nur ein wenig. Fällt sie aus, läuft der Motor trotzdem weiter, nur eben schlechter.",
+   "Die Korrektur ist weg, und gleichzeitig geht das ABS nicht? Zwei Steuergeräte sterben nicht zusammen. Such die gemeinsame Versorgung, dieses Relais hier.",
+   "Und das war der nächste Schritt: ein einziges Einspritzventil für den ganzen Motor. Die Schwachstelle ist der Gummiflansch darunter. Reißt er, zieht der Motor falsche Luft."
+  ]
+ },
+ "diesel": {
+  "ru": [
+   "Топливо идёт через фильтр к насосу высокого давления, а оттуда в общую рампу. Пока там меньше двухсот бар, блок не даст завестись.",
+   "Стартер крутит, а давление не растёт? Сравни, сколько форсунки сливают в обратку. Вторая льёт в разы больше других. Нашли.",
+   "Холодный пуск. Свечи накаливания раскаляются докрасна за пару секунд. Если две не греют, мотор трясёт и дымит белым.",
+   "Сажевый фильтр понемногу забивается, и давление перед ним растёт. На трассе он раскаляется, и сажа сгорает.",
+   "А если ездить только по пять минут, очистка каждый раз обрывается. Фильтр забьётся окончательно."
+  ],
+  "de": [
+   "Der Kraftstoff läuft durch den Filter zur Hochdruckpumpe und von dort in das gemeinsame Rohr, das Rail. Solange dort weniger als zweihundert bar anliegen, gibt das Steuergerät den Start nicht frei.",
+   "Der Anlasser dreht, aber der Druck steigt nicht? Vergleich die Rücklaufmengen der Injektoren. Der zweite lässt ein Vielfaches der anderen zurücklaufen. Gefunden.",
+   "Kaltstart. Die Glühkerzen werden in ein paar Sekunden rotglühend. Bleiben zwei davon kalt, schüttelt sich der Motor und qualmt weiß.",
+   "Der Partikelfilter setzt sich langsam zu, und der Druck davor steigt. Auf der Autobahn wird er richtig heiß, und der Ruß verbrennt.",
+   "Wer aber immer nur fünf Minuten fährt, bricht die Reinigung jedes Mal ab. Irgendwann ist der Filter dicht."
+  ]
+ },
+ "drive": {
+  "ru": [
+   "Передний привод: мотор стоит поперёк, а валы короткие. Щёлкает в крутом повороте под газом? Это наружный шарнир.",
+   "Чаще всего виноват порванный пыльник. Смазка вылетела, грязь попала внутрь, и шарниру конец.",
+   "Задний привод. Сила идёт назад по длинному карданному валу. Потрескалась резиновая муфта, и при каждом нажатии на газ слышен удар.",
+   "Полный привод с муфтой. Обычно тянет перед, а когда нужно, насос сжимает диски, и подключается зад. Насос молчит? Машина просто останется переднеприводной.",
+   "И важное: такую машину нельзя ставить на стенд только одной осью. Трансмиссия может сломаться."
+  ],
+  "de": [
+   "Frontantrieb: Der Motor sitzt quer, die Wellen sind kurz. Es knackt bei vollem Lenkeinschlag, wenn du Gas gibst? Das ist das äußere Gelenk.",
+   "Meistens ist eine gerissene Manschette schuld. Das Fett ist draußen, der Dreck ist drin, und das Gelenk ist hin.",
+   "Heckantrieb. Die Kraft läuft über die lange Gelenkwelle nach hinten. Ist die Gummischeibe gerissen, hörst du bei jedem Gasgeben einen Schlag.",
+   "Allradantrieb mit Kupplung. Normalerweise zieht die Vorderachse, und bei Bedarf presst eine Pumpe die Lamellen zusammen, dann schiebt die Hinterachse mit. Läuft die Pumpe nicht? Dann bleibt es einfach ein Fronttriebler.",
+   "Und ganz wichtig: So ein Auto darf nicht mit nur einer Achse auf den Prüfstand. Der Antrieb kann dabei kaputtgehen."
+  ]
+ },
+ "norm": {
+  "ru": [
+   "Евро один, начало девяностых. Каждому новому бензиновому автомобилю понадобился катализатор с лямбда-регулированием.",
+   "Дальше планку опускали раз за разом. Смотри, как падает оксид азота у дизеля: за пятнадцать лет в шесть с лишним раз.",
+   "Ради этого и появилась вся эта техника: рециркуляция газов, сажевый фильтр, а потом и впрыск мочевины.",
+   "Для тебя в мастерской важно другое. Норма записана в свидетельстве о регистрации, и от неё зависит, как именно проверять выхлоп."
+  ],
+  "de": [
+   "Euro eins, Anfang der Neunziger. Jeder neue Benziner brauchte jetzt einen geregelten Katalysator mit einer Lambdasonde.",
+   "Danach wurde die Latte immer tiefer gelegt. Schau dir die Stickoxide beim Diesel an: In fünfzehn Jahren ging es auf weniger als ein Sechstel herunter.",
+   "Genau deshalb kam die ganze Technik dazu: Abgasrückführung, Partikelfilter und später die Einspritzung von Harnstoff.",
+   "Für dich in der Werkstatt zählt etwas anderes. Die Norm steht in der Zulassungsbescheinigung, und von ihr hängt ab, wie du die Abgase prüfst."
+  ]
+ }
 }
