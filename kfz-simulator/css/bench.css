@@ -35,3 +35,4 @@
 .jobhead .bad dt,.jobhead .bad dd{color:#ffc2b8}
 @media(pointer:coarse){.steps button{min-height:44px}#gnow button{min-height:46px}}
 #sbar select{flex:1 1 200px;width:auto;min-width:0;font-weight:700;font-size:17px}@media(max-width:700px){#sbar select{flex-basis:100%;order:-1}}
+.dmr .dbtn{transform:translate(-50%,-66%)}
