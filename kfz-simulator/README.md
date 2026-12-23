@@ -117,6 +117,8 @@ Die Sprechertexte der Lehrfilme stehen in `voice/texte.json`. Vertont mit Qwen3-
 
 `gemini/PROMPT.md` enthält die Bildaufträge. Neu erzeugen und Vorlagen schreiben: `python3 render/gemini_prompt.py <Ordner>`. Fertige Bilder übernehmen: `python3 render/import_gemini.py <Ordner>`. Bilder mit über 2 % Versatz werden abgelehnt. Eingebundene Bilder tragen in der Anwendung den Hinweis auf KI-Erzeugung.
 
+`js/fahrwerk.js` rechnet die Fahrdynamik der Stadt mit 240 Schritten je Sekunde: vier Räder mit Schräglauf (Magic Formula), Radlastverlagerung, offenes Differenzial, Front-, Heck- und Allradantrieb, blockierende Räder ohne ABS, ABS, ASR und ESP je nach Baujahr, Wanken und Nicken des Aufbaus, Stöße mit Drehimpuls. Antriebs- und Bremskräfte liefert `js/car.js`, Fehler am Fahrzeug wirken daher auch hier. Reifen- und Aufbauwerte sind Näherungen je Baujahr und Antriebsart, keine Herstellerdaten.
+
 ## Android
 
 `android/` verpackt die Anwendung in eine APK (eine Java-Klasse mit WebView, kein Gradle). Alle Dateien samt Schrift Barlow (OFL) liegen im Paket, die App hat keine Internetberechtigung. Bauen: `android/build.sh <SDK> <Schlüsselspeicher> <Ziel.apk>`, nötig sind `build-tools 35.0.0`, `platforms/android-35` und ein JDK. Der Schlüsselspeicher wird bei Bedarf erzeugt und gehört nicht ins Repository; mit einem anderen Schlüssel lässt sich eine installierte App nicht aktualisieren.
