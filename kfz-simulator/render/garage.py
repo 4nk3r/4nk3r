@@ -111,7 +111,7 @@ def hdcar(n):
             b.inputs['Base Color'].default_value = (*[lin(v) for v in q[:3]], 1); b.inputs['Roughness'].default_value = max(.05, q[3] / 255); b.inputs['Metallic'].default_value = q[4] / 255; b.inputs['Coat Weight'].default_value = q[6] / 255; b.inputs['Alpha'].default_value = q[8] / 255; me.materials.append(m)
         for f in me.polygons: f.material_index = nz.M[nz.I[f.index][0]]; f.use_smooth = True
         me.update(); me.normals_split_custom_set_from_vertices([tuple(v) for v in N]); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
-    L = c['L']; o = [netz(O, 'h'), netz(Gl, 'g')]; B = c['B'] / 2 - .95
+    L = c['L']; o = [netz(O, 'h'), netz(Gl, 'g')]; B = c['sp']
     for x in (c['fo'], c['fo'] + c['wb']):
         for s in (-1, 1): F = lambda p, nur=0, s=s, x=x: (p[0] * (1 if s < 0 else -1) + (0 if nur else x), p[1] * (1 if s < 0 else -1) + (0 if nur else s * B), p[2] + (0 if nur else c['wh'])); o += [netz(Ra, 'r', F), netz(Br, 'b', F)]
     for q in o: q.location.x -= L / 2

@@ -36,9 +36,17 @@ for _n, _c in C.items():  # Heckabschluss: steile Fläche mit knapper Kante stat
     if _c['st'] == 'sedan': _z = _t[-3][1]; _c['top'] = [*_t[:-2], (_L - 1.0, _z - .12), (_L - .42, _z - .5)]
     else: _t = [q for q in _t if q[0] < _r - .1]; _z = _c['belt'][1] + .12; _c['top'] = [*_t, (_r, _z), (_r + .5, _z - .3), (_L - .45, _z - .75)]
 
+# Aus Fotos mit zurückgerechneter Kamera: sp halbe Spurweite (Werksangabe), gw halbe Breite der Frontscheibe unten/oben, gh der Heckscheibe unten/oben, wr halbe Breite des Dachs vorn/hinten
+for _n, _q in dict(golf2=dict(sp=7.13, gw=(7.35, 5.3), gh=(6.15, 4.95), wr=(6.05, 5.75)), w124=dict(sp=7.5, gw=(7.7, 5.95), gh=(6.3, 5.1), wr=(6.35, 5.95)), golf3=dict(sp=7.3, gw=(7.4, 5.3), gh=(6.15, 5.3), wr=(6.0, 5.8)), e46=dict(sp=7.4, gw=(7.5, 5.75), gh=(6.2, 4.7), wr=(6.2, 5.75)), a4=dict(sp=7.8, gw=(7.6, 5.75), gh=(6.0, 4.7), wr=(6.4, 5.8)),
+    astra=dict(sp=7.75, gw=(7.1, 5.5), gh=(5.9, 5.0), wr=(6.3, 5.7)), focus=dict(sp=7.75, gw=(7.4, 5.8), gh=(6.3, 5.4), wr=(6.3, 5.8)), octavia=dict(sp=7.7, gw=(7.4, 5.4), gh=(5.8, 5.1), wr=(6.2, 6.0)), golf8=dict(sp=7.6, gw=(7.35, 5.5), gh=(6.0, 5.1), wr=(6.2, 5.8)), ev=dict(sp=7.65, gw=(7.35, 5.7), gh=(6.1, 5.3), wr=(6.3, 6.0))).items(): C[_n].update(_q)
+
+# hl Haubenfuge (x, y) nach den Fotos, hs Umriss der Heckscheibe in der Draufsicht
+for _n, _q in dict(golf2=[(1.2, 7.55), (4, 7.65), (10.6, 7.6)], w124=[(1.2, 7.25), (7.2, 7.5), (13.2, 7.6)], golf3=[(1.9, 6.5), (4.7, 7.5), (10.6, 7.7)], e46=[(2.7, 6.9), (6.05, 7.6), (11.6, 7.7)], a4=[(3.2, 7.3), (5.3, 7.95), (11.0, 8.1)], astra=[(4.4, 7.1), (7, 7.7), (10.0, 7.8)], focus=[(5.0, 6.9), (7, 7.5), (9.3, 7.7)], octavia=[(4.4, 7.4), (7, 7.8), (11.0, 7.9)], golf8=[(4.0, 7.2), (7, 7.7), (10.6, 7.8)], ev=[(3.8, 7.2), (6, 7.6), (8.3, 7.7)]).items(): C[_n]['hl'] = _q
+C['astra']['hs'] = [(38.95, 0), (38.75, 4.0), (38.6, 5.35), (39.4, 5.65), (40.9, 5.45), (42.1, 4.75), (42.35, 3.0), (42.45, 0)]; C['focus']['hs'] = [(38.6, 0), (38.4, 4.0), (38.3, 5.45), (39.6, 5.75), (41.0, 5.7), (41.75, 5.0), (41.9, 3.5), (42.0, 0)]
+
 def kante(c, x):
     """halbe Breite an der Dachkante: Seitenscheiben liegen in einer Ebene, die von der Gürtellinie zum Dach nach innen geneigt ist"""
-    W, belt, top = geo(c); w = W(x); bx = c['box']; zt = top(x); zs = min(belt(x), zt - .12); H = max(z for _, z in c['top']); y0 = w * (1 - .02 - .05 * (1 - bx) - .01); wr = W(c['L'] / 2) * (.735 + .02 * bx); dk = min(c['hi'] - .06, max(.12, (zt - zs) * .45))
+    W, belt, top = geo(c); w = W(x); bx = c['box']; zt = top(x); zs = min(belt(x), zt - .12); H = max(z for _, z in c['top']); y0 = w * (1 - .02 - .05 * (1 - bx) - .01); wr = c['wr'][0] + (c['wr'][1] - c['wr'][0]) * sm((x - c['ws'][1]) / (c['rw'][0] - c['ws'][1])); dk = min(c['hi'] - .28, max(.12, (zt - zs) * .45))
     q = max(0, min(1, (zt - dk - zs) / (H - c['hi'] + .06 - belt(x)))); return y0 - .12 * min(1, q * 8) - (y0 - .12 - wr) * q ** 1.08, dk, zs
 
 def cr(P, x):
@@ -132,8 +140,8 @@ def draw(n, c):
         q = [(xa + (xb - xa) * i / 14, bl(xa + (xb - xa) * i / 14)) for i in range(15)]; u = [(sb + (sa - sb) * i / 18, top(sb + (sa - sb) * i / 18) - hi) for i in range(19)]; t.poly(q + u, GL, glr, BK, 0.2)
     ax = w0 + 1.5; at = w1 + 0.35
     (cx, ct), (qu, qo) = c['fe'], c['fq']; cx += .3; ct += .25
-    whole = [(ax, bl(ax))] + [(ax + (cx - ax) * i / 20, bl(ax + (cx - ax) * i / 20)) for i in range(1, 21)] + [(ct + (at - ct) * i / 24, top(ct + (at - ct) * i / 24) - hi + 0.12) for i in range(25)]; t.poly(whole, BK, bkr, BK, 0.3)
-    win(ax + 0.25, d1 - 0.35, at + 0.1, d1 - 0.35); win(d1 + 0.35, qu - .1, d1 + 0.35, qo - .1); gu = qu + (.12 if n != 'octavia' else 1.0); go = qo + (.12 if n != 'octavia' else 1.0)
+    at += .35; whole = [(ax + .2, bl(ax + .2))] + [(ax + (cx - ax) * i / 20, bl(ax + (cx - ax) * i / 20)) for i in range(1, 21)] + [(ct + (at - ct) * i / 24, top(ct + (at - ct) * i / 24) - hi + 0.08) for i in range(25)]; t.poly(whole, BK, bkr, BK, 0.1)
+    win(ax + 0.25, d1 - 0.35, at, d1 - 0.35); win(d1 + 0.35, qu - .1, d1 + 0.35, qo - .1); gu = qu + (.12 if n != 'octavia' else 1.0); go = qo + (.12 if n != 'octavia' else 1.0)
     t.poly([(gu + (cx - .3 - gu) * i / 6, bl(gu + (cx - .3 - gu) * i / 6)) for i in range(7)] + [(ct - .25 + (go - ct + .25) * i / 8, top(ct - .25 + (go - ct + .25) * i / 8) - hi) for i in range(9)], GL, glr, BK, 0.16)
     if n in ('w124', 'a4', 'octavia', 'e46', 'golf8'): t.line(whole[:21], 0.09, CR, crr)
     G = lambda pts: t.line(pts, 0.05)
@@ -143,7 +151,7 @@ def draw(n, c):
     hz = [(0.5 + (c['hood'] + 0.6 - 0.5) * i / 12, top(0.5 + (c['hood'] + 0.6 - 0.5) * i / 12) - 0.42) for i in range(2, 13)]; G(hz); G([(c['fo'] - ra - 0.1, 5.3), (1.8, 5.9)]) if not old else None
     for x, zf in ((d1 - 1.5, 0.95), (d2 - 1.7, 0.95)): 
         z = belt(x) - zf; t.rr(x - 0.75, z - 0.16, 1.5, 0.34, 0.12, BK if e in (80, 90) else paint, (110, 0 if e in (80, 90) else 60, 170), (10, 10, 12)); t.ell(x + 0.95, z, 0.1, 0.1, (20, 20, 22))
-    G([(d2 + 1.6, 7.9), (d2 + 3.0, 7.9), (d2 + 3.0, 9.0), (d2 + 1.6, 9.0), (d2 + 1.6, 7.9)]) if c['st'] != 'sedan' else G([(xr + 1.6, 7.9), (xr + 3.1, 7.9), (xr + 3.1, 9.0), (xr + 1.6, 9.0), (xr + 1.6, 7.9)])
+    G([(d2 + 1.6, 7.9), (d2 + 3.0, 7.9), (d2 + 3.0, 9.0), (d2 + 1.6, 9.0), (d2 + 1.6, 7.9)]) if c['st'] != 'sedan' else G([(xr + 1.6, 7.9), (xr + 3.1, 7.9), (xr + 3.1, 9.0), (xr + 1.6, 9.0), (xr + 1.6, 7.9)] if n != 'e46' else [(37.3, 6.45), (39.2, 6.45), (39.2, 7.8), (37.3, 7.8), (37.3, 6.45)])
     if n == 'w124': t.poly([(0, 1.5), (L, 1.5), (L, 5.5), (0, 5.5)], (40, 45, 55), (105, 40, 128)); [t.line([(c['fo'] + ra, z), (xr - ra, z)], 0.05, (18, 20, 24), (170, 0, 90)) for z in (3.0, 5.35)]
     elif e in (80, 90): t.poly([(c['fo'] + ra + 0.1, 5.7), (xr - ra - 0.1, 5.7), (xr - ra - 0.1, 6.25), (c['fo'] + ra + 0.1, 6.25)], BK, bkr, (40, 42, 45), 0.05)
     t.poly([(0, 1.5), (L, 1.5), (L, 2.72), (c['fo'], 2.72), (c['fo'], 2.72 if n != 'golf2' else 3.7), (0, 2.72 if n != 'golf2' else 3.7)], BK if n != 'w124' else (30, 33, 40), bkr) if n != 'w124' else None
@@ -159,10 +167,10 @@ def draw(n, c):
     t.save(n + '_s')
     # ---- Draufsicht ----
     p = Tex(L + 2, 20, -1, -10, paint); wt = lambda x, k: W(x) * k
-    p.line([(1.3, -wt(3, 0.9)), (c['hood'] - 0.4, -wt(c['hood'], 0.88))], 0.06); p.line([(1.3, wt(3, 0.9)), (c['hood'] - 0.4, wt(c['hood'], 0.88))], 0.06); p.line([(c['hood'], -wt(9, 0.9)), (c['hood'] - 0.15, 0), (c['hood'], wt(9, 0.9))], 0.12)
-    p.poly([(c['hood'] + 0.1, -7.6), (w0 + 0.5, -7.6), (w0 + 0.3, 0), (w0 + 0.5, 7.6), (c['hood'] + 0.1, 7.6), (c['hood'], 0)], BK, bkr)
-    e0, e1 = kante(c, w0 + .9)[0] * .95, kante(c, w1 - .1)[0] * .93; p.poly([(w0 + 0.55, -e0), (w0 - 0.1, -e0 * .55), (w0 - 0.25, 0), (w0 - 0.1, e0 * .55), (w0 + 0.55, e0), (w1 - 0.15, e1), (w1 + 0.2, 0), (w1 - 0.15, -e1)], GL, glr, BK, 0.28)
-    g0, g1 = kante(c, r0 + .3)[0] * (.93 if e != 80 or c['st'] == 'sedan' else .9), kante(c, r1 - .3)[0] * (.93 if c['st'] != 'sedan' else .86); p.poly([(r0 + 0.25, -g0), (r0 - 0.05, 0), (r0 + 0.25, g0), (r1 - 0.35, g1), (r1 - .05, 0), (r1 - 0.35, -g1)], GL, glr, BK, 0.25)
+    [p.line([(x, s * y) for x, y in [*c['hl'], (w0 + 1.1, c['gw'][0] + .2)]], 0.06) for s in (-1, 1)]; hk = [(c['hood'] - .15, 0), (c['hood'] - .05, 3), (c['hood'] + .2, 5), (c['hood'] + .7, 6.4), (w0 + 1.2, c['gw'][0] + .12)]; [p.line([(x, s * y) for x, y in hk], .1) for s in (-1, 1)]
+    p.poly([(x + .06, y) for x, y in hk] + [(w0 + 1.6, c['gw'][0]), (w0 + .9, 5), (w0 + .4, 0), (w0 + .9, -5), (w0 + 1.6, -c['gw'][0])] + [(x + .06, -y) for x, y in hk[::-1]], BK, bkr)
+    e0, e1 = c['gw']; p.poly([(w0 + 1.45, -e0), (w0 + .5, -e0 * .86), (w0, -e0 * .5), (w0 - 0.2, 0), (w0, e0 * .5), (w0 + .5, e0 * .86), (w0 + 1.45, e0), (w1 - 0.15, e1), (w1 + 0.2, 0), (w1 - 0.15, -e1)], GL, glr, BK, 0.28)
+    g1, g0 = c['gh']; p.poly([(r0 + 0.25, -g0), (r0 - 0.05, 0), (r0 + 0.25, g0), (r1 - 0.35, g1), (r1 - .05, 0), (r1 - 0.35, -g1)] if 'hs' not in c else [*c['hs'], *[(x, -y) for x, y in c['hs'][::-1]]], GL, glr, BK, 0.25)
     for s in (-1, 1): p.line([(w0 + 0.15, s * 1.0), (w0 + 1.4, s * 6.2)], 0.12, BK, (90, 0, 200))
     if e not in (80, 90): [p.line([(2.2, s * 3.6), (c['hood'] - 1.0, s * 5.0)], 0.35, tuple(int(v * 0.93) for v in paint), (70, 60, 165)) for s in (-1, 1)]
     p.save(n + '_t')
