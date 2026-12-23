@@ -119,6 +119,10 @@ Die Sprechertexte der Lehrfilme stehen in `voice/texte.json`. Vertont mit Qwen3-
 
 `js/fahrwerk.js` rechnet die Fahrdynamik der Stadt mit 240 Schritten je Sekunde: vier Räder mit Schräglauf (Magic Formula), Radlastverlagerung, offenes Differenzial, Front-, Heck- und Allradantrieb, blockierende Räder ohne ABS, ABS, ASR und ESP je nach Baujahr, Wanken und Nicken des Aufbaus, Stöße mit Drehimpuls. Antriebs- und Bremskräfte liefert `js/car.js`, Fehler am Fahrzeug wirken daher auch hier. Reifen- und Aufbauwerte sind Näherungen je Baujahr und Antriebsart, keine Herstellerdaten.
 
+`render/auto_hd.py` erzeugt die Fahrzeuge der Stadt als Geometrie: Die Umrisse aus `render/body.py` (Scheiben, Fugen, Leuchten, Grill, Leisten) werden in die Hülle geschnitten und bekommen eigene Tiefe und eigenes Material, dazu Innenraum, Räder, Bremsen, Spiegel und Griffe. `js/m/<id>.js` ist die volle Auflösung (rund 60.000 Dreiecke, wird bei Bedarf geladen), `js/modelle.js` enthält die mittlere und die ferne Stufe für den Verkehr, `js/auto3d.js` entpackt die Netze und liefert Lack, Glas und Leuchten. Formen und Details sind an die Vorbilder angelehnt, ohne Markenzeichen; das Kennzeichenkürzel MBR gehört zur erfundenen Stadt.
+
+`js/getriebe.js` ist das Schaltgetriebe der Stadt: Schwungmasse, Reibkupplung mit Schleifpunkt, Leerlaufregler, Begrenzer, Abwürgen, Sperren gegen Überdrehen. Drei Betriebsarten: Automatik, Schaltung mit selbsttätiger Kupplung, Schaltung mit Kupplungspedal. Übersetzungen kommen aus `Car.gears` und sind Näherungen je Baujahr und Motorart.
+
 ## Android
 
 `android/` verpackt die Anwendung in eine APK (eine Java-Klasse mit WebView, kein Gradle). Alle Dateien samt Schrift Barlow (OFL) liegen im Paket, die App hat keine Internetberechtigung. Bauen: `android/build.sh <SDK> <Schlüsselspeicher> <Ziel.apk>`, nötig sind `build-tools 35.0.0`, `platforms/android-35` und ein JDK. Der Schlüsselspeicher wird bei Bedarf erzeugt und gehört nicht ins Repository; mit einem anderen Schlüssel lässt sich eine installierte App nicht aktualisieren.

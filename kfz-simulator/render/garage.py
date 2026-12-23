@@ -101,14 +101,28 @@ def room(k):
     if nm: text(nm, W * .5, D - .5, 17.5, 5.2, (P('tx', '#16324a' if st > 1 else '#4a5560', 0, .5), 'q_tx')[1], (90, 0, 0), None, .1)
     [box(W - .3, D * f, H - 9, 1, 12, .8, mat('lp', '#ffffff', 0, .3, emit=5), None, .1) for f in ((.5,) if st == 0 else (.25, .5, .75))]
     shot(k, [(0, 0, -3), (W + 2.4, 0, -3), (0, D + 2.4, -3), (W + 2.4, D + 2.4, H), (W + 2.4, 0, H), (0, D + 2.4, H)], SPP, 4.4 if st > 2 else 5.6 if st else 7, 1)
+def hdcar(n):
+    """Fahrzeug aus auto_hd.py als Blender-Netz: ein Material je Eintrag der Materialliste"""
+    k = sys.argv; sys.argv = [k[0], os.path.join(k[1], '_')]; import auto_hd; sys.argv = k; c, O, Gl = auto_hd.bau(n, 0); Ra, Br = auto_hd.rad(n)
+    def netz(nz, name, T=None):
+        me = bpy.data.meshes.new(name); P = [T(p) for p in nz.P] if T else nz.P; N = [T(p, 1) for p in nz.N] if T else nz.N; me.from_pydata(P, [], [list(map(int, t)) for t in nz.I]); ms = []
+        for j, q in enumerate(nz.pal):
+            m = bpy.data.materials.new(f'{name}{j}'); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); lin = lambda v: v / 255 / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4
+            b.inputs['Base Color'].default_value = (*[lin(v) for v in q[:3]], 1); b.inputs['Roughness'].default_value = max(.05, q[3] / 255); b.inputs['Metallic'].default_value = q[4] / 255; b.inputs['Coat Weight'].default_value = q[6] / 255; b.inputs['Alpha'].default_value = q[8] / 255; me.materials.append(m)
+        for f in me.polygons: f.material_index = nz.M[nz.I[f.index][0]]; f.use_smooth = True
+        me.update(); me.normals_split_custom_set_from_vertices([tuple(v) for v in N]); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
+    L = c['L']; o = [netz(O, 'h'), netz(Gl, 'g')]; B = c['B'] / 2 - .95
+    for x in (c['fo'], c['fo'] + c['wb']):
+        for s in (-1, 1): F = lambda p, nur=0, s=s, x=x: (p[0] * (1 if s < 0 else -1) + (0 if nur else x), p[1] * (1 if s < 0 else -1) + (0 if nur else s * B), p[2] + (0 if nur else c['wh'])); o += [netz(Ra, 'r', F), netz(Br, 'b', F)]
+    for q in o: q.location.x -= L / 2
 if __name__ == '__main__':
     for K in sys.argv[2:] or [*ROOM, *ITEMS, *['a_' + c for c in body.C]]:
         reset(); sun()
         if K in ROOM: room(K)
         elif K[:2] == 'a_':
             c = body.C[K[2:]]; L = c['L']; catch()
-            with group((-L / 2, 0, 0)): body.car(K[2:])
-            shot(K, [(x, y, z) for x in (-L / 2, L / 2) for y in (-9, 9) for z in (0, 15)])
+            with group((-L / 2, 0, 0)): hdcar(K[2:])
+            shot(K, [(x, y, z) for x in (-L / 2, L / 2) for y in (-9, 9) for z in (0, 15)], SPP, 11)
         else:
             f, a, b, h = ITEMS[K]; (catch() if K[:3] != 'arm' and K != 'leiste' else None); f(); shot(K, [(x, y, z) for x in (-a, a) for y in (-b, b) for z in (0, h)])
         print('fertig', K, flush=True)

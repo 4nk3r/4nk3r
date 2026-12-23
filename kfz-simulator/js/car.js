@@ -291,7 +291,7 @@
       const P = this.P, V = this.V, diesel = V.fuel === 'diesel', ped = this.pedal, sm = (tau) => 1 - Math.exp(-dt / tau); this.runT += dt; void uEcu;
       const idle = V.idle + (this.Tc < 60 ? (60 - this.Tc) * (diesel ? 3 : 6) : 0) + (V.load === 'map' ? P.leak * 60 : 0), rough = this.mf.reduce((a, b) => a + b, 0) * 4 / V.cyl;
       const top = diesel ? 4400 : 5600, target = this.road ? this.road.rpmT : this.dyno ? (ped < 0.05 ? idle : V.dynoRpm) : idle + (top - idle) * Math.pow(ped, 1.25);
-      this.rpm += (target - rough * (ped < 0.05 ? 45 : 0) - (P.timing && ped < 0.05 ? 60 : 0) - this.rpm) * sm(0.35) + (1 + rough * 16) * (Math.random() - 0.5) * 6 * Math.sqrt(dt / 0.05);
+      this.rpm += (target - rough * (ped < 0.05 ? 45 : 0) - (P.timing && ped < 0.05 ? 60 : 0) - this.rpm) * sm(this.road?.man ? 0.03 : 0.35) + (1 + rough * 16) * (Math.random() - 0.5) * 6 * Math.sqrt(dt / 0.05);
       const loaded = this.dyno && ped >= 0.05; this.wheel = this.road ? this.road.v * 3.6 : loaded ? 82 : 0; const genA = Math.max(0, N.i('genCable'));
       // Saugrohr- und Ladedruck
       this.boostSet = 0; this.wgDuty = 0; let pm; const leakB = P.boostLeak * 0.8 * (V.pmax - 98) / 82;
@@ -381,6 +381,7 @@
     get gears() { const V = this.V, k = V.fuel === 'diesel' ? 0.74 : V.boost ? 0.9 : 1; return (V.y < 2000 ? [120, 66, 44, 33, 27] : [125, 70, 47, 36, 29, 24.5]).map((x) => x * k); }
     drive(dt) {
       const r = this.road, V = this.V, G = this.gears, ped = this.pedal, kmh = r.v * 3.6, g = 9.81, red = V.rpmP * (V.fuel === 'diesel' ? 1.12 : 1.05); if (!this.running) { r.sh = 0; }
+      /* Schaltgetriebe: Gang und Drehzahl kommen aus getriebe.js, hier nur das Motormoment */ if (r.man) { const n = Math.max(500, this.rpm), low = 1.13 * (V.boost ? clamp(0.55 + n / 3000, 0, 1) : clamp(0.8 + n / 9000, 0, 1)); r.sh = 0; r.T = this.running && ped >= 0.05 ? Math.min(this.torque * low, V.kw * 1.1 * 9549 / n * Math.max(this.eff, 0.2) * 1.03) : -V.vd * 10 * (1 + n / 4000); r.mr = 1.05; r.absF = r.brk > 0.02 && V.abs !== 'none' && !this.absLamp && Object.keys(this.P.absRing).length > 0 && kmh > 3 && kmh < 25; r.s += r.v * dt; return; }
       const up = 1500 + (red - 1500) * Math.pow(ped, 0.8), lo = 1050 + (ped > 0.5 ? (red * 0.55 - 1050) * (ped - 0.5) * 2 : 0); r.sh = Math.max(0, r.sh - dt); r.dw = Math.max(0, (r.dw || 0) - dt); const g1 = r.g;
       if (!r.sh && (!r.dw || kmh * G[r.g] > red || kmh * G[r.g] < 1000)) { if (kmh * G[r.g] > up && r.g < G.length - 1) { r.g++; r.sh = 0.35; } else if (r.g && kmh * G[r.g] < lo && kmh * G[r.g - 1] < red * 0.97) { r.g--; r.sh = 0.25; } if (r.g !== g1) r.dw = 1.4; }
       const k = G[r.g], idle = V.idle, slip = !r.g && kmh * k < idle + 1700 * ped; r.rpmT = Math.max(idle + (slip ? ped * 2100 : 0), kmh * k); if (r.sh) r.rpmT = Math.max(idle, kmh * k);

@@ -23,3 +23,15 @@ body.stadt footer{display:none}body.stadt{overflow:hidden}
 @media(pointer:coarse) and (min-width:701px) and (max-height:900px){.st-r{top:12px;right:204px;width:330px;grid-template-columns:repeat(3,1fr)}.st-top{max-width:calc(100% - 560px)}.st.cab .st-i{right:auto;left:14px;top:70px}}
 @media(pointer:coarse) and (min-width:701px) and (max-height:480px){.st-r{right:136px;width:300px;top:8px}.st-top{max-width:calc(100% - 460px)}}
 @media(max-height:480px){body.stadt header b{display:none}}
+/* Schaltgetriebe */
+.st-n{grid-column:1/-1;height:5px;border-radius:3px;background:#ffffff26;overflow:hidden;margin-top:5px;position:relative}.st-n:after{content:"";position:absolute;inset:0 0 0 86%;background:#e1251b66}.st-n i{display:block;height:100%;background:#7fd0ff;transform-origin:0 0;transform:scaleX(0)}.st-n i.rot{background:#ff3b2a}
+.st-i .gz{display:inline-block;min-width:1.6em;font-size:24px;color:#ff8a3a;text-align:center;line-height:1}.gz i{font-style:normal;font-size:13px;margin-left:3px;color:#7fe08a;vertical-align:3px}.gz .runter{color:#ffc44d}
+#st-gate{display:none;position:absolute;left:18px;bottom:66px;grid-template-columns:repeat(4,46px);gap:5px;background:#0d1a2bb3;border-radius:16px;padding:8px}.st.man #st-gate{display:grid}.st #st-gate button{min-width:0;min-height:0;width:46px;height:42px;padding:0;font-size:19px;font-weight:700;border:0;border-radius:10px;background:#ffffff1c;touch-action:manipulation}.st #st-gate button[aria-pressed=true]{background:#ff6b00;color:#1c0d00}.st #st-gate button:disabled{visibility:hidden}
+.st #st-k{display:none!important}.st.kupp #st-k{display:inline-flex!important}
+.st #st-start{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:auto!important;min-width:108px!important;min-height:92px!important;border-radius:26px!important;background:#ff6b00!important;color:#1c0d00!important}.st #st-start .ic{width:46px!important;height:46px!important}.st #st-start::after{font-size:14px!important}.st #st-start[hidden]{display:none!important}
+@media(hover:none),(pointer:coarse){#st-gate{bottom:122px}}
+@media(max-width:700px){.st.man .st-i{left:auto;right:12px;transform:none;bottom:176px}#st-gate{left:12px;bottom:114px;grid-template-columns:repeat(4,40px)}.st #st-gate button{width:40px;height:42px}.st.kupp .st-ped{gap:6px;right:10px}.wort .st.kupp .st-ped .ib,.st.kupp .st-ped .ib{width:58px!important;min-width:0!important}.st.kupp .st-pad{width:42vw}}
+@media(max-height:480px){#st-gate{bottom:112px;padding:5px;gap:4px;grid-template-columns:repeat(4,42px)}.st #st-gate button{width:42px;height:34px}}
+@media(min-width:701px) and (max-height:640px) and (pointer:fine){.st-r{grid-template-columns:1fr 1fr}}
+#st-h{max-width:46ch}
+.st.cab .st-i .gz{display:inline-block}

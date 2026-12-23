@@ -2,7 +2,7 @@
 import sys, os, json, glob
 import numpy as np
 from PIL import Image
-src, root = sys.argv[1:3]; os.makedirs(root + '/img/k', exist_ok=True); D = {}; n = 0
+src, root = sys.argv[1:3]; os.makedirs(root + '/img/k', exist_ok=True); alt = root + '/js/spr.js'; D = json.loads(open(alt).read().split('KFZ.SPR = ')[1].rstrip(';\n')) if os.path.exists(alt) else {}; n = 0  # vorhandene Einträge bleiben, neu gerenderte ersetzen sie
 for f in sorted(glob.glob(src + '/*.png')):
     b = os.path.basename(f)[:-4]; j = json.load(open(f[:-4] + '.json')); im = Image.open(f).convert('RGBA'); a = np.asarray(im).astype(float); T = 0 if b[0] == 'r' and b[1:].isdigit() else 16
     if T: a[..., 3] = np.clip((a[..., 3] - T) * 255 / (255 - T), 0, 255)
