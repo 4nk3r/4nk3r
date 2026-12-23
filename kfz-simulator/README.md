@@ -12,6 +12,8 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 - 9 Fahrzeuge von 1988 bis 2022: Vergaser, KE-Jetronic, Mono-Motronic, Saugrohreinspritzung (4 und 6 Zylinder), Direkteinspritzung bis 350 bar, Common-Rail-Diesel; Front-, Heck- und Allradantrieb; ohne Kat bis Euro 6d. Dazu ein 400-V-Elektrofahrzeug
 - 21 Werkstattaufträge mit 56 Fehlerursachen; die Ursache wechselt bei jedem Start
 - 17 Prüfmittel: Stroboskop, Endoskop, Injektor-Rücklaufmenge, Multimeter, Stromzange, 2-Kanal-Oszilloskop, Diagnosetester, Batterietester, Kraftstoffmanometer, Kompressionsprüfer, Druckverlusttester, Abgastester, Nebelmaschine, Infrarotthermometer, Rollenbremsprüfstand, Bremsenmaße, Bremsflüssigkeitstester
+- Messen am Bauteil: 32 Nahaufnahmen, gesteckt und getrennt. Prüfspitzen, Stromzange, Manometer, Sonden und Klemmen werden auf den tatsächlichen Kontakt gesetzt. Multimeter mit Drehschalter, Buchsen und Gerätesicherungen, Oszilloskop mit BNC-Anschluss und Teiler 1:1/10:1. Falsche Buchse, falscher Teiler, vertauschte Klemmen oder Zange um das ganze Bündel wirken sich aus wie am echten Gerät
+- 57 Messanleitungen mit Selbstprüfung jedes Schritts, Sollwert und Deutung
 - Hochvolt-Arbeitsplatz: Freischalten, Spannungsprüfer, Isolationsmessung
 - Fehlerlabor, Prüfungsmodus, Bewertung mit Messprotokoll und Übungsrechnung
 - 22 Lernthemen mit je einem vertonten Lehrfilm (Russisch und Deutsch), 76 Übungsfragen, Glossar
@@ -28,6 +30,9 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 | `js/ev.js` | Hochvoltfahrzeug |
 | `js/faults.js` | Fehler, Bauteile, Aufträge, Fehlercodes |
 | `js/tools.js` | Prüfmittel |
+| `js/bench.js` | Nahaufnahmen: Zuordnung Netzknoten, Kontakt, Prüfmittel; Anschlussstellen |
+| `js/sites.js`, `img/s/` | erzeugte Messpunkte und Bilder der Nahaufnahmen und Prüfmittel |
+| `js/guides.js` | Messanleitungen |
 | `js/schematic.js`, `js/scene.js` | Stromlaufpläne, Fahrzeugansichten |
 | `js/hotspots.js`, `img/` | erzeugte Trefferflächen und Renderbilder |
 | `render/` | Blender-Skripte für die Renderbilder, `build_photos.py` für die Fotos |
@@ -53,6 +58,20 @@ python render/engine.py golf2 ausgabe
 
 ```bash
 python render/build_assets.py ausgabe .
+```
+
+Nahaufnahmen und Prüfmittel (`SPP`, `W`, `H` steuern Qualität und Größe, `NUR_ANKER=1` berechnet nur die Messpunkte):
+
+```bash
+python render/parts.py szenen alle
+```
+
+```bash
+python render/gear.py geraete
+```
+
+```bash
+python render/build_sites.py szenen geraete .
 ```
 
 ## Grenzen
