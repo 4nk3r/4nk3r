@@ -116,3 +116,7 @@ Die Sprechertexte der Lehrfilme stehen in `voice/texte.json`. Vertont mit Qwen3-
 ## Bilder mit Gemini
 
 `gemini/PROMPT.md` enthält die Bildaufträge. Neu erzeugen und Vorlagen schreiben: `python3 render/gemini_prompt.py <Ordner>`. Fertige Bilder übernehmen: `python3 render/import_gemini.py <Ordner>`. Bilder mit über 2 % Versatz werden abgelehnt. Eingebundene Bilder tragen in der Anwendung den Hinweis auf KI-Erzeugung.
+
+## Android
+
+`android/` verpackt die Anwendung in eine APK (eine Java-Klasse mit WebView, kein Gradle). Alle Dateien samt Schrift Barlow (OFL) liegen im Paket, die App hat keine Internetberechtigung. Bauen: `android/build.sh <SDK> <Schlüsselspeicher> <Ziel.apk>`, nötig sind `build-tools 35.0.0`, `platforms/android-35` und ein JDK. Der Schlüsselspeicher wird bei Bedarf erzeugt und gehört nicht ins Repository; mit einem anderen Schlüssel lässt sich eine installierte App nicht aktualisieren.
