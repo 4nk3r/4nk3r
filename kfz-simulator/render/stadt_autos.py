@@ -6,7 +6,7 @@ from lib import *
 from PIL import Image
 ROOT = sys.argv[1]; os.makedirs(ROOT + '/img/c', exist_ok=True)
 def rear(n, c):
-    h = c['col'].lstrip('#'); paint = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)); W, belt, top = body.geo(c); B = c['B'] / 2; e = c['era']; t = body.Tex(20, 12, -10, 1, paint); BK, bkr = body.BK, body.bkr; zb = belt(c['rw'][1]) - .15; old = e in (80, 90); red, amb, wh = (150, 12, 10), (200, 96, 14), (205, 210, 214); gl = (14, 0, 132)
+    h = c['col'].lstrip('#'); paint = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)); W, belt, top = body.geo(c); B = c['B'] / 2; e = c['era']; t = body.Tex(20, 12, -10, 1, paint); BK, bkr = body.BK, body.bkr; zb = belt(c['rw'][1]) - .15 - c.get('rl', 0); old = e in (80, 90); red, amb, wh = (150, 12, 10), (200, 96, 14), (205, 210, 214); gl = (14, 0, 132)
     t.poly([(-10, 1), (10, 1), (10, 3.0), (-10, 3.0)], BK, bkr)
     if n == 'golf2': t.poly([(-10, 3), (10, 3), (10, 5.8), (-10, 5.8)], BK, bkr)
     elif n == 'w124': t.poly([(-10, 3), (10, 3), (10, 5.4), (-10, 5.4)], (38, 42, 50), (120, 30, 128)); t.line([(-B, 5.45), (B, 5.45)], .1, body.CR, body.crr)
