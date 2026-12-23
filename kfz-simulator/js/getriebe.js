@@ -4,7 +4,7 @@
   const K = (G.KFZ = G.KFZ || {}), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), { abs, max, min } = Math, RAD = Math.PI / 30, H = 1 / 240;
   class Schaltung {
     /** k: Motordrehzahl je km/h und Gang, wie Car.gears */
-    constructor(V, k, auto = true) { this.V = V; this.k = k; this.kr = k[0] * 0.96; this.auto = auto; this.J = 0.12 + V.nm * 0.0008; this.rot = V.rpmP * (V.fuel === 'diesel' ? 1.12 : 1.05); this.cmax = max(140, V.nm * 2.1); this.n = V.idle; this.null_(); }
+    constructor(V, k, auto = true) { this.V = V; this.k = k; this.kr = k[0] * 0.96; this.auto = auto; this.J = V.J || 0.1 + V.nm * 0.0004; this.rot = V.nk || V.rpmP * 1.1; this.cmax = max(140, V.nm * 2.1); this.n = V.idle; this.null_(); }
     null_() { this.g = 0; this.ku = 0; this.cap = 0; this.ph = null; this.aus = 0; this.kratzt = 0; }
     /** Eingangsdrehzahl des Getriebes bei Tempo v (m/s, vorwärts positiv) */
     ein(v, g = this.g) { return !g ? null : g < 0 ? -v * 3.6 * this.kr : v * 3.6 * this.k[g - 1]; }
@@ -28,7 +28,7 @@
         const ng = this.ein(v), cap = ng === null ? 0 : this.cap, Tc = cap ? clamp(Tm + this.J * (this.n - ng) * RAD / h * 0.5, -cap, cap) : 0; this.schlupf = ng === null ? 0 : this.n - ng; this.n = max(0, this.n + (Tm - Tc) / this.J * h / RAD); if (!an && this.n < 30) this.n = max(0, this.n - 600 * h); sum += Tc;
         if (this.n > idle * 0.8) this.lief = true; if (an && !this.auto && this.lief && this.n < idle * 0.42) { this.wuerg = true; this.lief = an = false; }
       }
-      this.Tc = sum / m; return this.Tc * 0.9 * kg() * 0.377;
+      this.Tc = sum / m; return this.Tc * (this.V.eta || 0.9) * kg() * 0.377;
     }
     /** Schaltempfehlung: 1 hoch, -1 herunter */
     rat(v, gas) { if (this.g < 1 || this.ph) return 0; const d = this.V.fuel === 'diesel', hoch = (d ? 2000 : 2300) + gas * gas * (this.rot - 2900); if (this.n > hoch && this.g < this.k.length && this.ein(v, this.g + 1) > this.V.idle * 1.35) return 1; return this.g > 1 && this.n < (d ? 1050 : 1200) + gas * 500 && this.ein(v, this.g - 1) < this.rot * 0.75 ? -1 : 0; }

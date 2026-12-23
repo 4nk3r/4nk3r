@@ -70,7 +70,7 @@ class Netz:
     def rohr(s, pts, r, m, k=8):
         pts = [np.array(p, float) for p in pts]; G = []
         for i, p in enumerate(pts):
-            t = pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]; t /= np.linalg.norm(t); a = np.cross(t, [0, 0, 1] if abs(t[2]) < .9 else [1, 0, 0]); a /= np.linalg.norm(a); b = np.cross(t, a); G.append([p + r * (a * math.cos(2 * PI * j / k) + b * math.sin(2 * PI * j / k)) for j in range(k + 1)])
+            t = pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]; t /= np.linalg.norm(t); a = np.cross(t, [0, 0, 1] if abs(t[2]) < .9 else [1, 0, 0]); a /= np.linalg.norm(a); b = np.cross(t, a); G.append([p + r * (a * math.cos(2 * PI * j / k) + b * math.sin(2 * PI * j / k)) for j in range(k, -1, -1)])
         s.grid(G, m, True)
     def dreh(s, prof, m, c=(0, 0, 0), ax=1, seg=48, vz=1):
         """Drehkörper um die Achse ax durch c; prof: (Achslage, Radius) in Umlaufrichtung. m Zahl oder je Abschnitt"""
@@ -138,20 +138,21 @@ def huelle(n, c, NX, NS, ND, NQ):
     def neig(x, z):  # Einzug der Seitenscheiben mit der Höhe
         h = max(0, min(1, (z - belt(x)) / (HM - c['hi'] + .06 - belt(x)))); wr = c['wr'][0] + (c['wr'][1] - c['wr'][0]) * sm((x - c['ws'][1]) / (c['rw'][0] - c['ws'][1])); return .12 * min(1, h * 8) + (W(x) * tf - .12 - wr) * h ** 1.08
     def reihe(i):
-        u = i / NX; xc = xf + (L - xr - xf) * ((.5 - .5 * math.cos(PI * u)) * .62 + u * .38); fF, fR = max(0, 1 - (xc - xf) / FF), max(0, 1 - (L - xr - xc) / FR); x0 = xc + sF(1) * fF - sR(1) * fR; w = W(x0); y0 = w * tf; zc = top(xc); gh = sm((zc - belt(xc) - .03) / (.8 if xc < L / 2 else .5)) * (xc > hx - .2); wr, dk, _ = body.kante(c, xc); wz = sm((xc - c['ws'][0] - .1) / 1.6) * sm((c['ws'][1] + 2.6 - xc) / 3.2) * (0 if alt else .55 if n == 'golf3' else 1); dk = dk + (max(dk, min(1.2, (zc - belt(xc)) * .62)) - dk) * wz; eb = .72 + .28 * wz; xe = xc; ze = zc - dk  # wz: Wölbung der Frontscheibe
-        for _ in range(12 if fR else 1): yk = max(.5, Yb(xe) - neig(xe, ze)); yk = min(yk, .74 * w + .12 * w * math.tanh(max(0, yk / w - .74) / .12)) if fR else yk; xe = (xe + xc - sR(min(1, yk / w)) * fR) / 2 if fR else xc
+        u = i / NX; xc = xf + (L - xr - xf) * ((.5 - .5 * math.cos(PI * u)) * .62 + u * .38); fF, fR = max(0, 1 - (xc - xf) / FF), max(0, 1 - (L - xr - xc) / FR); bog = body.bogen(c, xc); x0 = xc + sF(1) * fF - sR(1) * fR + bog; w = W(x0); y0 = w * tf; zc = top(xc); gh = sm((zc - belt(xc) - .03) / (.8 if xc < L / 2 else .5)) * sm((xc - hx + 1.4) / 2.8);  # weich vom Haubenquerschnitt zur Kabine
+        wr, dk, _ = body.kante(c, xc); dk = min(dk, .46); nd = 5.5; xe = xc; ze = zc - dk; xe = xc + bog  # bog: Pfeilung der Frontscheibe im Grundriss, ihre Oberkante bleibt gerade
+        for _ in range(12 if fR else 1): yk = max(.5, Yb(xe) - neig(xe, ze)); yk = min(yk, .74 * w + .12 * w * math.tanh(max(0, yk / w - .74) / .12)) if fR else yk; xe = (xe + xc - sR(min(1, yk / w)) * fR) / 2 if fR else xc + bog
         ye = f['hy'] + (w * (.62 if not alt else .8) - f['hy']) * sm((xc - xf) / (hx - xf)); ye = min(ye, .92 * y0); wt = 1 - sm(gh / .5); tk = lambda y_: q2t(y_ / y0); tA, tB = (n1 / ND) * (1 - wt) + tk(ye) * wt, ((n1 + 1) / ND) * (1 - wt) + tk(ye - .16) * wt; ba, bh = sm(1 - i / (NX * .06)), sm(1 - (NX - i) / (NX * .06))
         for j in range(ND + 1):
-            t = tA * j / n1 if j <= n1 else tB + (1 - tB) * (j - n1 - 1) / (ND - n1 - 1); t = t * (1 - ba - bh) + TF[j] * ba + TR_[j] * bh; a = t * PI / 2; q = 0 if j == ND else max(0, math.cos(a)) ** (2 / hn); x = xc + sF(q) * fF - sR(q) * fR; zt = top(x) if xc < hx else zc; zs = min(belt(x if xc < L / 2 else x0), zt - .12 - .2 * (1 - bx) - .3 * (1 - bx) * sm(1 - (xc - xf) / 9)); yh = y0 * q; ka = max(sm(1 - (xc - xf) / 3.5), sm(1 - (L - xr - xc) / 2.5)); zh = zs + (zt - zs) * (max(0, math.sin(a)) ** (2 / hn) * (1 - ka) + (1 - q ** 3.2) * ka)
+            t = tA * j / n1 if j <= n1 else tB + (1 - tB) * (j - n1 - 1) / (ND - n1 - 1); t = t * (1 - ba - bh) + TF[j] * ba + TR_[j] * bh; a = t * PI / 2; q = 0 if j == ND else max(0, math.cos(a)) ** (2 / hn); x = xc + sF(q) * fF - sR(q) * fR + bog * q * q; zt = top(x - (x - xc) * sm((xc - hx + 2.5) / 2.5)) if xc < hx else zc; zt -= f.get('hr', 0) * (1 - (1 - max(0, 1 - (xc - xf) / 1.7) ** 2.2) ** (1 / 2.2)) * (1 - sm((q - .7) / .26)) if xc < xf + 1.7 else 0; zs = min(belt(x if xc < L / 2 else x0), zt - .12 - .2 * (1 - bx) - .3 * (1 - bx) * sm(1 - (xc - xf) / 9)); yh = y0 * q; ka = max(sm(1 - (xc - xf) / 3.5), sm(1 - (L - xr - xc) / 2.5)); zh = zs + (zt - zs) * (max(0, math.sin(a)) ** (2 / hn) * (1 - ka) + (1 - q ** 3.2) * ka)
             if t < .5: p = t / .5; zg = zs + max(.02, ze - zs) * p; xg = x0 + (xe - x0) * p; yg = Yb(xg) - neig(xg, zg) - max(0, Yb(xe) - neig(xe, ze) - yk) * p ** 2 if j else y0
-            else: p = (t - .5) / .5 * PI / 2; yg = yk * max(0, math.cos(p)) ** eb; zg = ze + dk * max(0, math.sin(p)) ** eb; xg = xc - sR(min(1, yg / w)) * fR
+            else: p = (t - .5) / .5 * PI / 2; v_ = (t - .5) / .5; k_ = 0 if j == ND else max(0, math.cos(p)) ** (.36 + .64 * v_); yg = yk * k_; zg = ze + dk * (.78 * (1 - k_ ** nd) ** (1 / nd) + .22 * (1 - k_ * k_)); xg = xc - sR(min(1, yg / w)) * fR + bog * k_ * k_
             if xc > L / 2:  # Heck: Säulenkante läuft ohne Sprung in die Klappe aus
                 zd = zs + (zt - zs) * (1 - min(1, yg / y0) ** hn) ** (1 / hn); x, y, z = [a_ * bh + b_ * (1 - bh) for a_, b_ in ((x, xg), (yh, yg), (zh, zd * (1 - gh) + zg * gh))]
             else: x = x * (1 - gh) + xg * gh; y = yh * (1 - gh) + yg * gh; z = zh * (1 - gh) + zg * gh
             o = min(1, (1 - ba) * (1 - bh))
             if xc < hx and gh < .5: z += f['hk'] * 1.5 * sm((ye + .02 - y) / .17) * sm((xc - xf - (.1 if n == 'w124' else .3)) / 2.2) * (1 - gh) * sm((hx + .2 - xc) / 1.2)
             elif gh > .5 and xc > c['ws'][1] and xc < c['rw'][0] and era != 80: z -= .05 * sm((wr * .5 - y) / .2) * sm((xc - c['ws'][1] - 1) / 1.5) * sm((c['rw'][0] - 1 - xc) / 1.5)
-            V.append([x, 0 if j == ND else max(0, y), z]); A.append([0, 0, 0, x if xc < L / 2 else xc, min(.5 - t, (gh - .03) * 2)]); KL.append((.93, (1 - sm((x - c['fe'][0] + 2.5) / 3)) * sm((.5 - t) / .12) * sm((gh - .2) / .5)) if t < .5 and gh > .2 and 0 < i < NX and x < c['fe'][0] + .5 else None); Q0.append(q)
+            V.append([x, 0 if j == ND else max(0, y), z]); A.append([0, 0, 0, x if xc < L / 2 else xc, min(.5 - t, (gh - (.5 if xc < L / 2 else .03)) * 2)]); KL.append((.93, (1 - sm((x - c['fe'][0] + 2.5) / 3)) * sm((.5 - t) / .12) * sm((gh - .2) / .5)) if t < .5 and gh > .2 and 0 < i < NX and x < c['fe'][0] + .5 else None); Q0.append(q)
     for i in range(NX + 1): reihe(i)
     m = ND + 1; NR = sum(teil); uq = lambda q: B * min(1, q / .975)
     def mark(k, X, q, hinten): xg = L - X if hinten else X; A[k][:3] = [xg, xg + uq(q), L - xg + uq(q)]
@@ -178,6 +179,16 @@ def huelle(n, c, NX, NS, ND, NQ):
     for i_, q in enumerate(KL):
         if q is not None: q, g_ = q; v_ = np.array((0, q * (1 if V[i_][1] >= 0 else -1), math.sqrt(1 - q * q))) * g_ + Z[i_] * (1 - g_); Z[i_] = v_ / np.linalg.norm(v_)
     return V, np.hstack([N, Z, A]), T, D
+
+def abb(n, e):
+    """Die Leuchten und Öffnungen sind auf dem Grundriss vermessen, der beim Vermessen galt (la, pa bzw. lb, pb). Liefert die Umrechnung der Abwicklung auf den heutigen Grundriss: gleiche halbe Breite bleibt gleich"""
+    f = formen.FORM[n]; B = body.C[n]['B'] / 2; l0, p0 = (f.get('la', f['lf']), f.get('pa', f['pf'])) if e == 'f' else (f.get('lb', f['lr']), f.get('pb', f['pr'])); l1, p1 = (f['lf'], f['pf']) if e == 'f' else (f['lr'], f['pr'])
+    q = np.linspace(0, .94, 60); X = lambda l, p: l * (1 - (1 - q ** p) ** (1 / p)); u0 = X(l0, p0) + B * np.minimum(1, q / .975); u1 = X(l1, p1) + B * np.minimum(1, q / .975); e_ = B + max(l0, l1) + 1.5; return (lambda u: np.sign(u) * np.interp(np.abs(u), [*u0, e_, 60], [*u1, e_, 60])) if (l0, p0) != (l1, p1) else (lambda u: u)
+def umriss(n, g, e):
+    f = abb(n, e); return shapely.transform(shapely.segmentize(g, .6), lambda P: np.stack([f(P[:, 0]), P[:, 1]], 1)).buffer(0)
+def klar(n, art):
+    if not (art and art[0] == 'klar'): return art
+    f = abb(n, 'f'); return ('klar', [(float(f(u)), v, r, k) for u, v, r, k in art[1]], art[2])
 
 def teile(tris, f):
     """Dreiecke (je 3 Punkte mit Lage+Normale) an der Nulllinie von f trennen -> (f>0, f<=0)"""
@@ -219,7 +230,7 @@ def bau(n, stufe):
     c = body.C[n]; hd = stufe == 0; W, belt, top = body.geo(c); L, B, era, fo, wb, wh = c['L'], c['B'] / 2, c['era'], c['fo'], c['wb'], c['wh']; paint = tuple(int(c['col'][i:i + 2], 16) for i in (1, 3, 5)); O, Gl = Netz(), Netz()
     V, N, T, DA = huelle(n, c, *[(190, 1.6, 46, 44), (40, .5, 12, 12), (16, .1, 6, 4)][stufe]); ra = wh + .36; VN = np.hstack([V, N]); tris = [VN[t] for t in T]
     ob = [t for t, d in zip(tris, DA) if d]; un = [t for t, d in zip(tris, DA) if not d]; S_, T_ = teile(ob, lambda p: p[13]); Fv, un = teile(un, lambda p: fo - p[9]); Fh, un = teile(un, lambda p: p[9] - fo - wb); S_ += un
-    body.draw(n, c); kr = lambda x: Point(x, wh).buffer(ra, quad_segs=24 if hd else 8 if stufe == 1 else 4); loch = dict(s=unary_union([kr(fo), kr(fo + wb)]), f=kr(B + fo), b=kr(B + L - fo - wb)); REC[n + '_f'] = formen.bug(n, Rec); REC[n + '_b'] = formen.heck(n, Rec)
+    body.draw(n, c); kr = lambda x: Point(x, wh).buffer(ra, quad_segs=24 if hd else 8 if stufe == 1 else 4); loch = dict(s=unary_union([kr(fo), kr(fo + wb)]), f=kr(B + fo), b=kr(B + L - fo - wb)); REC[n + '_f'] = [(umriss(n, e[0], 'f'), *e[1:3], klar(n, e[3])) for e in formen.bug(n, Rec, hd)]; REC[n + '_b'] = [(umriss(n, e[0], 'r'), *e[1:]) for e in formen.heck(n, Rec)]
     if n == 'golf2': [REC[n + '_' + k].append((Point(x, wh).buffer(ra + .38, quad_segs=16), body.BK, body.bkr, None)) for k, x in (('f', B + fo), ('b', B + L - fo - wb))]
     REC[n + '_b'] += [(affinity.affine_transform(e[0], [-1, 0, 0, 1, B + L, 0]), *e[1:]) for e in REC[n + '_s'] if e[2] == (200, 0, 20) and e[0].bounds[0] > c['doors'][2] + 1 and 6.3 < e[0].bounds[1] and e[0].bounds[2] - e[0].bounds[0] < 2]  # Tankklappe
     pr = dict(s=(S_, lambda p: (p[0], p[2])), t=(T_, lambda p: (p[12], p[1])), f=(Fv, lambda p: (p[10], p[2])), b=(Fh, lambda p: (p[11], p[2]))); such = {}; kanten = {}; lampen = []
@@ -348,6 +359,20 @@ def bau(n, stufe):
                     if any(x is None for x in X): continue
                     for sd in (1, -1):
                         for j in J: ps = [(X[i][0] * [1, sd, 1] - X[i][1] * [1, sd, 1] * .3, X[i][1] * [1, sd, 1]) for i in j]; O.tri(*[O.v(p, q, hell) for p, q in ps])
+    if hd and n == 'w124':
+        kuehl = O.mat((222, 225, 228), .14, .92); rippe = O.mat((226, 229, 232), .3, .55); lam = O.mat((128, 132, 137), .4, .5); f_ = abb(n, 'f'); half = [(0, 5.6), (3.2, 5.6), (3.46, 6.6), (3.78, 7.86), (0, 7.98)]; um = Polygon([*half, *[(-x, z) for x, z in half[::-1]]]).buffer(0); NU = 160
+        def huellpunkt(u, z): h = wo('f', max(.02, abs(float(f_(u)))), min(z, 7.96)); sg = -1 if u < 0 else 1; return None if h is None else (h[0] * [1, sg, 1] + np.array([0, 0, max(0, z - 7.96)]), h[1] * [1, sg, 1])
+        ringe = []
+        for rand, d in ((.20, -.02), (.21, .26), (.16, .44), (.06, .53), (-.05, .52), (-.12, .42), (-.15, .10)):
+            g = um.buffer(rand + .001, join_style=1, quad_segs=6) if rand > 0 else um.buffer(-.3, join_style=1).buffer(.3 + rand, join_style=1, quad_segs=6); L_ = g.exterior; o_ = L_.project(Point(0, g.bounds[3])); P_ = [L_.interpolate((o_ + L_.length * i / NU) % L_.length) for i in range(NU + 1)]; q_ = [huellpunkt(p.x, p.y) for p in P_]
+            if any(q is None for q in q_): continue
+            ringe.append([p + np.array([-1, 0, 0]) * d + np.array([0, 0, max(0, P_[i].y - 7.9) * .5]) for i, (p, _) in enumerate(q_)])
+        G_ = np.array(ringe); O.grid(G_ if np.cross(G_[1, 40] - G_[0, 40], G_[0, 41] - G_[0, 40]) @ (G_[1, 40] - G_[1].mean(0)) > 0 else G_[:, ::-1], kuehl, True)
+        zg_ = lambda u, z: .16 + .36 * (1 - (u / 3.5) ** 2) * (1 - .25 * ((z - 6.75) / 1.1) ** 2)
+        for i in range(14):  # gewölbtes Gitter: Querlamellen, jede dritte verchromt
+            z = 5.86 + i * .15; ue = 3.02 + (z - 5.6) * .235; pts = [huellpunkt(u, z)[0] + np.array([-zg_(u, z), 0, 0]) for u in np.linspace(-ue, ue, 31)]; O.rohr(pts, .06 if i % 3 == 1 else .042, rippe if i % 3 == 1 else lam, 8)
+        for u in np.linspace(-2.8, 2.8, 15): O.rohr([huellpunkt(u, z)[0] + np.array([-zg_(u, z) + .03, 0, 0]) for z in np.linspace(5.75, 7.8, 9)], .022, lam, 6)
+        O.rohr([huellpunkt(.02, z)[0] * [1, 0, 1] + np.array([-zg_(0, z) - .06, 0, 0]) for z in np.linspace(5.62, 7.9, 12)], .09, rippe, 10)
     # ---- Anbauteile ----
     xm = c['ws'][0] + 2.3; zm = belt(xm) + .42; sp = lack if era not in (80, 90) or n == 'w124' else dunkel; fein = dict(nu=10, nv=16) if hd else dict(nu=4, nv=8)
     for s in (-1, 1):

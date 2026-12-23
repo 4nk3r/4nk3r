@@ -35,3 +35,5 @@ body.stadt footer{display:none}body.stadt{overflow:hidden}
 @media(min-width:701px) and (max-height:640px) and (pointer:fine){.st-r{grid-template-columns:1fr 1fr}}
 #st-h{max-width:46ch}
 .st.cab .st-i .gz{display:inline-block}
+
+.st-kb{display:none;grid-column:1/-1;width:100%;flex-basis:100%;position:relative;height:16px;margin-top:5px;border-radius:5px;background:#ffffff22;overflow:hidden}.st.kupp .st-kb{display:block}.st-kb i{position:absolute;inset:0;background:#8fd18a;transform-origin:left;transform:scaleX(0)}.st-kb.schl i{background:#ff9a3c}.st-kb.aus i{background:#7fa7d6}.st-kb span{position:absolute;inset:0;font-size:11px;line-height:16px;text-align:center;color:#fff;text-shadow:0 1px 2px #000}

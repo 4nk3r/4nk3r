@@ -7,15 +7,15 @@
   class Fahrwerk {
     /** V Fahrzeugdaten, q Maße: wb Radstand, tr halbe Spurweite, H Höhe */
     constructor(V, q) {
-      const neu = V.y >= 2000, f = V.wf || { fwd: 0.61, rwd: 0.52, awd: 0.57 }[V.drive] || 0.55; this.V = V; this.L = q.wb; this.m = (V.mass || 1300) + 90; this.f = f; this.a = q.wb * (1 - f); this.b = q.wb * f; this.t = q.tr; this.hs = 0.36 * (q.H || 1.45); this.e = this.a > 0 ? q.wb / 2 - this.a : 0; /* Schwerpunkt vor der Mitte */
-      this.I = this.m * (this.a * this.b * 1.08); this.mu0 = neu ? 1.0 : 0.9; this.ap = neu ? [0.125, 0.105] : [0.15, 0.125]; this.wank = neu ? 0.0052 : 0.0078; this.nick = neu ? 0.0042 : 0.0058; this.wv = 0.6; this.esp = neu && V.abs === 'active'; this.ruhe();
+      const neu = V.y >= 2000, f = V.wf || { fwd: 0.61, rwd: 0.52, awd: 0.57 }[V.drive] || 0.55; this.V = V; this.L = q.wb; this.m = (V.mass || 1300) + 15; /* Leergewicht nach EG enthält den Fahrer */ this.f = f; this.a = q.wb * (1 - f); this.b = q.wb * f; this.t = q.tr; this.hs = 0.36 * (q.H || 1.45); this.e = this.a > 0 ? q.wb / 2 - this.a : 0; /* Schwerpunkt vor der Mitte */
+      this.I = this.m * (this.a * this.b * 1.08); this.mu0 = neu ? 1.05 : 0.95; /* Luft: halbe Dichte mal Widerstandsfläche */ this.kL = 0.6 * (V.cwa || 0.65); this.ap = neu ? [0.125, 0.105] : [0.15, 0.125]; this.wank = neu ? 0.0052 : 0.0078; this.nick = neu ? 0.0042 : 0.0058; this.wv = 0.6; this.esp = neu && V.abs === 'active'; this.ruhe();
     }
     ruhe() { this.v = this.u = this.w = this.s = this.d = this.ax = this.ay = 0; this.lock = [0, 0, 0, 0]; this.al = [0, 0, 0, 0]; this.fz = [0, 0, 0, 0]; this.ro = this.rv = this.ni = this.nv = this.he = this.hv = 0; this.spin = this.regel = this.stab = 0; this.weg = 0; }
     /** größter Lenkwinkel, den ein geübter Fahrer bei dieser Geschwindigkeit einschlägt: knapp unter der Haftgrenze */
-    dmax(mu = 1) { const v = abs(this.v); return clamp(this.L * 0.86 * this.mu0 * mu * g / Math.max(v * v, 1) + 0.032, 0.03, DMAX); }
+    dmax(mu = 1) { const v = abs(this.v); return clamp(this.L * 0.92 * this.mu0 * mu * g / Math.max(v * v, 1) + 0.03 + 0.022 / (1 + v * v / 160), 0.034, DMAX); }
     /** Lenkeingabe -1 bis 1. digital: Taste, sonst Schieber. winkel: fester Lenkwinkel in rad */
     lenke(dt, ein, digital, mu, winkel) {
-      const z = clamp(ein || 0, -1, 1), zur = abs(z) < abs(this.s) || z * this.s < 0, r = digital ? (zur ? 5.5 : 3.1) : 9; this.s += clamp(z - this.s, -r * dt, r * dt); const q = abs(this.s), ziel = winkel ?? sign(this.s) * (0.45 * q + 0.55 * q * q) * this.dmax(mu); const rr = 1.9 * dt; this.d += clamp(ziel - this.d, -rr, rr);
+      const v_ = abs(this.v), z = clamp(ein || 0, -1, 1), zur = abs(z) < abs(this.s) || z * this.s < 0, r = digital ? (zur ? 7 : 4.6) : 12; this.s += clamp(z - this.s, -r * dt, r * dt); const q = abs(this.s), ziel = winkel ?? sign(this.s) * (0.7 * q + 0.3 * q * q) * this.dmax(mu); const rr = (3 - Math.min(1.2, v_ / 25)) * dt; this.d += clamp(ziel - this.d, -rr, rr);
     }
     /** o: drv Antriebskraft gesamt (negativ: Motorbremse), dir 1 oder -1, fv Anteil Vorderachse, brk [4] Bremskraft, fuss Pedal getreten, mu [4], roll [4] zusätzlicher Rollwiderstand je Radlast, absOk; P Lage {x, z, h} */
     step(dt, o, P) { const n = Math.max(1, Math.ceil(dt / SUB - 1e-6)), h = dt / n; this.regel = this.stab = this.spin = 0; for (let i = 0; i < n; i++) this.sub(h, o, P); this.fed(dt, o); }
@@ -38,7 +38,7 @@
         const rest = sqrt(Math.max(0, mu * mu - Fx * Fx)); if (!this.lock[i] && abs(Fs) > rest) Fs = sign(Fs) * Math.max(rest, 0.3 * mu * (abv ? 1 : 0.6));
         const kf = Fx * c - Fs * s, kr = Fx * s + Fs * c; Fl += kf; Fq += kr; Mz += x * kr - y * kf;
       }
-      Fl -= 0.38 * this.v * abs(this.v);
+      Fl -= this.kL * this.v * abs(this.v);
       /* ESP: Gierrate mit dem Lenkwunsch vergleichen und einzelne Räder bremsen */
       if (this.esp && geber && abs(this.v) > 5) { const v = this.v, gr = 0.98 * this.mu0 * (o.mu ? (o.mu[0] + o.mu[3]) / 2 : 1) * g / abs(v), ref = clamp(v * tan(this.d) / (L + 0.0032 * v * v), -gr, gr), er = this.w - ref; if (abs(er) > 0.07 && (abs(this.w) > abs(ref) || this.w * ref < 0)) { const M = clamp((abs(er) - 0.07) * this.I * 14, 0, 0.3 * W * t); Mz -= sign(er) * M; Fl -= sign(v) * M / t * 0.6; this.stab = 1; } }
       const v0 = this.v, dv = Fl / m, dq = Fq / m; this.v += (dv + this.u * this.w) * h; this.u += (dq - this.v * this.w) * h; this.w += Mz / this.I * h;

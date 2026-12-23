@@ -39,6 +39,19 @@
     v.pre2002 = y < 2002 || (y === 2002 && m < 7);
     v.last = v.cyl; v.stoich = v.fuel === 'diesel' ? 14.5 : 14.7;
   }
+  /* Fahrleistung: nm liegt von mn[0] bis mn[1] 1/min an, danach fällt das Moment bis zur Nennleistung bei rpmP. nk Abregeldrehzahl, bis dahin bleibt die Leistung annähernd stehen. ig Gangstufen, ia Achsantrieb, u Abrollumfang in m,
+     cwa Luftwiderstandsfläche in m², eta Wirkungsgrad des Antriebs, ts Schaltzeit der Automatik in s, t100 Werksangabe 0 bis 100 km/h zum Vergleich. Gangstufen teils typische Werte der Baureihe. */
+  const F = {
+    golf2: { nk: 5900, mn: [2500, 2500], ig: [3.45, 1.94, 1.29, 0.97, 0.8], ia: 3.67, u: 1.73, cwa: 0.65, ts: 0.4, t100: 13.2 }, w124: { nk: 6100, mn: [3500, 3500], ig: [3.91, 2.17, 1.37, 1, 0.78], ia: 3.46, u: 1.935, cwa: 0.62, ts: 0.4, t100: 10.4 },
+    golf3: { nk: 6100, mn: [2500, 2500], ig: [3.45, 1.94, 1.29, 0.97, 0.8], ia: 3.67, u: 1.76, cwa: 0.66, ts: 0.4, t100: 12.1 }, e46: { nk: 6600, mn: [3500, 3500], ig: [4.23, 2.52, 1.66, 1.22, 1], ia: 3.45, u: 1.935, cwa: 0.6, ts: 0.2, t100: 8.3 },
+    a4: { nk: 6200, mn: [1500, 4200], ig: [3.78, 2.05, 1.32, 0.97, 0.757, 0.625], ia: 3.693, u: 2.03, cwa: 0.59, ts: 0.15, t100: 6.6 }, astra: { nk: 6200, mn: [1850, 4900], ig: [3.82, 2.16, 1.48, 1.07, 0.875, 0.744], ia: 3.94, u: 2.05, cwa: 0.71, ts: 0.25, t100: 9.7 },
+    focus: { nk: 6500, mn: [1400, 4500], ig: [3.73, 2.05, 1.36, 1.03, 0.82, 0.69], ia: 4.07, u: 1.98, cwa: 0.67, ts: 0.25, t100: 10.9 }, octavia: { nk: 4500, mn: [1750, 3000], ig: [3.77, 1.96, 1.26, 0.88, 0.69, 0.58], ia: 3.45, u: 1.98, cwa: 0.66, ts: 0.12, t100: 8.7 },
+    golf8: { nk: 6200, mn: [1500, 3500], ig: [3.77, 2.27, 1.53, 1.13, 0.9, 0.7], ia: 3.9, u: 1.98, cwa: 0.61, ts: 0.1, t100: 8.5 } };
+  for (const v of Object.values(V)) { Object.assign(v, F[v.id] || { nk: v.rpmP * 1.1, mn: [2500, 3500], ig: [3.6, 2, 1.35, 1, 0.8], ia: 3.8, u: 1.95, cwa: 0.65, ts: 0.3, t100: 11 }); v.eta = v.drive === 'awd' ? 0.89 : v.drive === 'rwd' ? 0.91 : 0.93; v.J = 0.1 + v.nm * 0.0004; }
+  /** Moment bei Volllast in Nm: Sauger als Parabel durch Höchstmoment und Nennleistung, Lader mit Anstieg, Plateau und fallendem Ast */
+  K.vollast = (v, n) => {
+    const [a, b] = v.mn, TP = v.kw * 9549 / v.rpmP, lader = v.boost || v.fuel === 'diesel'; if (n > v.rpmP) { const x = (n - v.rpmP) / Math.max(1, v.nk - v.rpmP); return v.kw * 9549 / n * (x < 1 ? 1 - (lader ? 0.03 : 0.07) * x * x : Math.max(0, 0.93 - (x - 1) * 1.5)); } if (n >= a && n <= b) return Math.min(v.nm, v.kw * 9549 / n);
+    if (n > b) { const x = (n - b) / Math.max(1, v.rpmP - b); return lader ? Math.min(v.kw * 9549 / n, v.nm + (TP - v.nm) * x * x) : v.nm + (TP - v.nm) * x * x; } const y = Math.max(0, n) / a; return v.nm * (lader ? 0.5 + 0.5 * Math.min(1, Math.max(0, (n - 900) / (a - 900))) : 0.74 + 0.26 * (1 - (1 - y) ** 2)); };
   K.VEHICLES = V;
   K.DRIVE = { fwd: t('Frontantrieb', 'передний привод'), rwd: t('Heckantrieb', 'задний привод'), awd: t('Allradantrieb', 'полный привод') };
 })(globalThis);

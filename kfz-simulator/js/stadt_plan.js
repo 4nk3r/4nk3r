@@ -109,6 +109,11 @@
     const A = nodes[l.a], s0 = at(l, 3), y = [s0[0] + r[0] * (o - e.ln), s0[1] + r[1] * (o - e.ln)], from = A.in.some((x) => x.e.ty !== e.ty); if (from && !A.eck) signs.push({ k: e.ty === 'w' ? 'z30' : String(e.v), x: y[0], z: y[1], d: l.d }); }
   /* Feste Messstellen: Geschwindigkeit und Rotlicht */
   const blitz = [[4, 3], [1, 2], [7, 5]].map(([i, j], q) => { const L0 = lanes.filter((l) => l.e.ty === 'h' && (l.a === nid(i, j) || l.b === nid(i, j)) && l.len > 45), l = L0[q % Math.max(1, L0.length)], s = l.len * 0.55, p = at(l, s), r = [-l.d[1], l.d[0]], o = l.e.half + 1 - l.e.ln; return { l, s, x: p[0] + r[0] * o, z: p[1] + r[1] * o, d: l.d }; });
+  /* Lichtraum frei halten (RASt 06: 4,50 m über der Fahrbahn, 2,50 m über dem Gehweg): Abstand jedes Baums zum Fahrbahnrand, Kurven und Kreuzungen eingeschlossen */
+  const zug = (x, z, P) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, u = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l, 0, 1); m = Math.min(m, Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u)); } return m; };
+  const frei = (x, z) => { let m = 1e9; for (const e of edges) { const A = nodes[e.a], B = nodes[e.b]; m = Math.min(m, zug(x, z, [[A.x, A.z], [B.x, B.z]]) - e.half); } for (const c of conns) { const p = c.P[0]; if (Math.abs(p[0] - x) < 45 && Math.abs(p[1] - z) < 45) m = Math.min(m, zug(x, z, c.P) - 2.6); } return m; };
+  { const T = trees.splice(0); for (const [x, z, s, k] of T) { const d = frei(x, z); if (d < 0.5) continue; if (d > (k ? 2.1 : 2.6) * s + 0.4) trees.push([x, z, s, k]); /* schmaler Straßenbaum mit hohem Stamm */ else trees.push([x, z, clamp(0.92 + (s - 0.7) * 0.25, 0.88, 1.08), 2]); } }
+  for (let i = hedges.length - 1; i >= 0; i--) if (frei(hedges[i][0], hedges[i][1]) < 1.2) hedges.splice(i, 1);
   /* Zufahrt eines Ziels: nächste Spur */
   const near = (x, z, hx, hz) => { let b = null, bd = 1e9; for (const l of lanes) { const a = l.P[0], s = clamp((x - a[0]) * l.d[0] + (z - a[1]) * l.d[1], 0, l.len), d = Math.hypot(x - a[0] - l.d[0] * s, z - a[1] - l.d[1] * s) + (hx === undefined ? 0 : (1 - (hx * l.d[0] + hz * l.d[1])) * 4); if (d < bd) { bd = d; b = { l, s, d }; } } return b; };
   /** Kürzester Weg über Spuren (Dijkstra nach Fahrzeit) */
@@ -139,8 +144,11 @@
         if (!p.conn && !this.res.has(c) && !p.cars.some((o) => o.s > c.s)) { /* nur das vorderste Fahrzeug der Spur meldet sich an */ if (e < c.v * c.v / 4.4 + 9) { if (this.free(c, e)) { this.res.set(c, c.nx); c.w = 0; } else { if (c.v < 0.5) c.w += dt; const g = e - 0.2; if (g < gap) { gap = Math.max(0.05, g + 1.6); vl = 0; } } } }
         const s1 = 2 + Math.max(0, c.v * 1.15 + c.v * (c.v - vl) / 4), a = clamp(1.7 * (1 - (c.v / Math.max(0.5, v0)) ** 4 - (s1 / Math.max(0.3, gap)) ** 2), -7, 1.7); c.a = a; c.v = Math.max(0, c.v + a * dt); if (gap < 0.6) c.v = 0; c.br = a < -0.6 || c.v < 0.3 ? 1 : 0; c.bl = p.conn ? (nodes[p.n].kr ? 0 : p.turn === 'l' ? -1 : p.turn === 'r' ? 1 : 0) : c.nx && e < 32 && !nodes[c.nx.n].eck && !nodes[c.nx.n].kr ? (c.nx.turn === 'l' ? -1 : c.nx.turn === 'r' ? 1 : 0) : 0; c.s += c.v * dt;
         if (c.s >= p.len) { const ex = c.s - p.len, q = p.conn ? p.B : c.nx; p.cars.splice(p.cars.indexOf(c), 1); if (p.conn) this.res.delete(c); else if (!this.res.has(c)) this.res.set(c, c.nx); c.p = q; c.s = ex; q.cars.push(c); if (!q.conn) this.plan(c); } this.pos(c);
+        c.h = c.v < 0.2 ? (c.h || 0) + dt : 0; const P = this.pl, d = P ? Math.hypot(P.x - c.x, P.z - c.z) : 1e3; if (c.h > 45 && (d > 90 || c.h > 100) || c.h > 14 && p.conn && d < 9 && P.v < 0.5) this.versetze(c);
       }
     }
+    /** Gegenseitige Blockade auflösen: der Wagen fährt an anderer Stelle weiter, möglichst weit weg vom Spieler */
+    versetze(c) { const L = lanes.filter((l) => l.len > 24), P = this.pl; for (let g = 0; g < 60; g++) { const l = L[Math.floor(this.r() * L.length)], s = 6 + this.r() * (l.len - 12), q = at(l, s); if (l.cars.some((o) => Math.abs(o.s - s) < 14) || P && Math.hypot(P.x - q[0], P.z - q[1]) < 110) continue; const i = c.p.cars.indexOf(c); if (i >= 0) c.p.cars.splice(i, 1); this.res.delete(c); Object.assign(c, { p: l, s, v: l.v * 0.5, w: 0, h: 0, a: 0 }); l.cars.push(c); this.plan(c); this.pos(c); return; } }
     clear() { for (const c of this.cars) { const i = c.p.cars.indexOf(c); if (i >= 0) c.p.cars.splice(i, 1); } this.cars = []; this.res.clear(); }
   }
   /* ---------- Verwarnungs- und Bußgeld innerorts, Pkw (Stand ADAC 30.06.2026) ---------- */
