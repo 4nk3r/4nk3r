@@ -63,6 +63,9 @@
     document.head.append(s);
   }));
 
+  /** Standbild für die Themenübersicht */
+  K.filmThumb = (cv, id) => { const F = K.FILMS[id], x = cv.getContext('2d'), k = cv.width / 720, z = ZOOM; ZOOM = 1.25; x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = C.bg; x.fillRect(0, 0, 720, 405); x.lineCap = 'round'; F.draw(x, F.dur * (F.th || 0.55)); ZOOM = z; };
+
   /** Abspielgerät */
   K.mountFilm = function (el, id) {
     const F = K.FILMS[id]; let spk = true; try { spk = localStorage.getItem('kfz.spk') !== '0'; } catch { /* – */ }
@@ -91,6 +94,6 @@
     FG.onfullscreenchange = () => { FB.textContent = document.fullscreenElement === FG ? L('Vollbild beenden', 'Свернуть') : L('Vollbild', 'Во весь экран'); draw(); };
     R.oninput = () => { PO.hidden = true; T = +R.value; hush(); said = -1; off = 0; draw(); };
     S.onchange = async () => { try { localStorage.setItem('kfz.spk', S.checked ? '1' : '0'); } catch { /* – */ } hush(); pace = 1; if (S.checked && play) { K.Sound.unlock(); if (!clips) clips = await load(`${id}.${lang}`); said = -1; } };
-    T = F.dur * 0.55; draw(); T = 0; R.value = 0; O.textContent = `0 / ${F.dur} s`; Q.textContent = K.T(F.cues[0][1]);
+    T = F.dur * (F.th || 0.55); draw(); T = 0; R.value = 0; O.textContent = `0 / ${F.dur} s`; Q.textContent = K.T(F.cues[0][1]);
   };
 })(globalThis);

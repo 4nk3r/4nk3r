@@ -14,7 +14,8 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 - 17 Prüfmittel: Stroboskop, Endoskop, Injektor-Rücklaufmenge, Multimeter, Stromzange, 2-Kanal-Oszilloskop, Diagnosetester, Batterietester, Kraftstoffmanometer, Kompressionsprüfer, Druckverlusttester, Abgastester, Nebelmaschine, Infrarotthermometer, Rollenbremsprüfstand, Bremsenmaße, Bremsflüssigkeitstester
 - Hochvolt-Arbeitsplatz: Freischalten, Spannungsprüfer, Isolationsmessung
 - Fehlerlabor, Prüfungsmodus, Bewertung mit Messprotokoll und Übungsrechnung
-- 22 Lernthemen, 12 animierte Lehrfilme, 51 Übungsfragen, Glossar
+- 22 Lernthemen mit je einem vertonten Lehrfilm (Russisch und Deutsch), 76 Übungsfragen, Glossar
+- Laufende Aufträge bleiben nach dem Neuladen der Seite erhalten
 
 ## Aufbau
 

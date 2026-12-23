@@ -63,4 +63,6 @@
 @media(max-width:1080px){#nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto}#nav a{flex:none}header .wrap{justify-content:flex-start}header b{flex:1}}
 .toolbox:has(.empty) .pickrow{display:block}
 /* Telefon quer: Kopf und Cockpit flach halten */
-@media(max-height:480px) and (max-width:1000px){header .wrap{padding-block:2px}#nav{order:0;flex:0 1 auto}#nav a{padding:8px}.jobhead{padding-block:6px}.jobhead .cph.mini,.jobhead .car.mini{display:none}.jobhead .wrap{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.jobhead .row{grid-column:auto;margin:0}.jobhead h1{font-size:20px}.jobhead p{font-size:14px;line-height:1.25}.dials .dial{width:78px}.cp{gap:6px 14px;padding-block:6px}}
+@media(max-height:480px) and (max-width:1000px){header b{font-size:16px;white-space:nowrap;flex:none}#fs{display:none}header .wrap{padding-block:2px}#nav{order:0;flex:0 1 auto}#nav a{padding:8px}.jobhead{padding-block:6px}.jobhead .cph.mini,.jobhead .car.mini{display:none}.jobhead .wrap{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.jobhead .row{grid-column:auto;margin:0}.jobhead h1{font-size:20px}.jobhead p{font-size:14px;line-height:1.25}.dials .dial{width:78px}.cp{gap:6px 14px;padding-block:6px}}
+@media(min-width:1200px){.jobs:has(.les){grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}}
+@container (max-width:430px){.chs{grid-template-columns:minmax(0,1fr)}}

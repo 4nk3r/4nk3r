@@ -10,7 +10,7 @@
   K.lang = store.get('lang', 'ru');
   K.T = (x) => (typeof x === 'function' ? K.T(x(K.V)) : x == null ? '' : typeof x === 'object' ? x[K.lang] ?? x.de : String(x));
   K.L = (de, ru) => (K.lang === 'ru' ? ru : de);
-  K.fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d).replace('-', '−').replace('.', ',') : '–');
+  K.fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d).replace(/^-(?=[0.]*$)/, '').replace('-', '−').replace('.', ',') : '–');
   K.$ = (s, r = document) => r.querySelector(s);
   K.$$ = (s, r = document) => [...r.querySelectorAll(s)];
 
