@@ -420,10 +420,11 @@
     /** Injektor-Rücklaufmenge in ml nach Prüflauf */
     leakoff(k) { return this.P.railLeak[this.injAt[k - 1]] ? 78 : 14 + (k * 7) % 5; }
     /** Bremskraft in kN je Rad: VL, VR, HL, HR. foot = Pedalkraft N, hand = 0..1 */
-    brakes(foot, hand) {
+    /** Bremskraft je Rad in kN. Auf dem Prüfstand endet sie am Schlupf der Rollen, auf der Straße (strasse) erst an der Haftung des Reifens */
+    brakes(foot, hand, strasse) {
       const p = foot < 15 ? 0 : (foot - 15) * 0.27, pr = p < 35 ? p : 35 + (p - 35) * 0.45, s = this.V.mass / 1395, f = (d, r, x) => x * 1e5 * Math.PI / 4 * d * d * 2 * 0.38 * r / 0.305 / 1000 * s;
       const F = [f(0.054, 0.118, p), f(0.054, 0.118, p) * 0.97, f(0.038, 0.112, pr) + hand * 1.55 * s, f(0.038, 0.112, pr) * 0.98 + hand * 1.5 * s], r0 = this.V.drive === 'awd' ? 0.12 : 0.06;
-      return F.map((x, i) => Math.min(x * this.P.brk[i] + r0 + this.P.drag[i], [4.4, 4.4, 2.6, 2.6][i] * s));
+      return F.map((x, i) => Math.min(x * this.P.brk[i] + r0 + this.P.drag[i], strasse ? 99 : [4.4, 4.4, 2.6, 2.6][i] * s));
     }
     get mass() { return this.V.mass; }
   }
