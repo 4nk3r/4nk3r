@@ -5,7 +5,7 @@
   /** Lautstärke im Verhältnis zueinander; die Aufnahmen selbst sind auf gleichen Spitzenwert gebracht */
   const VOL = { tuer_auf: 0.4, tuer_zu: 0.6, tuer_innen: 0.6, zentral: 0.5, schluessel: 0.6, gurt: 0.35, handbremse: 0.7, handbremse_los: 0.4, haube_auf: 0.5, haube_zu: 0.6, relais: 0.3, blinker: 0.22, geblaese: 0.7, luefter: 0.7, luefter_an: 0.4, rollen: 1, rollen_stadt: 1, kies: 0.5, stoss: 0.5, stoss2: 0.5,
     bremse: 0.8, reifen: 0.9, quietsch: 0.5, schleifen: 0.8, knacken: 0.55, schlag: 0.8, ratsche: 0.5, ratsche4: 0.5, schlagschrauber: 0.9, schlagschrauber5: 0.8, buehne: 0.35, knack: 0.5, metall: 0.4, stecker_an: 0.45, stecker_ab: 0.5, dreh: 0.3, tipp: 0.14, piep: 0.2, stift: 0.25, funke: 0.9, freiton: 0.15,
-    luft: 0.5, druck_ab: 0.4, messpumpe: 0.35, rollenstand: 0.4, halle: 0.11, werkzeug: 0.35, gluckern: 0.8, papier: 0.25, schrauben: 0.35, servo: 0.35 };
+    luft: 0.5, druck_ab: 0.4, messpumpe: 0.35, rollenstand: 0.4, halle: 0.11, werkzeug: 0.35, gluckern: 0.8, papier: 0.25, schrauben: 0.35, servo: 0.35, hupe: 0.5, regen: 0.35, stadt: 0.4 };
   const S = K.Sfx = {
     VOL, buf: {}, st: 0, L: {}, w: {}, wait: [],
     /** Daten beim ersten Ton laden und entpacken */

@@ -36,8 +36,10 @@ def geo(c):
     belt = lambda x: c['belt'][0] + (c['belt'][1] - c['belt'][0]) * sm((x - c['hood']) / (c['rw'][1] - c['hood']))
     return W, belt, lambda x: cr(c['top'], x)
 
+NET = [420, 84]  # Netzfeinheit längs, quer; die Stadt nutzt eine grobe Fassung
+CAP = [8]  # Ringe der Kappen vorn und hinten
 def shell(c, m):
-    W, belt, top = geo(c); L, B, bx = c['L'], c['B'] / 2, c['box']; nx, nv = 420, 84; bm = bmesh.new(); R = []; zb = 2.0; e = 5 - 2 * (1 - bx)
+    W, belt, top = geo(c); L, B, bx = c['L'], c['B'] / 2, c['box']; nx, nv = NET; bm = bmesh.new(); R = []; zb = 2.0; e = 5 - 2 * (1 - bx)
     for i in range(nx + 1):
         u = i / nx; x = L * (0.5 - 0.5 * math.cos(math.pi * u)) * 0.8 + L * u * 0.2; w = W(x); zt = top(x); zs = min(belt(x), zt - 0.12 - 0.25 * (1 - bx)); gh = sm((zt - belt(x)) / 1.6); wr = w * (0.70 + 0.05 * bx)
         lo = zb + 0.5 * sm(1 - x / 3.0) + 0.6 * sm(1 - (L - x) / 3.5); row = []
@@ -59,8 +61,8 @@ def shell(c, m):
         for j in range(n): k = (j + 1) % n; bm.faces.new((V[i][j], V[i][k], V[i + 1][k], V[i + 1][j]))
     for k in (0, nx):  # Front und Heck: gewölbte Kappe
         row = V[k]; s = -1 if k == 0 else 1; prev = row; cx = row[0].co.x; zc = (row[0].co.z + top(cx)) / 2
-        for q in range(1, 9):
-            f = 1 - q / 8; cur = [bm.verts.new((cx + s * (0.28 + 0.75 * (1 - bx)) * (1 - f ** 2) * (1.0 if v.co.z < 8 else 0.9), v.co.y * f, zc + (v.co.z - zc) * f)) for v in row]
+        for q in range(1, CAP[0] + 1):
+            f = 1 - q / CAP[0]; cur = [bm.verts.new((cx + s * (0.28 + 0.75 * (1 - bx)) * (1 - f ** 2) * (1.0 if v.co.z < 8 else 0.9), v.co.y * f, zc + (v.co.z - zc) * f)) for v in row]
             for j in range(n):
                 g = (j + 1) % n
                 try: bm.faces.new((prev[j], cur[j], cur[g], prev[g]) if k == 0 else (prev[j], prev[g], cur[g], cur[j]))

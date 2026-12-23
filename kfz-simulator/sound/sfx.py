@@ -45,6 +45,8 @@ add('stecker_an', shot(ld(265755, .4, .529), .002, .02), 265755); z = ld(131218)
 add('werkzeug', shot(ld(160076, .1, 1.3)), 160076); add('gluckern', shot(ld(106098, .1, 5.0), .01, .3), 106098); add('papier', shot(ld(426224, 1.1, 3.05), .01, .1), 426224); add('schrauben', shot(ld(81098, .04, 1.4), .01, .1), 81098); add('servo', shot(denoise(ld(18725, .08, .98), ld(18725, .0, .09))), 18725)
 add('piep', shot(denoise(ld(136694, .012, .16), ld(136694, .22, .33)), .002, .04, .6), 136694); add('stift', shot(ld(257807, .2, 2.7)), 257807); add('funke', shot(ld(396240, .74, 1.12), .001, .08), 396240); add('freiton', shot(ld(266891), .01, .02, .5), 266891)
 add('luft', loop(ld(211096, .2, 4.9), 4), 211096); add('druck_ab', shot(ld(390188, 5.6, 9.2), .002, .9), 390188); add('messpumpe', loop(ld(426818, 2, 7.4), 4.5), 426818); add('rollenstand', loop(ld(386132, 1.0, 2.95), 1.5, xf=.4), 386132); add('halle', loop(flt(ld(266626, 0, 13.6), 60), 12.4, xf=1.1), 266626)
+# Stadt
+add('hupe', shot(ld(164626, .8, 1.45), .003, .25), 164626); add('regen', loop(ld(369492, 1, 13.5), 11, xf=1), 369492); add('stadt', loop(flt(ld(176652, 13, 25.5), 50), 10.5, xf=1.5), 176652)
 for n, x in S.items(): sf.write(f'{OUT}/{n}.wav', np.clip(x, -1, 1), FS)
 print(len(S), 'Geraeusche,', round(sum(map(len, S.values())) / FS, 1), 's')
 # Zutaten der Motorrechnung (js/sound.js): 24 kHz, mu-law
@@ -53,7 +55,7 @@ def kern(x, sec, xf=.3): y = loop(resample_poly(x, 80, 147), sec * 24000 / FS, .
 AIR = {'pu': kern(flt(ld(394731, 2, 6), 90, 5000), 2.4), 'zi': kern(flt(ld(415287, 1.2, 5.6), 700), 2.4), 'ai': kern(ld(431817, 8, 13), 2.4), 'ma': kern(flt(ld(81098, .25, 1.05), 150), .5, .2)}
 for n, i in (('pu', 394731), ('zi', 415287), ('ai', 431817), ('ma', 81098)): Q['motor_' + n] = [str(i)]
 if len(sys.argv) > 4:
-    root = sys.argv[4]; M = json.load(open(META)); L = ['geblaese', 'luefter', 'rollen', 'rollen_stadt', 'kies', 'bremse', 'reifen', 'schleifen', 'luft', 'messpumpe', 'rollenstand', 'halle']; D = {}
+    root = sys.argv[4]; M = json.load(open(META)); L = ['geblaese', 'luefter', 'rollen', 'rollen_stadt', 'kies', 'bremse', 'reifen', 'schleifen', 'luft', 'messpumpe', 'rollenstand', 'halle', 'regen', 'stadt']; D = {}
     for n, x in S.items(): br = '48k' if n in L else '64k'; D[n] = base64.b64encode(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{OUT}/{n}.wav', '-ac', '1', '-ar', '44100', '-b:a', br, '-map_metadata', '-1', '-f', 'mp3', '-'], capture_output=True, check=True).stdout).decode()
     J = {n: round((len(S[n]) - 2 * int(.1 * FS)) / FS, 5) for n in L}; ids = sorted({i for q in Q.values() for i in q}); SRCS = [dict(t=M[i][2].strip()[:70], by=M[i][4], lic='CC0 1.0' if M[i][3] == '0' else 'CC BY 3.0', u=f'https://freesound.org/s/{i}/', use=', '.join(n for n in Q if i in Q[n])) for i in ids]
     open(root + '/js/sfx_daten.js', 'w').write('/* erzeugt von sound/sfx.py: echte Aufnahmen (Freesound über FSD50K, CC0 und CC BY), MP3 Base64 */\nKFZ.SFXDATA = {\n' + ',\n'.join(f'{n}:"{d}"' for n, d in D.items()) + '\n};\n'); open(root + '/js/sfx_quellen.js', 'w').write('/* erzeugt von sound/sfx.py */\nObject.assign(globalThis.KFZ.BANK, ' + json.dumps(AIR) + ');\nglobalThis.KFZ.SFXLOOP = ' + json.dumps(J) + ';\nglobalThis.KFZ.SFXQ = ' + json.dumps(SRCS, ensure_ascii=False, indent=0) + ';\n'); print(sum(map(len, D.values())) // 1024, 'KB')

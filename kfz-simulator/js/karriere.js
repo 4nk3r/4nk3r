@@ -198,6 +198,10 @@
     scrap(id) { const c = this.s.cars.find((x) => x.id === id); if (!c) return; const e = Math.round((c.st === 'def' ? c.eur : c.val) * 0.6 / 10) * 10; this.book(t('Verkauf an Händler: ' + K.VEHICLES[c.veh].n, 'Продажа перекупу: ' + K.VEHICLES[c.veh].n), e, 'kfz'); this.s.cars = this.s.cars.filter((x) => x !== c); if (this.s.cur?.id === id) this.s.cur = null; }
     sold(c) { this.book(t('Verkauf ' + K.VEHICLES[c.veh].n, 'Продажа: ' + K.VEHICLES[c.veh].n), c.ask, 'kfz'); this.s.yr += c.ask; c.st = 'gone'; this.s.stat.sold++; this.say(t(`${K.VEHICLES[c.veh].n} verkauft für ${c.ask} €.`, `${K.VEHICLES[c.veh].n} продан за ${c.ask} €.`)); }
 
+    /* ----- Fahrten in der Stadt ----- */
+    holen(id, err = 0) { const o = this.s.offers.find((x) => x.id === id); if (!o) return; o.geholt = 1; o.until += 3; this.book(t('Hol- und Bringservice', 'Доставка машины клиента'), 25, 'kunde'); this.s.ruf = clamp(this.s.ruf + (err ? -0.02 : 0.04), 1, 5); this.gain(err ? 8 : 15); this.spend(3); this.check(); }
+    kurier(err = 0) { this.book(t('Teilefahrt', 'Доставка запчастей'), 18, 'kunde'); this.gain(err ? 5 : 10); this.spend(4); this.check(); }
+
     /* ----- Erfahrung, Prüfungen, Auszeichnungen ----- */
     gain(xp) { this.s.xp += xp; }
     /** Was fehlt zum nächsten Rang */
