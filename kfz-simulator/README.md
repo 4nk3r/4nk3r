@@ -103,6 +103,8 @@ Quelle: Google Open Images (Originale auf Flickr), Lizenz CC BY 2.0. Urheber und
 
 `js/sound.js` spielt echte Aufnahmen (`js/sounds.js`) starr zur Kurbelwelle des Fahrzeugmodells ab: Drehzahl, Last, Zylinderzahl, Aussetzer und Kompression kommen aus dem Modell, dazu Falschluft, Ladeluftverlust und Kraftstoffpumpe. Der Hörort folgt der Ansicht. Quellen: Freesound über FSD50K, nur CC0 und CC BY, Nachweis in der Anwendung unter Lernstand und in `sound/quellen.json`. Aufbereitung: `sound/bank.py`, danach `sound/pack.py` (Aufnahmen als `sound/w/<Nummer>.wav` ablegen). Prüfung: `test/sound.test.js`.
 
+`js/sfx.js` vertont alles Übrige mit 51 Aufnahmen: Schlüssel, Relais, Stecker, Sicherungen, Türen, Hebebühne, Drehschalter und Prüfton des Multimeters, Druckluft, Nebelmaschine, Ratsche, Drehmomentschlüssel, Schlagschrauber, Gebläse, Lüfter, Abrollen, Kies, Reifen, Bremse und Werkstattumgebung. Einzeltöne hängen an Zustandswechseln des Fahrzeugmodells, Dauergeräusche werden je Takt angefordert. `js/sfx_daten.js` wird erst beim ersten Ton geladen. Erzeugen: `python3 sound/sfx.py <Ordner mit WAV> sound/sfx_quellen.json <Zwischenordner> .`; Titel, Urheber und Lizenz je Aufnahme stehen in `sound/sfx_quellen.json` und im Lernstand. Berechnet bleiben: Pfeifton des Turboladers; Abrollgeräusch aus dem gemessenen Spektrum zweier Innenraumaufnahmen, damit der Motor der Aufnahme nicht mitläuft.
+
 Die Sprechertexte der Lehrfilme stehen in `voice/texte.json`. Vertont mit Qwen3-TTS (Apache 2.0), die Stimmen sind frei entworfen und gehören keiner realen Person. `voice/build_voice.py` verpackt die Aufnahmen nach `js/voice/`.
 
 ## Bilder mit Gemini

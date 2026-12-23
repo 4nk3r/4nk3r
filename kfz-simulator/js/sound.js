@@ -12,7 +12,7 @@
   };
   /* Hörort: Anteil Motorraum, Auspuff, Anlasser, Zischen, Turbo, Pumpe; lp Tiefpass der Karosserie */
   const EAR = { m: [0.95, 0.3, 1, 1, 1, 0.7, 1], u: [0.25, 1.15, 0.55, 0.5, 0.5, 1, 1], i: [0.6, 0.55, 0.6, 0.2, 0.3, 0.6, 0.16] };
-  const db = (x) => Math.pow(10, x / 20), dec = {};
+  const db = (x) => Math.pow(10, x / 20), dec = {}, Kai = 1.4, Kzi = 2.5, Kpu = 0.04, Kge = 0.07;
   /** Aufnahme entpacken: mu-law nach Gleitkomma */
   const bank = (f, i) => dec[f + i] || (dec[f + i] = (() => { const q = i < 0 ? { d: K.BANK[f] } : K.BANK[f][i], b = atob(q.d), z = new Float32Array(b.length); for (let k = 0; k < z.length; k++) { const y = b.charCodeAt(k) / 127.5 - 1; z[k] = Math.sign(y) * (Math.pow(256, Math.abs(y)) - 1) / 255; } return { ...q, z }; })());
 
@@ -31,8 +31,10 @@
       const q = (this.q = TONE[v.id] || TONE.astra); this.v = v; this.fs = fs; this.r = seed; this.n = v.cyl; const rnd = () => this.rnd();
       const set = (L) => L.map(([f, i]) => ({ f: bank(f, i).f, h: new Head(bank(f, i), rnd), w: 0 })); this.mset = set(q.m); this.uset = set(q.u); this.cr = new Head(bank('cr', 0), rnd);
       this.P = 0; this.rpm = 0; this.fire = this.load = this.suck = this.boost = this.hiss = this.exl = this.crank = this.pump = this.gen = 0; this.ear = [...EAR.m]; this.flare = 0; this.was = false; this.k = 0; this.amp = 1; this.miss = 0; this.bump = 0; this.wob = 0; this.drift = 0;
-      this.l1 = this.h1 = this.l2 = this.h2 = this.hp = this.hx = this.n1 = this.n2 = this.n3 = this.n4 = this.p1 = this.p2 = this.cab = this.cab2 = this.dc = this.dx = this.tn = this.gn = this.pn = this.lp = 0; this.gl = db(q.lo) - 1; this.gh = db(q.hi) - 1;
+      this.l1 = this.h1 = this.l2 = this.h2 = this.n1 = this.n2 = this.cab = this.cab2 = this.dc = this.dx = this.tn = this.lp = 0; this.gl = db(q.lo) - 1; this.gh = db(q.hi) - 1; this.air = { zi: 0, ai: 0, pu: 0, ma: 0 }; this.az = {}; for (const k in this.air) this.az[k] = bank(k, -1).z;
     }
+    /** Nächster Wert einer Schleife: zi Zischen, ai Luftstrom, pu Pumpe, ma elektrische Maschine; v Abspielgeschwindigkeit */
+    tape(k, v) { const z = this.az[k], p = this.air[k], i = p | 0, a = z[i], b = z[i + 1 === z.length ? 0 : i + 1]; let q = p + v * FS / this.fs; if (q >= z.length) q -= z.length; this.air[k] = q; return a + (b - a) * (p - i); }
     rnd() { this.r = (this.r * 1664525 + 1013904223) >>> 0; return this.r / 4294967296; }
     /* Zwei benachbarte Schichten nach Zündfrequenz überblenden */
     weigh(S, f) { let i = 0; while (i < S.length - 2 && f > S[i + 1].f) i++; const t = Math.min(1, Math.max(0, Math.log(f / S[i].f) / Math.log(S[i + 1].f / S[i].f))), e = t * t * (3 - 2 * t); S.forEach((l, k) => { l.g = k === i ? Math.sqrt(1 - e) : k === i + 1 ? Math.sqrt(e) : 0; }); }
@@ -42,7 +44,7 @@
       if (s.running && !this.was) this.flare = 1; this.was = s.running;
       const T = { rpm: s.rpm, fire: s.running ? 1 : 0, load: s.running ? Math.min(1.1, Math.max(0, s.torque / v.nm)) : 0, suck: s.running ? Math.min(1, s.map / P0) * s.rpm / 3000 : 0, boost: v.boost && s.running ? Math.max(0, s.map - P0) / 100 : 0,
         hiss: s.running ? Math.sqrt(s.leak || 0) * Math.max(0, P0 - s.map) / 70 * 0.12 + (s.map > P0 + 3 ? Math.sqrt(s.boostLeak || 0) * Math.sqrt((s.map - P0) / 60) * 0.055 : 0) : 0, exl: s.running ? (s.exLeak || 0) * 9 : 0, crank: s.key === 2 && !s.running && s.rpm > 5 ? 1 : 0, pump: s.pump ? 1 : 0, gen: s.genBad && s.running ? 1 : 0 };
-      const f = Math.max(8, this.rpm * N / 120 * q.bias); this.weigh(this.mset, f); this.weigh(this.uset, f); const all = [...this.mset, ...this.uset], ka = 1 - Math.exp(-1 / (0.05 * fs)), kl = 1 - Math.exp(-TAU * 160 / fs), kh = 1 - Math.exp(-TAU * 2200 / fs), k1 = 1 - Math.exp(-TAU * 900 / fs), k2 = 1 - Math.exp(-TAU * 260 / fs), kp = 1 - Math.exp(-TAU * 520 / fs), fd = Math.exp(-1 / (0.4 * fs));
+      const f = Math.max(8, this.rpm * N / 120 * q.bias); this.weigh(this.mset, f); this.weigh(this.uset, f); const all = [...this.mset, ...this.uset], ka = 1 - Math.exp(-1 / (0.05 * fs)), kl = 1 - Math.exp(-TAU * 160 / fs), kh = 1 - Math.exp(-TAU * 2200 / fs), k1 = 1 - Math.exp(-TAU * 900 / fs), k2 = 1 - Math.exp(-TAU * 260 / fs), fd = Math.exp(-1 / (0.4 * fs));
       for (let i = 0; i < n; i++) {
         for (const k in T) this[k] += (T[k] - this[k]) * a; for (let k = 0; k < 7; k++) this.ear[k] += (ear[k] - this.ear[k]) * a * 0.3;
         const nz = this.rnd() * 2 - 1; this.flare *= fd; this.drift += (nz * 0.35 - this.drift) * 0.0004;
@@ -58,11 +60,10 @@
         /* Anlasser: Aufnahme eines drehenden, nicht anspringenden Motors */
         let st = 0; if (this.crank > 0.004) { st = this.cr.read(this.P) * this.crank * Math.min(1, this.rpm / 90) * (0.55 + 0.45 * cp) * (0.62 + 0.62 * w * cp); this.l2 += (st - this.l2) * k2; this.h2 += (st - this.h2) * kh; st = st * 1.1 + this.l2 * 0.35 + (st - this.h2) * 1.3 * Math.min(1, 200 / Math.max(120, this.rpm)); }
         /* Ansaugung, Leck, Turbo, Pumpe, defekte Generatordiode */
-        this.n1 += (nz - this.n1) * k1; this.n2 += (this.n1 - this.n2) * k2; const inn = (this.n1 - this.n2) * this.suck * q.ein * (0.25 + this.load) * (0.7 + 0.3 * Math.cos(TAU * d)) * 0.11;
-        this.hp = 0.86 * (this.hp + nz - this.hx); this.hx = nz; const hi = this.hp * this.hiss + this.exl * nz * w * w * 0.05;
-        this.tn += (3400 + 4200 * Math.min(1.2, this.boost)) / fs; if (this.tn > 1) this.tn -= 1; const tu = Math.pow(Math.min(1.2, this.boost), 1.3) * (Math.sin(this.tn * TAU) * 0.0035 + (this.n1 - this.n2) * 0.05);
-        this.p1 += (nz - this.p1) * kp; this.p2 += (this.p1 - this.p2) * kp * 0.5; this.pn += 212 * (1 + this.drift * 3) / fs; if (this.pn > 1) this.pn -= 1; const pu = this.pump * ((this.p1 - this.p2) * 0.05 + (this.pn < 0.5 ? this.pn : 1 - this.pn) * 0.012 - 0.003);
-        this.gn += this.rpm / 60 * 2.6 * 6 / fs; if (this.gn > 1) this.gn -= 1; const ge = this.gen * (Math.sin(this.gn * TAU) * 0.018 + Math.sin(this.gn * 3 * TAU) * 0.006);
+        const ai = this.suck > 0.001 || this.boost > 0.001 ? this.tape('ai', 0.7 + rpm / 5000) * Kai : 0; this.n1 += (ai - this.n1) * k1; this.n2 += (this.n1 - this.n2) * k2; const inn = (this.n1 - this.n2) * this.suck * q.ein * (0.25 + this.load) * (0.7 + 0.3 * Math.cos(TAU * d)) * 0.11;
+        const zi = this.hiss > 1e-4 || this.exl > 1e-4 ? this.tape('zi', 1) : 0, hi = zi * Kzi * this.hiss + this.exl * zi * w * w * 0.145;
+        this.tn += (3400 + 4200 * Math.min(1.2, this.boost)) / fs; if (this.tn > 1) this.tn -= 1; const tu = Math.pow(Math.min(1.2, this.boost), 1.3) * (Math.sin(this.tn * TAU) * 0.0035 * (0.4 + 5 * Math.abs(ai) / Kai) + (this.n1 - this.n2) * 0.05);
+        const pu = this.pump > 0.001 ? this.pump * this.tape('pu', 1 + this.drift * 2) * Kpu : 0, ge = this.gen > 0.001 ? this.gen * this.tape('ma', 0.35 + this.rpm / 2200) * Kge : 0;
         let z = e + st * E[2] * 0.72 + (inn + ge) * E[0] + hi * E[3] + tu * E[4] + pu * E[5]; this.cab += (z - this.cab) * E[6]; this.cab2 += (this.cab - this.cab2) * E[6]; z = this.cab2;
         const o = 0.997 * (this.dc + z - this.dx); this.dx = z; this.dc = o; out[i] = Math.tanh(o * 1.5) * 0.9;
       }
@@ -77,7 +78,7 @@
   K.Sound = {
     ctx: null, on: true, vol: 0.6, next: 0, syn: null, car: null, key: 0,
     /** Muss aus einer Bedienung heraus aufgerufen werden, sonst verweigert der Browser die Wiedergabe */
-    unlock() { try { if (!this.ctx) { this.ctx = new (G.AudioContext || G.webkitAudioContext)(); this.gain = this.ctx.createGain(); this.gain.gain.value = this.on ? this.vol : 0; this.gain.connect(this.ctx.destination); } if (this.ctx.state === 'suspended') this.ctx.resume(); } catch { this.ctx = null; } return this.ctx; },
+    unlock() { try { if (!this.ctx) { this.ctx = new (G.AudioContext || G.webkitAudioContext)(); this.gain = this.ctx.createGain(); this.gain.gain.value = this.on ? this.vol : 0; /* Begrenzer: viele laute Geräusche zusammen dürfen nicht übersteuern */ const q = this.ctx.createDynamicsCompressor(); q.threshold.value = -8; q.knee.value = 6; q.ratio.value = 14; q.attack.value = 0.002; q.release.value = 0.12; this.gain.connect(q); q.connect(this.ctx.destination); } if (this.ctx.state === 'suspended') this.ctx.resume(); } catch { this.ctx = null; } return this.ctx; },
     set(on, vol) { this.on = on; this.vol = vol; if (this.gain) this.gain.gain.setTargetAtTime(on ? vol : 0, this.ctx.currentTime, 0.03); },
     /** Motor leiser, solange der Sprecher redet */
     duck(q) { if (this.gain) this.gain.gain.setTargetAtTime(this.on ? this.vol * (q ? 0.12 : 1) : 0, this.ctx.currentTime, 0.08); },
@@ -87,7 +88,7 @@
     feed(car, view) {
       const c = this.ctx; if (!c || !this.on || c.state !== 'running') return; if (!car) { this.car = null; return; }
       if (car !== this.car) { this.car = car; this.syn = new Synth(car.V, c.sampleRate); this.key = car.key; this.next = 0; }
-      if (car.key !== this.key) { if (car.key === 2 && car.uBat > 6) this.engage(); this.key = car.key; }
+      if (car.key !== this.key) { this.arm = car.key === 2 ? 12 : 0; this.key = car.key; } if (this.arm > 0 && this.arm-- && car.rpm > 4) { this.arm = 0; if (!car.running || car.runT < 0.3) this.engage(); }
       const s = K.soundState(car, view); if (s.rpm < 3 && this.syn.rpm < 3 && !s.pump) { this.next = 0; return; }
       if (this.next < c.currentTime + 0.01) this.next = c.currentTime + 0.04;
       while (this.next < c.currentTime + 0.24) { const n = Math.round(c.sampleRate * 0.05), b = c.createBuffer(1, n, c.sampleRate); b.copyToChannel(this.syn.render(n, s), 0); const q = c.createBufferSource(); q.buffer = b; q.connect(this.gain); q.start(this.next); this.next += n / c.sampleRate; }

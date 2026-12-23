@@ -43,13 +43,20 @@
     if (R.x >= LEN - 25 && r.v < 0.3 || R.x >= LEN) R.done = true;
   };
 
-  /* ================= Geräusche: Abrollen, Wind, Bremse, Knacken ================= */
-  const Snd = { n: null, start() { const S = K.Sound, c = S.ctx; if (!c || this.n) return; const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); let z = 0; for (let i = 0; i < d.length; i++) { z = z * 0.96 + (Math.random() * 2 - 1) * 0.28; d[i] = z; } const mk = (type, f, q) => { const s = c.createBufferSource(), F = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; F.type = type; F.frequency.value = f; F.Q.value = q; g.gain.value = 0; s.connect(F); F.connect(g); g.connect(S.gain); s.start(); return { s, F, g: g.gain }; }; this.n = { roll: mk('lowpass', 300, 0.5), wind: mk('bandpass', 900, 0.4), brake: mk('bandpass', 3100, 9) }; },
-    set(k, brk, grind, muf) { const n = this.n, c = K.Sound.ctx; if (!n) return; const at = c.currentTime, S = (p, v) => p.setTargetAtTime(v, at, 0.12); S(n.roll.g, Math.min(0.55, k / 160)); S(n.roll.F.frequency, 140 + k * 4); S(n.wind.g, Math.min(0.5, (k / 130) ** 2 * 0.4)); S(n.wind.F.frequency, 500 + k * 7); S(n.brake.g, brk > 0.1 && k > 4 ? (grind ? 0.9 : 0.015) * Math.min(1, brk * 1.5) : 0); void muf; },
-    click(f = 1700, v = 0.5) { const S = K.Sound, c = S.ctx; if (!c || !S.on) return; const o = c.createBufferSource(), b = c.createBuffer(1, 1800, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < 1800; i++) d[i] = (Math.sin(i * f * 6.283 / c.sampleRate) + (Math.random() - 0.5)) * Math.exp(-i / 160) * v; o.buffer = b; o.connect(S.gain); o.start(); },
-    stop() { if (this.n) { for (const k in this.n) { try { this.n[k].s.stop(); } catch { /* – */ } } this.n = null; } } };
+  /* ================= Geräusche: Abrollen, Wind, Reifen, Bremse, Schläge ================= */
+  const Snd = {
+    /** Dauergeräusche folgen dem Fahrzustand, Einzeltöne den Beobachtungen */
+    tick(R, c, r, k, s) {
+      const X = K.Sfx, q = Math.min(1, k / 100), hof = s.env === 'werk', wet = (r.brk > 0.1 && k > 4 ? Math.min(1, r.brk * 1.5) : 0); if (!X) return;
+      if (k > 1) { if (hof) X.want('kies', Math.min(1, k / 20), 0.8 + k / 100, 3500); X.want('rollen_stadt', Math.min(1.1, (k / 60) ** 1.2) * (1 - 0.6 * q) * (hof ? 0.4 : 1), 0.75 + k / 160); X.want('rollen', 1.3 * (k / 130) ** 1.7, 0.72 + k / 330); }
+      if (R.obs.has('grind') && wet) X.want('schleifen', 0.9 * wet, 0.55 + k / 160, 3800); else if (wet && k < 25) X.want('bremse', 0.05 * wet, 0.8);
+      if (r.lock && k > 4) { if (!r.abs && !this.lk) X.play('quietsch'); this.lk = 1; r.abs ? X.want('bremse', 0.35, 0.8 + k / 400) : X.want('reifen', 1, 0.8 + k / 300); } else if (r.a < -6 && k > 5) X.want('reifen', Math.min(0.5, (-r.a - 6) / 6), 0.75 + k / 300); if (!r.lock) this.lk = 0; if (R.click && k > 4 && (this.ck = (this.ck || 0) + k / 40) > 1) { this.ck = 0; X.play('knacken'); }
+      if (R.kick > 0.8 && !this.kk) { this.kk = 1; X.play('schlag'); } else if (R.kick < 0.2) this.kk = 0; if (r.abs) X.play('stoss2', { rate: 1.6, v: 0.9, len: 0.12 });
+      if (k > 25 && Math.random() < k / 9000) X.play(Math.random() < 0.5 ? 'stoss' : 'stoss2', { v: 0.3 + k / 260 }); const nx = SEG.find((z) => z.x > R.x && z.x < R.x + 90 && (z.sign === 'auf' || z.sign === 'ab' || z.task === 'kurve' || z.task === 'ziel')); if (nx && this.bl !== nx.x) { this.bl = nx.x; X.play('blinker'); }
+    },
+    stop() { this.bl = this.ck = this.kk = 0; } };
 
-  K.toolClick = () => Snd.click(2600, 0.7);
+  K.toolClick = () => K.sfx?.('knack');
 
   /* ================= Bild ================= */
   const IMG = {}, img = (n) => { if (!IMG[n]) { IMG[n] = new Image(); IMG[n].src = `img/r/${n}.webp`; } return IMG[n]; }, ok = (i) => i && i.complete && i.naturalWidth;
@@ -89,10 +96,10 @@
   const Road = K.Road = {
     R: null,
     mount(app, st) {
-      const S = app.S, c = S.car; if (!this.R) { this.R = newRun(); c.startRoad(); } const R = this.R; R.now = performance.now(); Snd.start();
+      const S = app.S, c = S.car; if (!this.R) { this.R = newRun(); c.startRoad(); } const R = this.R; R.now = performance.now(); K.Sound.unlock();
       st.innerHTML = `<div class="rd"><canvas id="rd-cv" width="1280" height="720" aria-label="${L('Blick aus dem Fahrzeug', 'Вид из автомобиля')}"></canvas><div class="rdh"><p id="rd-t"></p><div id="rd-l"></div></div><div class="rdm" id="rd-m" aria-live="polite"></div><div class="rdp"><button type="button" id="rd-b" class="brk"><b>${L('Bremse', 'Тормоз')}</b><small>${L('oben drücken: stärker', 'выше: сильнее')}</small></button><div class="rdi"><b id="rd-v"></b><span id="rd-g"></span></div><button type="button" id="rd-a" class="acc"><b>${L('Gas', 'Газ')}</b><small>${L('oben drücken: stärker', 'выше: сильнее')}</small></button></div></div>`;
       const cv = $('#rd-cv'), size = () => { const r = cv.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); if (r.width) { cv.width = Math.min(1600, Math.round(r.width * d)); cv.height = Math.round(cv.width * r.height / r.width); } }; size(); this.size = size; addEventListener('resize', size);
-      const hold = (id, k) => { const b = $(id); const lv = (e) => { const r = b.getBoundingClientRect(); this.k[k] = clamp(1.12 - (e.clientY - r.top) / r.height, 0.22, 1); b.style.setProperty('--f', this.k[k]); }; b.onpointermove = (e) => { if (this.k[k]) lv(e); }; b.onpointerdown = (e) => { b.setPointerCapture?.(e.pointerId); lv(e); b.classList.add('on'); K.Sound.unlock(); Snd.start(); }; b.onpointerup = b.onpointercancel = () => { this.k[k] = 0; b.style.setProperty('--f', 0); b.classList.remove('on'); }; b.oncontextmenu = (e) => e.preventDefault(); b.onkeydown = (e) => { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); this.k[k] = 1; } }; b.onkeyup = () => { this.k[k] = 0; }; }; hold('#rd-a', 'a'); hold('#rd-b', 'b');
+      const hold = (id, k) => { const b = $(id); const lv = (e) => { const r = b.getBoundingClientRect(); this.k[k] = clamp(1.12 - (e.clientY - r.top) / r.height, 0.22, 1); b.style.setProperty('--f', this.k[k]); }; b.onpointermove = (e) => { if (this.k[k]) lv(e); }; b.onpointerdown = (e) => { b.setPointerCapture?.(e.pointerId); lv(e); b.classList.add('on'); K.Sound.unlock(); }; b.onpointerup = b.onpointercancel = () => { this.k[k] = 0; b.style.setProperty('--f', 0); b.classList.remove('on'); }; b.oncontextmenu = (e) => e.preventDefault(); b.onkeydown = (e) => { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); this.k[k] = 1; } }; b.onkeyup = () => { this.k[k] = 0; }; }; hold('#rd-a', 'a'); hold('#rd-b', 'b');
       if (!this.kd) { this.kd = (e) => { const q = { ArrowUp: 'a', w: 'a', ArrowDown: 'b', s: 'b' }[e.key]; if (!q || !this.R || app.S?.view !== 'road' || e.target.matches?.('input,select,textarea')) return; e.preventDefault(); this.k[q] = e.type === 'keydown' ? 1 : 0; }; addEventListener('keydown', this.kd); addEventListener('keyup', this.kd); }
       const loop = () => { if (!$('#rd-cv') || app.S?.view !== 'road' || !this.R) return; draw(cv, this.R, c); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
     },
@@ -103,7 +110,7 @@
       const R = this.R, c = app.S.car, r = c.road; if (!R || !r) return; R.now = performance.now(); const s = segAt(R.x), k = r.v * 3.6, put = (id, h) => { const e = $(id); if (e && e._h !== h) e.innerHTML = e._h = h; }, nx = SEG.find((q) => q.x > R.x && q.x < R.x + 120 && q.task), tk = s.task && !(s.task === 'ampel' && R.light === 'green') ? s : nx;
       put('#rd-t', tk ? `<b>${tk === s ? '' : L('Gleich: ', 'Скоро: ')}</b>${T(TASK[tk.task])}` : L('Der Straße folgen, auf Geräusche und Anzeigen achten.', 'Следуйте по дороге, обращайте внимание на звуки и приборы.')); put('#rd-l', `<i class="lim">${s.v}</i>${lamps(c)}`); put('#rd-v', fmt(k, 0) + ' km/h'); put('#rd-g', `${L('Gang', 'Передача')} ${r.g + 1} · ${fmt(R.x / 1000, 1)} / ${fmt(LEN / 1000, 1)} km`);
       const O = [...R.obs.keys()]; if (O.length > this.seen) { const m = $('#rd-m'); for (const q of O.slice(this.seen)) if (m) { m.insertAdjacentHTML('beforeend', `<p>${T(OBS[q])}</p>`); while (m.children.length > 2) m.firstChild.remove(); const e = m.lastChild; setTimeout(() => e.remove(), 6500); } this.seen = O.length; }
-      Snd.set(k, r.brk, R.obs.has('grind'), 0); if (R.click && k > 4 && (this.ck = (this.ck || 0) + k / 40) > 1) { this.ck = 0; Snd.click(); } if (R.kick > 0.8 && !this.kk) { this.kk = 1; Snd.click(210, 1.2); } else if (R.kick < 0.2) this.kk = 0; if (r.abs) Snd.click(420, 0.35); if (R.done) this.end(app);
+      Snd.tick(R, c, r, k, s); if (R.done) this.end(app);
     },
     end(app) { const R = this.R, c = app.S.car; if (!R) return; Snd.stop(); removeEventListener('resize', this.size); c.endRoad(); this.R = null; this.seen = 0; this.k = { a: 0, b: 0 }; if (R.x > 120) { app.S.road = summary(R, c); app.S.runOk += 10; app.S.drove = true; app.spend(3); app.roadDone(app.S.road, R); } else app.roadDone(null); },
     /** Seite verlassen: Fahrt ohne Ergebnis beenden */
