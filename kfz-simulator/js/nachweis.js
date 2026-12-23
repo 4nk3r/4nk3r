@@ -34,12 +34,16 @@
 
   /** Messwerte im Tester, die den Fehler zeigen; Fehlercodes siehe CODE */
   const trim = (c) => abs(c.stft + (c.lt[c.cell] || 0)) > 10 || abs(c.lt.part) > 10 || abs(c.lt.idle) > 10, laden = (c) => c.boostSet - c.map > 15, aussetzer = (c) => c.running && c.mf.some((m) => m > 0.05);
-  const LIVE = { coil: aussetzer, inj: (c) => aussetzer(c) || trim(c), vac: trim, maf: trim, boostHose: laden, wastegate: laden, thermo: (c) => c.running && c.runT > 500 && c.Tc < 78, cts: (c) => abs(c.ctsRead() - c.Tc) > 8, cat: (c) => c.running && c.closed && c.Tcat > 250, absSensor: (c) => c.wheel > 5, hpp: (c) => c.running && c.hpSet > 0 && c.pHp < c.hpSet * 0.85, injLeak: (c) => (c.running || c.key === 2) && c.hpSet > 0 && c.pHp < c.hpSet * 0.85, egr: (c) => c.running, dpfFull: (c) => c.running, haldexDead: (c) => c.wheel > 5 && c.pedal > 0.05, glow: () => false };
+  /** Motor bleibt kalt, obwohl er auch im Leerlauf längst Betriebstemperatur hätte (Diesel im Leerlauf braucht deutlich länger) */
+  const zuKalt = (c) => c.running && c.runT > (c.V.fuel === 'diesel' ? 2400 : 1200) && c.Tc < 80;
+  /** Schlauch vor der Öffnungstemperatur wärmer, als er bei geschlossenem Thermostat durch Wärmeleitung würde */
+  const frueh = (c) => c.running && c.Tc < 82 && c.Those > c.amb + 0.12 * (c.Tc - c.amb) + 5;
+  const LIVE = { coil: aussetzer, inj: (c) => aussetzer(c) || trim(c), vac: trim, maf: trim, boostHose: laden, wastegate: laden, thermo: (c) => zuKalt(c), cts: (c) => abs(c.ctsRead() - c.Tc) > 8, cat: (c) => c.running && c.closed && c.Tcat > 250, absSensor: (c) => c.wheel > 5, hpp: (c) => c.running && c.hpSet > 0 && c.pHp < c.hpSet * 0.85, injLeak: (c) => (c.running || c.key === 2) && c.hpSet > 0 && c.pHp < c.hpSet * 0.85, egr: (c) => c.running, dpfFull: (c) => c.running, haldexDead: (c) => c.wheel > 5 && c.pedal > 0.05, glow: () => false };
 
   /** Fehlercodes, die auf diese Ursache führen. Codes durch abgezogene Stecker zählen nicht */
   const CODE = { vac: /P0171/, maf: /P0171/, coil: /P030/, inj: /P030|P0171/, boostHose: /P0299|P0172/, wastegate: /P0299/, thermo: /P0128/, cts: /P0128/, cat: /P0420/, absSensor: /C0045/, hpp: /P0087/, injLeak: /P0087/, glow: /P067/, egr: /P0402/, dpfFull: /P2463/, haldexDead: /C1112/ };
 
-  const heiss = { gloveLamp: ['glove', (c) => true], caliper: ['hr', (c, S) => S.rolled > 0.15], thermo: ['eng', (c) => c.running && c.runT > 500 && c.Tc < 78] };
+  const heiss = { gloveLamp: ['glove', (c) => true], caliper: ['hr', (c, S) => S.rolled > 0.15], thermo: ['eng', (c, S) => S.ir === 'hose' ? frueh(c) : zuKalt(c)] };
   const PR = {
     dmm: (c, S) => { const d = S.dmm; return !!d && d.mode !== 'off' && ({ vdc: 'v', vac: 'v', ohm: 'v', ma: 'ma', a: 'a' })[d.mode] === d.jack && dmm(c, d.mode, S.leads.dr, S.leads.db); },
     scope: (c, S, app) => { const s = S.sc; if (!s || !s.run || (s.pn = (s.pn || 0) + 1) % 8 !== 1) return false; return s.ch.some((_, i) => { const g = K.TOOLS.scope.fn(app, i); return g && kurve(c, g, K.TB[s.tb] * 10); }); },
@@ -48,7 +52,7 @@
     bat: (c, S) => (S.fault === 'batOld' ? 680 * c.P.batCcaF * (0.82 + 0.18 * c.soc) < 450 : c.soc < 0.65),
     comp: (c, S) => c.P.comp[S.co.cyl - 1] < 0.75, leak: (c, S) => c.P.comp[S.le.cyl - 1] < 0.8,
     /* Druck im Betrieb zu niedrig; bei der Hochdruckpumpe schließt der richtige Vordruck die Förderpumpe aus */
-    fuel: (c, S) => { const lauf = c.running || c.key === 2, tief = c.pRail < c.V.pLow * 0.92; S.fuT = lauf ? (S.fuT || 0) + 1 : 0; return S.fuT > 12 && (S.fault === 'hpp' ? !tief : tief); },
+    fuel: (c, S) => { const lauf = c.running || c.key === 2 || c.key === 1 && c.V.pump === 'el' && c.P.pumpR + c.P.pumpRelay > 1e3 /* Vorlauf der Pumpe beim Einschalten der Zündung */, tief = c.pRail < c.V.pLow * 0.92; S.fuT = lauf ? (S.fuT || 0) + 1 : 0; return S.fuT > 12 && (S.fault === 'hpp' ? !tief : tief); },
     gas: (c, S) => { if (!c.running) return false; const v = S.ga?.v; if (!v || v.co2 < 3) return false; if (S.fault === 'dpfCrack') return v.pn > 2.5e5; if (['cat', 'exLeak'].includes(S.fault)) { const [a, b] = beide(c, (q) => q.gas()); return ['co', 'o2', 'hc'].some((k) => rel(a[k], b[k]) > 0.3 && rel(v[k], b[k]) > 0.2); } return v.co > (c.V.limCO?.[0] || 3.5) || !!v.lam && (v.lam > 1.05 || v.lam < 0.92) || v.hc > 600; },
     smoke: (c, S) => ({ in: c.P.leak > 1, bo: c.P.boostLeak > 5, ex: c.P.exLeak > 0.02 })[S.sm],
     ir: (c, S, app) => { const q = heiss[S.fault]; return !!q && (S.ir === q[0] || S.fault === 'thermo' && S.ir === 'hose') && K.hooked(K.hookOf(app)) === true && q[1](c, S); },

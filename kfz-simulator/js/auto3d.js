@@ -19,4 +19,4 @@ export function lack(glas = false, licht = [0, 0, 0, 0, 0, 0], lacke = null) {
   m.customProgramCacheKey = () => 'auto' + glas + !!lacke; return m;
 }
 const L = {}; /** HD-Netze eines Fahrzeugs nachladen */
-export function hd(id) { return (L[id] = L[id] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/m/${id}.js`; s.onload = () => { const q = K.HD[id]; ok({ o: netz(q.o), g: netz(q.g), r: netz(q.r), b: netz(q.b), kz: q.kz }); delete K.HD[id]; }; s.onerror = () => { delete L[id]; no(new Error(id)); }; document.head.append(s); })); }
+export function hd(id) { return (L[id] = L[id] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/m/${id}.js`; s.onload = () => { const q = K.HD[id]; ok({ o: netz(q.o), g: netz(q.g), r: netz(q.r), b: netz(q.b), kz: q.kz, s: q.s && netz(q.s), cab: q.cab }); delete K.HD[id]; }; s.onerror = () => { delete L[id]; no(new Error(id)); }; document.head.append(s); })); }
