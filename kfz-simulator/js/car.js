@@ -261,10 +261,10 @@
         if (canRun && n > 85 && this.crankT > wait) { this.running = true; this.runT = 0; }
       } else if (!this.running) { this.rpm *= Math.exp(-dt / 0.25); if (this.rpm < 5) this.rpm = 0; this.crankT = 0; }
       if (this.running && !canRun) this.running = false;
-      if (this.running) this.run(dt, eff, N, uEcu);
+      if (this.road) this.drive(dt); if (this.running) this.run(dt, eff, N, uEcu);
       else {
         this.stft = 0; this.fuel = 0; this.air = 0; this.maf = this.mafMeas = 0; this.torque = this.power = 0; this.inj = 0; this.closed = false; this.runT = 0; this.egrPos = 0; this.lam = 1;
-        this.map += (P0 - this.map) * (1 - Math.exp(-dt / 0.3)); this.wheel = 0; this.boostSet = 0; this.wgDuty = 0; this.Tcat += (this.amb - this.Tcat) * (1 - Math.exp(-dt / 900));
+        this.map += (P0 - this.map) * (1 - Math.exp(-dt / 0.3)); this.wheel = this.road ? this.road.v * 3.6 : 0; this.boostSet = 0; this.wgDuty = 0; this.Tcat += (this.amb - this.Tcat) * (1 - Math.exp(-dt / 900));
       }
       // Kühlung (kW, kJ/K)
       const Qin = this.fuel * 43 * (this.dyno && this.pedal > 0.05 ? 0.27 : 0.42), th = P.thermoOpen ? 1 : clamp((this.Tc - 87) / 15, 0, 1);
@@ -290,9 +290,9 @@
     run(dt, eff, N, uEcu) {
       const P = this.P, V = this.V, diesel = V.fuel === 'diesel', ped = this.pedal, sm = (tau) => 1 - Math.exp(-dt / tau); this.runT += dt; void uEcu;
       const idle = V.idle + (this.Tc < 60 ? (60 - this.Tc) * (diesel ? 3 : 6) : 0) + (V.load === 'map' ? P.leak * 60 : 0), rough = this.mf.reduce((a, b) => a + b, 0) * 4 / V.cyl;
-      const top = diesel ? 4400 : 5600, target = this.dyno ? (ped < 0.05 ? idle : V.dynoRpm) : idle + (top - idle) * Math.pow(ped, 1.25);
+      const top = diesel ? 4400 : 5600, target = this.road ? this.road.rpmT : this.dyno ? (ped < 0.05 ? idle : V.dynoRpm) : idle + (top - idle) * Math.pow(ped, 1.25);
       this.rpm += (target - rough * (ped < 0.05 ? 45 : 0) - (P.timing && ped < 0.05 ? 60 : 0) - this.rpm) * sm(0.35) + (1 + rough * 16) * (Math.random() - 0.5) * 6 * Math.sqrt(dt / 0.05);
-      const loaded = this.dyno && ped >= 0.05; this.wheel = loaded ? 82 : 0; const genA = Math.max(0, N.i('genCable'));
+      const loaded = this.dyno && ped >= 0.05; this.wheel = this.road ? this.road.v * 3.6 : loaded ? 82 : 0; const genA = Math.max(0, N.i('genCable'));
       // Saugrohr- und Ladedruck
       this.boostSet = 0; this.wgDuty = 0; let pm; const leakB = P.boostLeak * 0.8 * (V.pmax - 98) / 82;
       if (loaded || diesel) {
@@ -307,7 +307,7 @@
       if (diesel) {
         this.egrPos = P.egr ? 0.5 : this.Tc < 30 ? 0.05 : loaded ? Math.max(0.03, 0.3 - ped * 0.5) : 0.35;
         const fresh = this.air * (1 - this.egrPos); this.maf = fresh + lost; this.mafMeas = this.plugged('MAF') ? this.maf * P.mafGain : 0;
-        const need = loaded ? 0.35 + ped * V.nm * V.dynoRpm / 9549 / 0.38 / 43 : 0.055 * V.vd * this.rpm / 830 * (1 + genA / 120);
+        const need = loaded ? 0.35 + ped * V.nm * (this.road ? clamp(this.rpm, 1000, V.kw * 9549 / V.nm) : V.dynoRpm) / 9549 / 0.38 / 43 : 0.055 * V.vd * this.rpm / 830 * (1 + genA / 120);
         this.fuel = Math.min(need, fresh / (V.stoich * 1.18)); this.lam = Math.min(12, fresh / (V.stoich * this.fuel)); this.lamSens = this.lam; this.closed = false; this.inj = 0.15 + this.fuel / (this.rpm / 120 * V.cyl) * 1000 / V.injQ / 6 / Math.sqrt(Math.max(this.hpSet, 200) / V.hp);
         this.torque = loaded ? (this.fuel - 0.35) * 43 * 0.38 * 9549 / this.rpm * eff * (P.dpf > 0.9 ? 0.75 : 1) : 0; if (P.dpf > 0.25 && loaded) P.dpf = Math.min(1, P.dpf + dt * 2e-5);
       } else {
@@ -356,7 +356,7 @@
         if (this.uBat < 12.2 && this.runT > 5) C.P0562 = 6;
         if (this.closed) { const tr = this.stft + this.lt[this.cell]; if (tr > 0.2) C.P0171 = 8; if (tr < -0.2) C.P0172 = 8; }
         if (o2) for (let k = 0; k < V.cyl; k++) if (this.mfc[k] > 30) { C['P030' + (k + 1)] = 0; C.P0300 = 6; }
-        if (this.boostSet && this.boostSet - this.map > 20) C.P0299 = 3; if (this.runT > 900 && this.ctsRead() < 72 && V.fuel === 'otto') C.P0128 = 1; if (this.runT > 1500 && this.ctsRead() < 68) C.P0128 = 1;
+        if (this.boostSet && this.boostSet - this.map > 20 && (!this.road || this.rpm > 1900 && !this.road.sh)) C.P0299 = 3; if (this.runT > 900 && this.ctsRead() < 72 && V.fuel === 'otto') C.P0128 = 1; if (this.runT > 1500 && this.ctsRead() < 68) C.P0128 = 1;
         if (o2 && V.fuel === 'otto' && P.cat < 0.7 && this.closed && this.Tcat > 380) C.P0420 = 20;
         if (V.hp && this.hpSet > 0 && this.pHp < this.hpSet * 0.8 && this.runT > 2) C.P0087 = 3; if (P.egr && this.runT > 3) C.P0402 = 6; if (V.dpf && P.dpf > 0.8) C.P2463 = 2;
       }
@@ -365,7 +365,7 @@
         this.cond[c] = (this.cond[c] || 0) + dt; if (this.cond[c] < C[c]) continue; const e = this.dtc.get(c);
         if (!e) this.dtc.set(c, { code: c, active: true, n: 1, ff: { rpm: Math.round(this.rpm), tc: Math.round(this.ctsRead()), map: Math.round(this.map), u: +this.uBat.toFixed(1), v: this.wheel, trim: Math.round((this.stft + (this.lt[this.cell] || 0)) * 100) } }); else { if (!e.active) e.n++; e.active = true; }
       }
-      this.monitors(dt); for (const [c, e] of this.dtc) if (!(c in C)) { e.active = false; this.cond[c] = 0; }
+      this.monitors(dt); if (this.road) for (const k in this.cond) if (!(k in C) && this.cond[k] > 0) this.cond[k] = Math.max(0, this.cond[k] - dt * 0.6); /* Entprellzähler läuft zurück */ for (const [c, e] of this.dtc) if (!(c in C)) { e.active = false; this.cond[c] = 0; }
     }
     /** OBD-Prüfbereitschaft: nach dem Löschen laufen die Überwachungen erst im Fahrbetrieb wieder durch (0 offen, 1 fertig) */
     monitors(dt) {
@@ -375,6 +375,21 @@
     }
     initReady(v) { const V = this.V; this.rdy = V.obd !== 'obd2' ? {} : V.fuel === 'diesel' ? { cat: v, o2: v, boost: v, pm: v, egr: v } : { cat: v, o2: v, o2h: v, ...(V.hp || V.boost ? { egr: v } : {}) }; this.kmClr = v ? 1840 : 0; this.kmMil = v ? 12 : 0; }
     clearDtc() { this.initReady(0); this.dtc.clear(); this.cond = {}; this.lt = { idle: 0, part: 0 }; this.stft = 0; this.mfc = this.mfc.map(() => 0); }
+    /** Fahrbetrieb: Längsdynamik mit Automatikschaltung. Steigung in Prozent, Bremspedal 0 bis 1 */
+    startRoad() { this.dyno = true; this.road = { v: 0, s: 0, g: 0, brk: 0, grade: 0, a: 0, sh: 0, rpmT: this.V.idle, pull: 0, lock: false, F: 0 }; }
+    endRoad() { this.road = null; this.dyno = false; this.pedal = 0; }
+    get gears() { const V = this.V, k = V.fuel === 'diesel' ? 0.74 : V.boost ? 0.9 : 1; return (V.y < 2000 ? [120, 66, 44, 33, 27] : [125, 70, 47, 36, 29, 24.5]).map((x) => x * k); }
+    drive(dt) {
+      const r = this.road, V = this.V, G = this.gears, ped = this.pedal, kmh = r.v * 3.6, g = 9.81, red = V.rpmP * (V.fuel === 'diesel' ? 1.12 : 1.05); if (!this.running) { r.sh = 0; }
+      const up = 1500 + (red - 1500) * Math.pow(ped, 0.8), lo = 1050 + (ped > 0.5 ? (red * 0.55 - 1050) * (ped - 0.5) * 2 : 0); r.sh = Math.max(0, r.sh - dt); r.dw = Math.max(0, (r.dw || 0) - dt); const g1 = r.g;
+      if (!r.sh && (!r.dw || kmh * G[r.g] > red || kmh * G[r.g] < 1000)) { if (kmh * G[r.g] > up && r.g < G.length - 1) { r.g++; r.sh = 0.35; } else if (r.g && kmh * G[r.g] < lo && kmh * G[r.g - 1] < red * 0.97) { r.g--; r.sh = 0.25; } if (r.g !== g1) r.dw = 1.4; }
+      const k = G[r.g], idle = V.idle, slip = !r.g && kmh * k < idle + 1700 * ped; r.rpmT = Math.max(idle + (slip ? ped * 2100 : 0), kmh * k); if (r.sh) r.rpmT = Math.max(idle, kmh * k);
+      const n = Math.max(700, this.rpm), cap = V.kw * 1.1 * 9549 / n, low = 1.13 * (V.boost ? clamp(0.55 + n / 3000, 0, 1) : clamp(0.8 + n / 9000, 0, 1)); let T = this.running ? ped >= 0.05 ? Math.min(this.torque * low, cap * Math.max(this.eff, 0.2) * 1.03) : slip ? V.nm * 0.05 : -V.vd * 10 * (1 + n / 4000) : 0; if (r.sh) T *= 0.1;
+      const m = this.mass + 90, drv = clamp(T * 0.9 * k * 0.377, -4000, m * g * (V.drive === 'awd' ? 0.85 : 0.5)), res = m * g * 0.012 + 0.38 * r.v * r.v + m * g * r.grade / 100, W = m * g;
+      const foot = r.brk > 0.02 ? 15 + r.brk * 335 : 0, B = this.brakes(foot, 0).map((x) => x * 1000), sum = B[0] + B[1] + B[2] + B[3], abs = V.abs !== 'none' && !this.absLamp, lim = W * 0.92; r.lock = foot && sum > lim && r.v > 1; const Fb = r.v > 0.05 ? Math.min(sum, r.lock && !abs ? W * 0.74 : lim) : 0;
+      r.pull = foot && r.v > 2 ? (B[0] - B[1]) / Math.max(1, B[0] + B[1]) + 0.35 * (B[2] - B[3]) / Math.max(1, sum) : r.v > 5 ? (this.P.drag[1] - this.P.drag[0]) * -0.25 : 0; r.abs = r.lock && abs || foot && V.abs !== 'none' && !this.absLamp && Object.keys(this.P.absRing).length && kmh > 3 && kmh < 25;
+      r.F = Fb; r.a = (drv - res * (r.v > 0.05 || drv > res ? 1 : 0) - Fb) / (m * (1 + 0.05 + 0.0025 * (k / 10) ** 2)); r.v = Math.max(0, r.v + r.a * dt); if (r.v < 0.15 && ped < 0.05) { r.v = foot || r.grade >= 0 && !slip ? 0 : r.v; } r.s += r.v * dt;
+    }
     get mil() { return this.V.obd === 'obd2' && [...this.dtc.keys()].some((c) => c[0] === 'P' && !['P0562'].includes(c)); }
     get absLamp() { const V = this.V; return V.abs !== 'none' && ([...this.dtc.keys()].some((c) => c[0] === 'C' && c !== 'C1112') || V.obd === 'none' && (Object.keys(this.P.absBad).length || this.absSeen) || !this.P.ovp); }
 

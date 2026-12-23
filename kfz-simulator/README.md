@@ -14,6 +14,9 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 - 17 Prüfmittel: Stroboskop, Endoskop, Injektor-Rücklaufmenge, Multimeter, Stromzange, 2-Kanal-Oszilloskop, Diagnosetester, Batterietester, Kraftstoffmanometer, Kompressionsprüfer, Druckverlusttester, Abgastester, Nebelmaschine, Infrarotthermometer, Rollenbremsprüfstand, Bremsenmaße, Bremsflüssigkeitstester
 - Messen am Bauteil: 32 Nahaufnahmen, gesteckt und getrennt. Prüfspitzen, Stromzange, Manometer, Sonden und Klemmen werden auf den tatsächlichen Kontakt gesetzt. Multimeter mit Drehschalter, Buchsen und Gerätesicherungen, Oszilloskop mit BNC-Anschluss und Teiler 1:1/10:1. Falsche Buchse, falscher Teiler, vertauschte Klemmen oder Zange um das ganze Bündel wirken sich aus wie am echten Gerät
 - Diagnosetablet mit Gesamtabfrage aller Steuergeräte, Fehlercodes nach SAE J2012 in der Schreibweise der Hersteller (VAG-Nummern, BMW-Fehlercodes, Fehlerartbyte), Umgebungsdaten, Messwertverläufen, Stellgliedtest, EOBD-Diensten 01, 02, 03, 04, 07 und 09, Prüfbereitschaft und Rohdaten (ISO 15765-4, ISO 9141-2)
+- Auftragsannahme mit Kundengespräch, Fahrzeugrundgang und Kostenrahmen (§ 649 BGB)
+- Reparatur nach Arbeitskarte: Reihenfolge der Schritte und Drehmomentschlüssel, Ausführung fließt in die Bewertung ein
+- Probefahrt über 4,7 km mit Fahrdynamik: Automatikschaltung, Elastizität 60–100 km/h, Vollbremsung nach § 41 StVZO, spürbare Fehler, Fahrtschrieb
 - 60 Messanleitungen mit Selbstprüfung jedes Schritts, Sollwert und Deutung
 - Hochvolt-Arbeitsplatz: Freischalten, Spannungsprüfer, Isolationsmessung
 - Fehlerlabor, Prüfungsmodus, Bewertung mit Messprotokoll und Übungsrechnung
@@ -34,6 +37,8 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 | `js/bench.js` | Nahaufnahmen: Zuordnung Netzknoten, Kontakt, Prüfmittel; Anschlussstellen |
 | `js/sites.js`, `img/s/` | erzeugte Messpunkte und Bilder der Nahaufnahmen und Prüfmittel |
 | `js/obd.js` | Diagnosetablet: Codes, Dienste, Parameter, Rohdaten |
+| `js/road.js`, `js/cabs.js`, `img/r/` | Probefahrt: Strecke, Bild, Wahrnehmungen; Fahrdynamik in `js/car.js` (`drive`) |
+| `js/intake.js`, `js/repair.js` | Annahme und Kundenaussagen, Arbeitskarten mit Drehmomenten |
 | `js/guides.js` | Messanleitungen |
 | `js/schematic.js`, `js/scene.js` | Stromlaufpläne, Fahrzeugansichten |
 | `js/hotspots.js`, `img/` | erzeugte Trefferflächen und Renderbilder |
@@ -76,9 +81,19 @@ python render/gear.py geraete
 python render/build_sites.py szenen geraete .
 ```
 
+Probefahrt (Blick des Fahrers, Bäume, Häuser, Drehmomentschlüssel):
+
+```bash
+python render/drive.py fahrt
+```
+
+```bash
+python render/build_drive.py fahrt .
+```
+
 ## Grenzen
 
-Hubraum, Leistung, Drehmoment, Antrieb und Abgasnorm der Fahrzeuge folgen veröffentlichten Daten. Prüf- und Sollwerte, Schaltpläne und Preise sind Übungswerte. Der Motor ist ein Mittelwertmodell. Die Motorräume sind didaktisch angeordnet und keine maßstäbliche Wiedergabe. Fahrgestellnummern sind Übungsnummern mit laufender Nummer 000000. Fehlercodes sind echte Codes; wo der herstellereigene Code nicht belegt werden konnte (Raddrehzahlsensoren bei BMW E46, Octavia und Golf 8), steht der Code nach SAE J2012. Kein Hersteller ist beteiligt. Die Simulation ersetzt keine Unterweisung und keine Hochvolt-Qualifikation nach DGUV Information 209-093.
+Hubraum, Leistung, Drehmoment, Antrieb und Abgasnorm der Fahrzeuge folgen veröffentlichten Daten. Prüf- und Sollwerte, Schaltpläne und Preise sind Übungswerte. Der Motor ist ein Mittelwertmodell. Die Motorräume sind didaktisch angeordnet und keine maßstäbliche Wiedergabe. Drehmomente und Fahrleistungen sind Übungswerte in üblicher Größenordnung. Fahrgestellnummern sind Übungsnummern mit laufender Nummer 000000. Fehlercodes sind echte Codes; wo der herstellereigene Code nicht belegt werden konnte (Raddrehzahlsensoren bei BMW E46, Octavia und Golf 8), steht der Code nach SAE J2012. Kein Hersteller ist beteiligt. Die Simulation ersetzt keine Unterweisung und keine Hochvolt-Qualifikation nach DGUV Information 209-093.
 
 ## Fotos
 

@@ -276,5 +276,5 @@
   K.hkOk = (app) => { if (K.hooked(K.hookOf(app)) === true) return true; app.say(L('Prüfmittel ist noch nicht richtig angeschlossen. Stelle im Bild antippen.', 'Прибор ещё не подключён правильно. Нажмите место на изображении.'), 1); app.toHook(); return false; };
   K.TOOLS = { dmm, clamp: clampT, scope, obd, bat, fuel, comp, leak, gas, smoke, ir, brake, gauge, fluid, strobe, endo, leakoff };
   K.toolsFor = (v) => Object.entries(K.TOOLS).filter(([, t]) => !t.ok || t.ok(v));
-  K.TOOLN = { vis: { de: 'Sichtprüfung', ru: 'Осмотр' }, swap: { de: 'Quertausch', ru: 'Перестановка' }, iso: { de: 'Isolationsmessgerät', ru: 'Измеритель изоляции' }, rep: { de: 'Reparatur', ru: 'Ремонт' }, hv: { de: 'Hochvolt', ru: 'Высокое напряжение' }, ...Object.fromEntries(Object.entries(K.TOOLS).map(([k, v]) => [k, v.n])) };
+  K.TOOLN = { road: { de: 'Probefahrt', ru: 'Пробная поездка' }, kunde: { de: 'Kundengespräch', ru: 'Беседа с клиентом' }, vis: { de: 'Sichtprüfung', ru: 'Осмотр' }, swap: { de: 'Quertausch', ru: 'Перестановка' }, iso: { de: 'Isolationsmessgerät', ru: 'Измеритель изоляции' }, rep: { de: 'Reparatur', ru: 'Ремонт' }, hv: { de: 'Hochvolt', ru: 'Высокое напряжение' }, ...Object.fromEntries(Object.entries(K.TOOLS).map(([k, v]) => [k, v.n])) };
 })(globalThis);
