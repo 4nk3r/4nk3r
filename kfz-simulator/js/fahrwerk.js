@@ -17,6 +17,8 @@
     lenke(dt, ein, digital, mu, winkel) {
       const v_ = abs(this.v), z = clamp(ein || 0, -1, 1), zur = abs(z) < abs(this.s) || z * this.s < 0, r = digital ? (zur ? 7 : 4.6) : 12; this.s += clamp(z - this.s, -r * dt, r * dt); const q = abs(this.s), ziel = winkel ?? sign(this.s) * (0.7 * q + 0.3 * q * q) * this.dmax(mu); const rr = (3 - Math.min(1.2, v_ / 25)) * dt; this.d += clamp(ziel - this.d, -rr, rr);
     }
+    /** Pedalweg (0 bis 1), bei dem das erste Rad gerade noch rollt: so bremst ein geübter Fahrer ohne ABS. x jetziger Pedalweg, B die Bremskräfte dabei */
+    dosiert(x, B) { if (!this.gr) return 0.3; let r = 0; for (let i = 0; i < 4; i++) r = Math.max(r, B[i] / Math.max(this.gr[i], 1)); return r > 0.05 ? clamp(((15 + x * 335) * 0.9 / r - 15) / 335, 0.05, 1) : 1; }
     /** o: drv Antriebskraft gesamt (negativ: Motorbremse), dir 1 oder -1, fv Anteil Vorderachse, brk [4] Bremskraft, fuss Pedal getreten, mu [4], roll [4] zusätzlicher Rollwiderstand je Radlast, absOk; P Lage {x, z, h} */
     step(dt, o, P) { const n = Math.max(1, Math.ceil(dt / SUB - 1e-6)), h = dt / n; this.regel = this.stab = this.spin = 0; for (let i = 0; i < n; i++) this.sub(h, o, P); this.fed(dt, o); }
     sub(h, o, P) {
@@ -24,7 +26,7 @@
       const F = this.fz; F[0] = W * b / L / 2 - hoch / 2 + quer * this.wv; F[1] = W * b / L / 2 - hoch / 2 - quer * this.wv; F[2] = W * a / L / 2 + hoch / 2 + quer * (1 - this.wv); F[3] = W * a / L / 2 + hoch / 2 - quer * (1 - this.wv);
       const geber = o.absOk !== false, asr = this.esp && geber, abv = this.V.abs !== 'none' && geber; let Fl = 0, Fq = 0, Mz = 0, brems = 0, lim = [0, 0], G_ = [0, 0, 0, 0];
       for (let i = 0; i < 4; i++) { if (F[i] < 0) F[i] = 0; const F0 = W * (i < 2 ? b : a) / L / 2; G_[i] = this.mu0 * (o.mu ? o.mu[i] : 1) * F[i] * clamp(1.05 - 0.12 * (F[i] / F0 - 0.6), 0.8, 1.06); }
-      lim[0] = Math.min(G_[0], G_[1]); lim[1] = Math.min(G_[2], G_[3]); const zug = Math.max(0, o.drv || 0), mot = Math.max(0, -(o.drv || 0)), fv = o.fv ?? { fwd: 1, rwd: 0 }[this.V.drive] ?? 0.5;
+      this.gr = G_; lim[0] = Math.min(G_[0], G_[1]); lim[1] = Math.min(G_[2], G_[3]); const zug = Math.max(0, o.drv || 0), mot = Math.max(0, -(o.drv || 0)), fv = o.fv ?? { fwd: 1, rwd: 0 }[this.V.drive] ?? 0.5;
       for (let i = 0; i < 4; i++) {
         const vo = i < 2, x = vo ? a : -b, y = i % 2 ? t : -t, vf = this.v - this.w * y, vr = this.u + this.w * x, c = vo ? cd : 1, s = vo ? sd : 0, vl = vf * c + vr * s, vs = -vf * s + vr * c, mu = G_[i], an = vo ? fv : 1 - fv;
         const al = atan2(vs, Math.max(abs(vl), 1.2)); this.al[i] = al / this.ap[vo ? 0 : 1]; let Fs = -mu * sin(C * atan(BP * this.al[i])), Fx = 0; const Bw = (o.brk ? o.brk[i] : 0) + mot * an / 2 + F[i] * (0.012 + (o.roll ? o.roll[i] : 0));

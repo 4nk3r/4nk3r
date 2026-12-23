@@ -37,3 +37,4 @@ body.stadt footer{display:none}body.stadt{overflow:hidden}
 .st.cab .st-i .gz{display:inline-block}
 
 .st-kb{display:none;grid-column:1/-1;width:100%;flex-basis:100%;position:relative;height:16px;margin-top:5px;border-radius:5px;background:#ffffff22;overflow:hidden}.st.kupp .st-kb{display:block}.st-kb i{position:absolute;inset:0;background:#8fd18a;transform-origin:left;transform:scaleX(0)}.st-kb.schl i{background:#ff9a3c}.st-kb.aus i{background:#7fa7d6}.st-kb span{position:absolute;inset:0;font-size:11px;line-height:16px;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
+.st-abs{position:absolute;left:0;bottom:calc(100% + 6px);font-style:normal;font-weight:700;font-size:14px;line-height:1;padding:5px 8px;border-radius:6px;background:#0d1a2bd9;color:#cbd8e6;white-space:nowrap}.st-abs[hidden]{display:none}.st-abs.an{background:#ff6b00;color:#0a0a0a}.st-abs.zu{background:#c81e1e;color:#fff}.st.cab .st-abs{bottom:auto;top:calc(100% + 6px)}
