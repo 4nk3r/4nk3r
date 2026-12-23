@@ -48,10 +48,10 @@
     pumpRelay: { req: (v) => v.pump === 'el', fix: 'relay:replace', ev: ['dmm', 'fuel'], lesson: 'fuel', apply: (P) => { P.pumpRelay = 5e6; },
       n: t('Kraftstoffpumpenrelais K17 schaltet nicht durch', 'Реле топливного насоса K17 не замыкает'),
       why: t('F15 führt beidseitig Spannung, am Relaisausgang 87 und am Pumpenstecker fehlt sie.', 'На F15 напряжение с обеих сторон, на выходе реле 87 и на разъёме насоса его нет.') },
-    coil: { req: (v) => v.ign === 'cop', fix: 'coil:3', ev: ['scope', 'swap', 'dmm', 'obd'], lesson: 'otto', apply: (P) => { P.coilBad[3] = 1; },
+    coil: { req: (v) => v.ign === 'cop', fix: 'coil:3', ev: ['scope', 'swap', 'obd'], lesson: 'otto', apply: (P) => { P.coilBad[3] = 1; },
       n: t('Zündspule (Einheit 3) mit Windungsschluss', 'Катушка зажигания (№ 3) с межвитковым замыканием'),
       why: t('Der Primärstrom steigt zu schnell an, die Zündenergie fehlt. Beim Quertausch wandern die Aussetzer mit der Spule.', 'Первичный ток растёт слишком быстро, энергии искры не хватает. При перестановке пропуски переходят вместе с катушкой.') },
-    inj: { req: (v) => v.inj === 'cyl', fix: 'inj:2', ev: ['swap', 'scope', 'obd'], lesson: 'otto', apply: (P) => { P.injGain[2] = 0.6; },
+    inj: { req: (v) => v.inj === 'cyl', fix: 'inj:2', ev: ['swap', 'obd'], lesson: 'otto', apply: (P) => { P.injGain[2] = 0.6; },
       n: t('Einspritzventil (Einheit 2) verkokt, Durchfluss 60 %', 'Форсунка (№ 2) закоксована, расход 60 %'),
       why: t('Elektrisch ist das Ventil in Ordnung (12,4 Ω). Der Fehler wandert beim Quertausch mit dem Ventil.', 'Электрически форсунка исправна (12,4 Ом). Неисправность переходит вместе с форсункой при перестановке.') },
     valve: { fix: 'head:replace', ev: ['comp', 'leak', 'scope'], lesson: 'comp', apply: (P, v) => { P.comp[v.cyl - 1] = 0.36; P.compCause[v.cyl - 1] = 'exhaust'; },
@@ -72,7 +72,7 @@
     boostHose: { req: (v) => v.boost, fix: 'boostHose:replace', ev: ['smoke', 'obd'], lesson: 'boost', apply: (P) => { P.boostLeak = 105; },
       n: t('Ladeluftschlauch gerissen', 'Разорван патрубок наддува'),
       why: t('Verdichtete Luft entweicht vor dem Motor, der Ladedruck fehlt. Bei Fahrzeugen mit Luftmassenmesser wird das Gemisch unter Last fett, weil gemessene Luft verloren geht. Bei Saugrohrdruck-Erfassung bleibt es unverändert.', 'Сжатый воздух уходит до двигателя, наддува не хватает. На машинах с ДМРВ смесь под нагрузкой богатеет, так как теряется измеренный воздух. При измерении по давлению во впуске смесь не меняется.') },
-    wastegate: { req: (v) => v.boost, fix: 'wastegate:replace', ev: ['obd', 'smoke', 'vis'], lesson: 'boost', apply: (P) => { P.wastegate = 0.2; },
+    wastegate: { req: (v) => v.boost, fix: 'wastegate:replace', ev: ['obd', 'vis'], lesson: 'boost', apply: (P) => { P.wastegate = 0.2; },
       n: sel((v) => v.fuel === 'diesel' ? t('Leitschaufelverstellung des Turboladers klemmt', 'Заклинила изменяемая геометрия турбины') : t('Wastegate klemmt offen', 'Вестгейт заклинил в открытом положении')),
       why: t('Das Abgas umgeht die Turbine. Das Ladeluftsystem ist dicht, das Gemisch stimmt, das Steuergerät regelt mit 95 % am Anschlag.', 'Газы идут мимо турбины. Тракт наддува герметичен, смесь в норме, ЭБУ управляет на пределе 95 %.') },
     thermo: { fix: 'thermostat:replace', ev: ['obd', 'ir'], lesson: 'cool', apply: (P) => { P.thermoOpen = true; },
@@ -81,7 +81,7 @@
     cts: { req: (v) => v.mix !== 'carb', fix: 'CTS:replace', ev: ['dmm', 'obd'], lesson: 'cool', apply: (P) => { P.ctsK = 5.2; },
       n: t('Kühlmitteltemperatursensor driftet (Widerstand 5-fach zu hoch)', 'Датчик температуры ОЖ врёт (сопротивление в 5 раз выше)'),
       why: t('Das Steuergerät sieht einen kalten Motor, das Infrarotthermometer zeigt einen warmen. Der Widerstand passt nicht zur Kennlinie.', 'ЭБУ видит холодный двигатель, ИК-термометр показывает горячий. Сопротивление не соответствует характеристике.') },
-    cat: { req: (v) => v.kat > 0 && v.fuel === 'otto', fix: 'cat:replace', ev: ['gas', 'scope', 'obd'], lesson: 'trim', apply: (P) => { P.cat = 0.28; },
+    cat: { req: (v) => v.kat > 0 && v.fuel === 'otto', fix: 'cat:replace', ev: ['gas', 'scope', 'obd'], evIf: { scope: (v) => v.o2 > 1 }, lesson: 'trim', apply: (P) => { P.cat = 0.28; },
       n: t('Katalysator ohne ausreichende Konvertierung', 'Катализатор не обеспечивает конверсию'),
       why: t('Lambda ist 1,00, CO und HC bleiben trotzdem hoch. Die Nachkatsonde schwingt im Takt der Vorkatsonde.', 'Лямбда равна 1,00, но CO и HC высокие. Зонд после катализатора колеблется в такт с передним.') },
     exLeak: { req: (v) => v.kat > 0 && v.fuel === 'otto', fix: 'exhaust:replace', ev: ['gas', 'smoke'], lesson: 'trim', apply: (P) => { P.exLeak = 0.07; },
@@ -112,7 +112,7 @@
       n: t('Bremsflüssigkeit überaltert (Siedepunkt 142 °C)', 'Старая тормозная жидкость (кипение 142 °C)'),
       why: t('DOT 4 nimmt Wasser auf. Unter 155 °C (Nasssiedepunkt nach DOT 4) droht Dampfblasenbildung bei Dauerbelastung.', 'DOT 4 впитывает воду. Ниже 155 °C (точка кипения увлажнённой DOT 4) при длительном торможении возможны паровые пробки.') },
     /* ---- Vergaser und Verteilerzündung ---- */
-    idleValve: { req: (v) => v.mix === 'carb', fix: 'carb:valve', ev: ['dmm', 'vis', 'gas'], lesson: 'carb', apply: (P) => { P.idleValve = false; },
+    idleValve: { req: (v) => v.mix === 'carb', fix: 'carb:valve', ev: ['vis'], lesson: 'carb', apply: (P) => { P.idleValve = false; },
       n: t('Leerlaufabschaltventil am Vergaser defekt', 'Неисправен клапан отсечки холостого хода карбюратора'),
       why: t('Ohne Leerlaufkraftstoff stirbt der Motor beim Loslassen des Gaspedals ab, mit Gas läuft er normal. Das Leerlaufsystem ist damit eindeutig eingegrenzt.', 'Без топлива холостого хода двигатель глохнет при отпускании газа, с газом работает нормально. Это однозначно указывает на систему холостого хода.') },
     choke: { req: (v) => v.mix === 'carb', fix: 'carb:choke', ev: ['gas', 'vis'], lesson: 'carb', apply: (P) => { P.choke = true; },
@@ -127,7 +127,7 @@
     timing: { req: (v) => v.ign === 'dist' && v.ckp === 'none', fix: 'dist:adjust', ev: ['strobe'], lesson: 'dist', apply: (P) => { P.timing = -11; },
       n: t('Zündzeitpunkt 11° zu spät, Verteiler verdreht', 'Зажигание позднее на 11°, трамблёр повёрнут'),
       why: t('Zu späte Zündung kostet Leistung und erhöht die Abgastemperatur. Kompression, Gemisch und Zündfunke sind in Ordnung.', 'Позднее зажигание снижает мощность и повышает температуру выхлопа. Компрессия, смесь и искра в норме.') },
-    plugWire: { req: (v) => v.ign === 'dist', fix: 'wires:replace', ev: ['scope', 'dmm'], lesson: 'dist', apply: (P) => { P.plugWire[2] = 1; },
+    plugWire: { req: (v) => v.ign === 'dist', fix: 'wires:replace', ev: ['scope'], lesson: 'dist', apply: (P) => { P.plugWire[2] = 1; },
       n: t('Zündkabel Zylinder 2 unterbrochen', 'Обрыв высоковольтного провода 2-го цилиндра'),
       why: t('Der Zündspannungsbedarf an Zylinder 2 ist etwa doppelt so hoch wie an den anderen: Der Funke muss die Unterbrechung zusätzlich überspringen.', 'Требуемое напряжение искры на цилиндре 2 примерно вдвое выше, чем на остальных: искра дополнительно пробивает разрыв.') },
     hallDead: { req: (v) => v.ign === 'dist' && v.ckp === 'none', fix: 'dist:hall', ev: ['dmm', 'scope'], lesson: 'dist', apply: (P) => { P.hallDead = true; },
@@ -358,6 +358,8 @@
 
   /* Herstellercodes vor OBD II (VAG, K-Leitung) */
   K.VAG = { P0335: '00515', P0118: '00522', P0134: '00525', P0171: '00537', P0172: '00537', P0562: '00668' };
+  /** Prüfmittel, die diese Ursache an diesem Fahrzeug zeigen können */
+  K.evOf = (f, v) => { const F = K.FAULTS[f]; return F.ev.filter((t) => !v || (!F.evIf?.[t] || F.evIf[t](v)) && (t !== 'obd' || v.obd !== 'none') && (!K.TOOLS?.[t]?.ok || K.TOOLS[t].ok(v))); };
   K.faultsFor = (job, v) => job.faults.filter((f) => !K.FAULTS[f].req || K.FAULTS[f].req(v));
   K.jobsFor = (v) => K.JOBS.filter((j) => !j.hv && K.faultsFor(j, v).length);
 

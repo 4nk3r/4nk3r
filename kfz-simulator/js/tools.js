@@ -47,7 +47,7 @@
       $('#dm-log', el).onclick = () => { if (!app.S.leads.dr || !app.S.leads.db || d.mode === 'off') return app.say(d.mode === 'off' ? L('Multimeter ist ausgeschaltet: Drehschalter auf den Messbereich stellen.', 'Мультиметр выключен: поверните переключатель на нужный режим.') : L('Beide Messleitungen anlegen.', 'Установите оба щупа.'), 1); if (d.lead) return app.say(L('Rote Leitung steckt in der falschen Buchse.', 'Красный провод в неправильном гнезде.'), 1); app.log('dmm', `${K.nodeName(app.S.leads.dr)} → ${K.nodeName(app.S.leads.db)}`, `${d.txt} ${d.unit}${d.min !== null ? ` (min ${fmt(d.min, 2)} / max ${fmt(d.max, 2)})` : ''}`); };
     },
     fast(app) { // MIN/MAX erfasst jeden Rechenschritt
-      const d = app.S.dmm, c = app.S.car; if (!d || d.mode !== 'vdc' || d.jack !== 'v' || d.min === null || !app.S.leads.dr) return; const u = c.net.v(app.S.leads.dr) - c.net.v(app.S.leads.db); d.min = Math.min(d.min, u); d.max = Math.max(d.max, u);
+      const d = app.S.dmm, c = app.S.car; if (d && c.net.mode.crank && app.S.leads.dr) app.use('dmm'); if (!d || d.mode !== 'vdc' || d.jack !== 'v' || d.min === null || !app.S.leads.dr) return; const u = c.net.v(app.S.leads.dr) - c.net.v(app.S.leads.db); d.min = Math.min(d.min, u); d.max = Math.max(d.max, u);
     },
     tick(app, el) {
       const { S } = app, d = S.dmm, c = S.car, a = S.leads.dr, b = S.leads.db, set = a && b && a !== b; let txt = '', unit = '', note = '', sub = ''; d.lead = d.mode !== 'off' && need4[d.mode] !== d.jack;
@@ -66,6 +66,8 @@
             const u0 = c.net.v(a) - c.net.v(b), n = c.solve((N) => N.I(b, a, 1e-3)), r = (n.v(a) - n.v(b)) / 1e-3 + 0.1; d.val = r;
             if (Math.abs(u0) > 0.02) { note = L('Fremdspannung im Messkreis: Der angezeigte Widerstand ist unbrauchbar. Stromkreis spannungsfrei machen.', 'В цепи есть напряжение: показание сопротивления недостоверно. Обесточьте цепь.'); [txt, unit] = Math.abs(u0) > 1 ? ['OL', 'MΩ'] : auto(r, 'O'); if (Math.abs(u0) > 5) app.fault('ohmLive', L('Widerstandsmessung unter Spannung', 'Измерение сопротивления под напряжением')); }
             else if (r > 4e7) { txt = 'OL'; unit = 'MΩ'; } else [txt, unit] = auto(Math.max(0, r - (d.rel || 0)), 'O'); if (r < 30 && Math.abs(u0) < 0.02) sub = L('Durchgang', 'Прозвонка: есть контакт');
+            const rest = Math.abs(u0) < 0.02 && Math.abs(u0) > 1e-4 && Math.abs(u0) * 1e3 > 0.1 * r; if (rest) note = L('Im Messkreis fließt noch Strom (Steuergeräte wach), er verfälscht die Anzeige. Fahrzeug verriegeln und 5 min warten oder Batterie abklemmen. ', 'В цепи ещё течёт ток (блоки управления не уснули), он искажает показание. Закрыть машину и подождать 5 мин или отключить АКБ. ');
+            if (r - u0 * 1e3 < 0.6 && Math.abs(u0) < 0.02 && K.starkstrom(a, b)) note += L('Das Gerät löst nur 0,1 Ω auf und misst mit 1 mA. Bei Starkstrom- und Masseleitungen stören schon 0,02 Ω: bei 100 A fehlen dann 2 V. Hier den Spannungsfall messen: V⎓, Spitzen an beide Enden, Verbraucher einschalten.', 'Прибор различает только 0,1 Ω и измеряет током 1 мА. Силовым проводам и массе мешают уже 0,02 Ω: при 100 А теряется 2 В. Здесь измеряют падение напряжения: V⎓, щупы на оба конца, потребитель включён.');
           } else {
             const i = c.net.i('dmm'), ok = d.mode === 'a' ? d.fuseA : d.fuseM; d.val = i; const v = i - (d.rel || 0);
             [txt, unit] = d.mode === 'a' ? [v.toFixed(3), 'A'] : [(v * 1000).toFixed(1), 'mA']; if (!ok) { txt = '0.000'; note = `${L('Messgerätesicherung defekt.', 'Предохранитель прибора сгорел.')} <button type="button" id="dm-fuse">${L('Ersetzen (3 €)', 'Заменить (3 €)')}</button>`; }
@@ -84,7 +86,7 @@
 
   /* ================= Oszilloskop ================= */
   const TB = [2e-6, 5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2, 2e-2, 5e-2, 0.1, 0.2, 0.5, 1];
-  const VD = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+  K.TB = TB; const VD = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
   const tbT = (s) => s >= 1 ? s + ' s' : s >= 1e-3 ? +(s * 1e3).toPrecision(2) + ' ms' : +(s * 1e6).toPrecision(2) + ' µs';
   const PRE = [['ckp', { de: 'Kurbelwellensensor', ru: 'Датчик коленвала' }, 11, [6, 6], [0, 0]], ['can', { de: 'CAN 500 kbit/s', ru: 'CAN 500 кбит/с' }, 3, [5, 5], [-3, -3]], ['crank', { de: 'Startstrom (relative Kompression)', ru: 'Ток стартера (относит. компрессия)' }, 14, [7, 6], [-3, 0], 'A'], ['coil', { de: 'Zündspule Primärstrom', ru: 'Первичный ток катушки' }, 8, [6, 6], [-3, -3]], ['inj', { de: 'Einspritzventil', ru: 'Форсунка' }, 8, [8, 5], [-3, -3]], ['kv', { de: 'Zündspannung sekundär', ru: 'Вторичное напряжение искры' }, 7, [7, 7], [-3, -3]], ['kl1', { de: 'Zündspule Klemme 1', ru: 'Катушка, клемма 1' }, 9, [10, 6], [-3, -3]], ['hall', { de: 'Hallgeber', ru: 'Датчик Холла' }, 13, [7, 7], [-2, -2]], ['o2', { de: 'Lambdasonden', ru: 'Лямбда-зонды' }, 16, [3, 3], [-3, -3]], ['abs', { de: 'Raddrehzahl', ru: 'Датчик скорости' }, 11, [4, 4], [0, -3]], ['rip', { de: 'Generatorwelligkeit (AC)', ru: 'Пульсации генератора (AC)' }, 9, [3, 3], [0, 0], 'AC']];
   const scope = {
