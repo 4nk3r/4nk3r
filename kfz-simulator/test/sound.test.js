@@ -18,7 +18,8 @@ for (const v of Object.keys(VEHICLES)) test(`${v}: Zündfrequenz führt, kein Ü
   c.dyno = true; c.pedal = 0.9; rec(c, s, 3); const b = rec(c, s, 1);
   assert.ok(dB(b) > dB(a) + 4, `${dB(a)} und ${dB(b)}`); assert.ok(Math.max(...b.map(Math.abs)) < 0.89);
 });
-test('Zündaussetzer: Ein Druckstoß je Arbeitsspiel fehlt', () => {
+test('Zündaussetzer: Ein Druckstoß je Arbeitsspiel fehlt', (t) => {
+  let z = 7; t.mock.method(Math, 'random', () => (z = z * 16807 % 2147483647) / 2147483647); // Aussetzer der Spule sind zufällig, der Test nicht
   const ok = slots('astra', []), dead = slots('astra', [], [0, 0, 1, 0]), coil = slots('astra', ['coil']); // defekte Spule: im Leerlauf fallen nur etwa zwei von drei Zündungen aus
   assert.ok(dead > ok * 2.5, `gesund ${ok}, Zylinder tot ${dead}`); assert.ok(coil > ok * 1.6, `gesund ${ok}, Spule ${coil}`);
 });

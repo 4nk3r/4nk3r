@@ -1,7 +1,7 @@
 /* Messstellen, Anschlüsse und Messanleitungen: Bild, Kontakt und Netzknoten müssen zusammenpassen */
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'); const R = path.join(__dirname, '..');
 globalThis.window = globalThis; globalThis.document = { querySelector: () => null, querySelectorAll: () => [] };
-for (const f of ['circuit', 'vehicles', 'car', 'faults', 'signals', 'ui', 'schematic', 'sites', 'bench', 'tools', 'guides']) require('../js/' + f + '.js');
+for (const f of ['circuit', 'vehicles', 'car', 'faults', 'signals', 'ui', 'schematic', 'sites', 'bench', 'obd', 'tools', 'guides']) require('../js/' + f + '.js');
 const K = globalThis.KFZ, VS = Object.values(K.VEHICLES); K.lang = 'de';
 const car = (v) => { K.V = v; return new K.Car([], { v: v.id }); }, nodes = (v, c) => new Set(K.pages(v).flatMap((p) => [...K.drawPage(p, c).matchAll(/data-node="([^"]+)"/g)].map((m) => m[1])));
 

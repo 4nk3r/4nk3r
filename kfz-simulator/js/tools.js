@@ -151,48 +151,7 @@
   };
 
   /* ================= Diagnosetester ================= */
-  const obd = {
-    n: { de: 'Diagnosetester', ru: 'Диагностический тестер' }, aw: 2,
-    init: (app) => { app.S.obd = app.S.obd || { on: false, tab: 'dtc' }; },
-    html(app) { const o = app.S.obd; return `<div class="tablet"><div class="row">${btn('ob-con', o.on ? L('Tester abziehen', 'Отключить тестер') : L('Diagnosebuchse zeigen und anschließen', 'Показать разъём и подключить'), o.on ? '' : 'pri')}</div>${seg('ob', [['dtc', L('Fehlerspeicher', 'Ошибки')], ['live', L('Messwerte', 'Параметры')], ['act', L('Stellglieder', 'Тест исполнит.')]], o.tab)}<div id="ob-body"></div></div><div class="gd"></div>`; },
-    bind(app, el) { const o = app.S.obd; bindSeg(el, 'ob', (v) => { o.tab = v; o.key = null; }); if (app.S.car.V.obd === 'none') $('#ob-con', el).disabled = true; $('#ob-con', el).onclick = () => { if (!o.on) return app.toHook(); o.on = false; app.S.car.tester = false; o.key = null; app.renderTool(); app.stage(); }; },
-    tick(app, el) {
-      const o = app.S.obd, c = app.S.car, B = $('#ob-body', el); let h = '';
-      if (c.V.obd === 'none') h = `<p class="bad">${L('Dieses Fahrzeug hat keine Diagnoseschnittstelle. Prüfen mit Multimeter, Oszilloskop, Abgastester und Druckmessung.', 'У этого автомобиля нет диагностического интерфейса. Проверка мультиметром, осциллографом, газоанализатором и измерением давления.')}</p>`;
-      else if (!o.on) h = `<p>${L('Kein Fahrzeug verbunden.', 'Автомобиль не подключён.')}</p>`;
-      else if (c.batDisc || !c.fuseOk('F7')) h = `<p class="bad">${L('Keine Versorgung an Pin 16.', 'Нет питания на контакте 16.')}</p>`;
-      else if (c.key === 0) h = `<p>${L('Zündung einschalten.', 'Включите зажигание.')}</p><p class="note">${L('Hinweis: Der angeschlossene Tester hält Gateway, Kombi und ABS wach.', 'Внимание: подключённый тестер не даёт уснуть шлюзу, приборам и ABS.')}</p>`;
-      else if (!c.canOk()) h = `<p class="bad">${L('Keine Kommunikation mit den Steuergeräten. Datenbus prüfen.', 'Нет связи с блоками управления. Проверьте шину данных.')}</p>`;
-      else {
-        app.use('obd');
-        if (o.tab === 'dtc') {
-          h = [...c.dtc.values()].map((e) => `<li><b>${c.V.obd === 'kline' ? K.VAG[e.code] || e.code : e.code}</b> <span>${T(K.DTC[e.code])}</span><small>${e.active ? L('aktiv', 'активна') : L('sporadisch', 'спорадическая')} · ${L('Umgebung', 'условия')}: ${e.ff.rpm} 1/min, ${e.ff.tc} °C, ${e.ff.map} kPa, ${fmt(e.ff.u)} V, ${L('Korrektur', 'коррекция')} ${e.ff.trim} %</small></li>`).join('');
-          h = `<ul class="dtc">${h || `<li>${L('Kein Fehler gespeichert.', 'Ошибок нет.')}</li>`}</ul>${!c.P.canKombi ? `<p class="bad">${L('Kombiinstrument antwortet nicht.', 'Комбинация приборов не отвечает.')}</p>` : ''}<div class="row">${btn('ob-log', L('Protokollieren', 'Записать'))}${btn('ob-clr', L('Fehler löschen', 'Стереть ошибки'))}</div>`;
-        } else if (o.tab === 'live') {
-          const w = (q) => c.P.absBad[q] ? 0 : c.P.absRing[q] && c.wheel ? c.wheel * (0.7 + 0.25 * Math.random()) : c.wheel, R = [];
-          const V = c.V, ot = V.fuel === 'otto', A = (a, b, k) => R.push([a, b, k]);
-          A(L('Motordrehzahl', 'Обороты'), fmt(c.ckpOk() ? c.rpm : 0, 0) + ' 1/min'); A(L('Kühlmittel', 'ОЖ'), fmt(c.ctsRead(), 0) + ' °C', 1); A(L('Bordspannung', 'Напряжение'), fmt(c.uBat, 1) + ' V');
-          if (c.hasMaf) { A(L('Luftmasse', 'Расход воздуха'), fmt(c.mafMeas, 1) + ' g/s', 1); if (!ot) A(L('Luftmasse soll', 'Расход воздуха заданный'), c.running ? fmt(c.air * (1 - (c.Tc < 30 ? 0.05 : c.dyno && c.pedal > 0.05 ? Math.max(0.03, 0.3 - c.pedal * 0.5) : 0.35)), 1) + ' g/s' : '–', 1); }
-          if (c.hasMap) { A(L('Saugrohr-/Ladedruck ist', 'Давление впуска факт.'), fmt(c.map, 0) + ' kPa', 1); A(L('Ladedruck soll', 'Наддув заданный'), c.boostSet ? fmt(c.boostSet, 0) + ' kPa' : '–', 1); A(ot ? L('Wastegate Tastverhältnis', 'Вестгейт, скважность') : L('Turboladerversteller', 'Привод геометрии турбины'), fmt(c.wgDuty, 0) + ' %', 1); }
-          if (V.obd === 'obd2') A(L('Kraftstoff-Niederdruck', 'Низкое давление топлива'), fmt(c.pRail, 2) + ' bar', 1);
-          if (V.hp) { A(L('Raildruck soll', 'Давление в рампе заданное'), fmt(c.hpSet, 0) + ' bar', 1); A(L('Raildruck ist', 'Давление в рампе факт.'), fmt(c.pHp, 0) + ' bar', 1); }
-          if (V.inj !== 'ke') A(L('Einspritzzeit', 'Время впрыска'), fmt(c.inj, 2) + ' ms', V.inj !== 'none');
-          if (ot) { A(L('Lambda', 'Лямбда'), c.running ? fmt(c.lamSens + (c.closed ? 0.012 * c.o2Osc() : 0), 3) : '–', 1); A(L('Gemischkorrektur kurz', 'Коррекция краткоср.'), fmt((c.stft + (c.closed ? 0.012 * c.o2Osc() : 0)) * 100, 1) + ' %', 1); A(L('Gemischadaption Leerlauf', 'Адаптация холостого'), fmt(c.lt.idle * 100, 1) + ' %', 1); A(L('Gemischadaption Teillast', 'Адаптация частичной'), fmt(c.lt.part * 100, 1) + ' %', 1);
-            A(L('Sonde vor Kat', 'Зонд до кат.'), fmt(K.nodeU(c, 'O2A:3h', c.t) - c.net.v('ECU:gnd'), 2) + ' V'); if (V.o2 > 1) A(L('Sonde nach Kat', 'Зонд после кат.'), fmt(K.nodeU(c, 'O2B:3h', c.t) - c.net.v('ECU:gnd'), 2) + ' V'); }
-          else { A(L('AGR-Ventil Stellung', 'Положение клапана EGR'), fmt(c.egrPos * 100, 0) + ' %', 1); A(L('Partikelfilter Beladung', 'Загрузка сажевого фильтра'), fmt(c.P.dpf * 100, 0) + ' %', 1); A(L('Partikelfilter Differenzdruck', 'Перепад на фильтре'), fmt(c.dpDpf, 0) + ' hPa', 1); A(L('Glühanlage', 'Накал'), c.glowOn ? L('aktiv', 'включён') : L('aus', 'выключен')); }
-          if (V.obd === 'obd2') A(L(`Aussetzer Zyl. 1–${V.cyl}`, `Пропуски, цил. 1–${V.cyl}`), c.mfc.map((q) => Math.round(q)).join(' / '), 1);
-          if (V.abs !== 'none') A(L('Rad VL / VR / HL / HR', 'Колёса ПЛ/ПП/ЗЛ/ЗП'), ['VL', 'VR', 'HL', 'HR'].map((q) => Math.round(w(q))).join(' / ') + ' km/h');
-          if (V.haldex) A(L('Moment Hinterachse', 'Момент на задней оси'), c.haldexNm + ' Nm', 1);
-          h = `<table class="live">${R.map((r) => row(r[0], r[1])).join('')}</table>`; o.live = R;
-          h += `<div class="row">${btn('ob-log', L('Messwerte notieren', 'Записать параметры'), 'pri')}</div>`;
-        } else h = `<p>${L('Zündung ein, Motor aus.', 'Зажигание включено, двигатель заглушен.')}</p><div class="row">${btn('ob-fp', L('Kraftstoffpumpe 10 s', 'Топливный насос 10 с'))}${btn('ob-fan', L('Lüfter', 'Вентилятор'))}${c.V.fuel === 'diesel' ? btn('ob-egr', L('AGR-Ventil', 'Клапан EGR')) : ''}</div><p class="note">${c.primeT > 0 ? L('Pumpe wird angesteuert.', 'Насос включён.') : ''}</p>`;
-      }
-      if (o.key !== h) { o.key = h; B.innerHTML = h; const q = (id, fn) => { const e = $(id, B); if (e) e.onclick = fn; };
-        q('#ob-clr', () => { if (c.running) return app.say(L('Zum Löschen Motor abstellen, Zündung ein.', 'Для стирания заглушите двигатель, зажигание включено.'), 1); c.clearDtc(); app.S.cleared = true; o.key = null; app.log('obd', L('Fehlerspeicher', 'Память ошибок'), L('gelöscht', 'стёрта')); });
-        q('#ob-log', () => { if (o.tab === 'dtc') app.log('obd', L('Fehlerspeicher', 'Память ошибок'), [...c.dtc.keys()].join(', ') || L('leer', 'пусто')); else app.log('obd', L('Messwerte', 'Параметры') + ` (${app.cond()})`, o.live.filter((q) => q[2]).map((r) => `${r[0]} ${r[1]}`).join('; ')); });
-        q('#ob-egr', () => { const ok = !c.P.egr, m = ok ? L('AGR-Ventil: Soll 0 / 100 %, Ist folgt.', 'Клапан EGR: задано 0 / 100 %, факт следует.') : L('AGR-Ventil: Soll 0 %, Ist 50 %. Ventil folgt nicht.', 'Клапан EGR: задано 0 %, факт 50 %. Клапан не следует.'); app.log('obd', L('Stellgliedtest', 'Тест исполнительных'), m); app.say(m, !ok); }); q('#ob-fp', () => { if (c.running) return; c.primeT = 10; }); q('#ob-fan', () => app.say(L('Lüfter läuft an: Ansteuerung in Ordnung.', 'Вентилятор включился: управление исправно.'))); }
-    },
-  };
+  const obd = K.OBDTOOL; // js/obd.js
 
   /* ================= Stromzange ================= */
   const clampT = {

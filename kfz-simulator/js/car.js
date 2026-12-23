@@ -63,7 +63,7 @@
       this.stft = 0; this.lt = { idle: 0, part: 0 }; this.lam = 1; this.lamSens = 1; this.lamW = V.fuel === 'diesel' ? 4 : 1;
       this.map = P0; this.maf = 0; this.mafMeas = 0; this.air = 0; this.pRail = 0; this.pHp = 0; this.hpSet = 0; this.boostSet = 0; this.wgDuty = 0; this.egrPos = 0;
       this.mf = rng(n).map(() => 0); this.mfc = rng(n).map(() => 0); this.noFuel = []; this.torque = 0; this.power = 0; this.runT = 0; this.inj = 0; this.fuel = 0; this.glowT = 0;
-      this.dtc = new Map(); this.cond = {}; this.meters = [];
+      this.dtc = new Map(); this.initReady(1); this.cond = {}; this.meters = [];
       this.applyFaults(); this.soc = this.P.batSoc; this.net = this.solve(); this.uBat = this.net.v('BAT+');
     }
     applyFaults() {
@@ -350,7 +350,7 @@
         for (const k of this.cyls) { if (V.ign === 'cop' && !this.plugged('C' + k)) C['P035' + k] = 1; if (V.inj === 'cyl' && !this.plugged('INJ' + k)) C['P020' + k] = 1; if (P.glow[k] && this.glowOn) C['P067' + k] = 2; }
         if (this.key === 2 && this.rpm > 60 && !this.ckpOk()) C.P0335 = 1.2; if (V.cmp && this.rpm > 60 && !this.plugged('CMP')) C.P0340 = 1.5;
         if (V.abs !== 'none') for (const [w, c] of [['VL', 'C0035'], ['VR', 'C0040'], ['HL', 'C0045'], ['HR', 'C0050']]) { if (P.absBad[w] || !this.plugged('W' + w)) C[c] = 1; else if (P.absRing[w] && this.wheel > 15) C[c] = 3; }
-        if (!P.canKombi) C.U0155 = 1; if (!this.canOk()) C.U0073 = 0.5; if (V.haldex && (!P.haldex || !this.plugged('HX'))) C.J492 = 2;
+        if (!P.canKombi) C.U0155 = 1; if (!this.canOk()) C.U0073 = 0.5; if (V.haldex && (!P.haldex || !this.plugged('HX'))) C.C1112 = 2;
       }
       if (run) {
         if (this.uBat < 12.2 && this.runT > 5) C.P0562 = 6;
@@ -365,11 +365,18 @@
         this.cond[c] = (this.cond[c] || 0) + dt; if (this.cond[c] < C[c]) continue; const e = this.dtc.get(c);
         if (!e) this.dtc.set(c, { code: c, active: true, n: 1, ff: { rpm: Math.round(this.rpm), tc: Math.round(this.ctsRead()), map: Math.round(this.map), u: +this.uBat.toFixed(1), v: this.wheel, trim: Math.round((this.stft + (this.lt[this.cell] || 0)) * 100) } }); else { if (!e.active) e.n++; e.active = true; }
       }
-      for (const [c, e] of this.dtc) if (!(c in C)) { e.active = false; this.cond[c] = 0; }
+      this.monitors(dt); for (const [c, e] of this.dtc) if (!(c in C)) { e.active = false; this.cond[c] = 0; }
     }
-    clearDtc() { this.dtc.clear(); this.cond = {}; this.lt = { idle: 0, part: 0 }; this.stft = 0; this.mfc = this.mfc.map(() => 0); }
+    /** OBD-Prüfbereitschaft: nach dem Löschen laufen die Überwachungen erst im Fahrbetrieb wieder durch (0 offen, 1 fertig) */
+    monitors(dt) {
+      const V = this.V, r = this.rdy, up = (k, on, s) => { if (r[k] !== undefined && r[k] < 1 && on) r[k] = Math.min(1, r[k] + dt / s); }, load = this.dyno && this.pedal > 0.05, warm = this.running && this.Tc > 70;
+      up('o2h', this.running, 40); up('o2', warm && (this.closed || V.fuel === 'diesel'), 60); up('cat', warm && load && this.Tcat > 380, 120); up('egr', warm && load, 90); up('boost', warm && load, 60); up('pm', warm && load, 180);
+      if (this.wheel) { this.kmClr += this.wheel * dt / 3600; if (this.mil) this.kmMil += this.wheel * dt / 3600; }
+    }
+    initReady(v) { const V = this.V; this.rdy = V.obd !== 'obd2' ? {} : V.fuel === 'diesel' ? { cat: v, o2: v, boost: v, pm: v, egr: v } : { cat: v, o2: v, o2h: v, ...(V.hp || V.boost ? { egr: v } : {}) }; this.kmClr = v ? 1840 : 0; this.kmMil = v ? 12 : 0; }
+    clearDtc() { this.initReady(0); this.dtc.clear(); this.cond = {}; this.lt = { idle: 0, part: 0 }; this.stft = 0; this.mfc = this.mfc.map(() => 0); }
     get mil() { return this.V.obd === 'obd2' && [...this.dtc.keys()].some((c) => c[0] === 'P' && !['P0562'].includes(c)); }
-    get absLamp() { const V = this.V; return V.abs !== 'none' && ([...this.dtc.keys()].some((c) => c[0] === 'C') || V.obd === 'none' && (Object.keys(this.P.absBad).length || this.absSeen) || !this.P.ovp); }
+    get absLamp() { const V = this.V; return V.abs !== 'none' && ([...this.dtc.keys()].some((c) => c[0] === 'C' && c !== 'C1112') || V.obd === 'none' && (Object.keys(this.P.absBad).length || this.absSeen) || !this.P.ovp); }
 
     /* ---------- Abgas ---------- */
     gas() {

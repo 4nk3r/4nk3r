@@ -62,6 +62,16 @@ def g_panel():
 def g_bnc(): cyl(0, 0, 6.3, 1.3, 1.0, 'steel', None, '-y', 50, b=.1); [box(1.28 * math.cos(a * .524), -.5, 6.3 + 1.28 * math.sin(a * .524) - .1, .22, .9, .22, 'steel', None, .05) for a in range(12)]; box(0, -.8, 3.6, 1.2, 1.2, 3.0, P('gk', '#26282b', 0, .5), None, .4); tube([(0, -.8, 3.8), (0, -.8, 2), (0, -.6, 0)], .3, P('gk', '#26282b', 0, .5)); A('c', 0, -1, 6.3); A('cab', 0, -.7, .1)
 @gear(3.2, 8, 600)
 def g_att(): cyl(0, 0, 6.3, 1.3, 1.0, 'steel', None, '-y', 50, b=.1); box(0, -.8, 2.2, 2.0, 1.4, 3.8, P('gat', '#2d6f8f', .1, .4), None, .3); text('10:1', 0, -1.54, 4.2, .85, 'lab', (90, 0, 0)); cyl(0, -.8, 1.4, .8, .9, 'steel'); tube([(0, -.8, 1.5), (0, -.8, .8), (0, -.6, 0)], .3, P('gk', '#26282b', 0, .5)); A('c', 0, -1, 6.3); A('cab', 0, -.7, .1)
+# --- Werkstatt-Tablet: Rahmen fuer border-image, Bildschirm bleibt frei ---
+@gear(24, 18, 1350)
+def g_tablet():
+    r = P('trub', '#16181b', 0, .62, bump=.05, scale=30); b = P('tbody', '#2a2e33', 0, .5, bump=.04, scale=30); acc = P('tacc', '#c9520c', 0, .5)
+    for x, z, w, h in ((0, .1, 23.6, 1.5), (0, 16.4, 23.6, 1.5)): box(x, .6, z, w, 1.6, h, b, None, .35)
+    for x in (-11.05, 11.05): box(x, .6, .2, 1.5, 1.6, 17.6, b, None, .35)
+    for x in (-10.9, 10.9):
+        for z in (.05, 15.85): box(x, .3, z, 2.0, 2.0, 2.1, r, None, .6); box(x, -.72, z + .55, 1.1, .1, 1.0, acc, None, .08); bolt(x, -.8, z + 1.05, .2, '-y', 'steel')
+    for z in (1.42, 16.32): box(0, -.24, z, 21.2, .1, .1, P('tedge', '#0a0b0c', 0, .3), None, .02)
+    for x in (-10.42, 10.42): box(x, -.24, 1.5, .1, .1, 14.9, P('tedge', '#0a0b0c', 0, .3), None, .02)
 def go(out, n):
     f, w, h, px = G[n]; reset(); ANK.clear(); lib.CUR[0] = None; light((-8, -14, 18), (0, 0, h / 2), 7, 1500); light((10, -14, 8), (0, 0, h / 2), 7, 600, (1, .95, .88)); light((0, -20, h / 2), (0, 0, h / 2), 8, 350); world(.5); f()
     c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = max(w, h); o = bpy.data.objects.new('c', c); bpy.context.collection.objects.link(o); o.location = (0, -40, h / 2); o.rotation_euler = (math.radians(90), 0, 0); sc = bpy.context.scene; sc.camera = o; sc.render.film_transparent = True; sc.render.image_settings.color_mode = 'RGBA'; k = px / h; bpy.context.view_layer.update()

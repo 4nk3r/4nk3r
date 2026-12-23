@@ -345,7 +345,8 @@
     P0562: t('Bordnetzspannung zu niedrig', 'Низкое напряжение бортовой сети'), U0073: t('Kommunikationsbus A ausgefallen', 'Шина связи A отключена'), U0155: t('Kommunikation mit Kombiinstrument verloren', 'Потеряна связь с комбинацией приборов'),
     C0035: t('Raddrehzahlsensor vorn links', 'Датчик скорости, переднее левое'), C0040: t('Raddrehzahlsensor vorn rechts', 'Датчик скорости, переднее правое'),
     C0045: t('Raddrehzahlsensor hinten links', 'Датчик скорости, заднее левое'), C0050: t('Raddrehzahlsensor hinten rechts', 'Датчик скорости, заднее правое'),
-    P0402: t('Abgasrückführung: Durchfluss zu hoch', 'Рециркуляция газов: слишком большой поток'), P2463: t('Partikelfilter: Rußablagerung zu hoch', 'Сажевый фильтр: избыточное накопление сажи'), J492: t('Allradsteuergerät: Stromkreis Kupplungspumpe unterbrochen (Herstellercode)', 'Блок полного привода: обрыв цепи насоса муфты (код производителя)'),
+    P0402: t('Abgasrückführung: Durchfluss zu hoch', 'Рециркуляция газов: слишком большой поток'), P2463: t('Partikelfilter: Rußablagerung zu hoch', 'Сажевый фильтр: избыточное накопление сажи'),
+    C1112: t('Pumpe für Allradkupplung (V181)', 'Насос муфты полного привода (V181)'),
     P0AA6: t('Hochvoltsystem: Isolationsfehler', 'Высоковольтная система: нарушение изоляции'),
   };
   for (let k = 1; k <= 6; k++) {
