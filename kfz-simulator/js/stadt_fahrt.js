@@ -26,7 +26,7 @@ export async function page(a) {
 }
 const frei = () => { let id = store.get('veh', 'golf2'); if (!K.VEHICLES[id]) id = 'astra'; const c = new K.Car([], { v: id, Tc: 80 }); starten(c); einsteigen(c, id, ...startplatz()); G.M = null; };
 export function leave() { cancelAnimationFrame(raf); raf = 0; document.body.classList.remove('stadt'); if (G) { G.k = {}; G.gas = G.brk = 0; if (G.S && G.c?.road) { G.c.endRoad(); G.S = null; G.c = null; } } K.Sfx.flush(); K.Sound.feed(null); }
-function size() { if (!box.isConnected) return; document.documentElement.style.setProperty('--sth', $('header').offsetHeight + 'px'); const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; W.R.setSize(w, h, false); W.cam.aspect = w / h; W.cam.updateProjectionMatrix(); const o = $('#st-cab'); if (o) { o.width = w; o.height = h; } } addEventListener('resize', () => { if (raf) size(); });
+function size() { if (!box.isConnected) return;  const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; W.R.setSize(w, h, false); W.cam.aspect = w / h; W.cam.updateProjectionMatrix(); const o = $('#st-cab'); if (o) { o.width = w; o.height = h; } } addEventListener('resize', () => { if (raf) size(); });
 function qual() { const q = W.q; W.R.setPixelRatio(Math.min(devicePixelRatio || 1, [0.8, 1.15, 1.75][q])); W.R.shadowMap.enabled = q > 0; W.sun.castShadow = q > 0; W.vx = undefined; size(); }
 const say = (m, bad) => app.say(m, bad);
 
