@@ -1,82 +1,72 @@
-/* Klang jedes Motors aus seinem Aufbau: Zylinderzahl, Zündfolge, Bankaufteilung, Krümmerlängen, Hubraum, Gemischbildung, Aufladung, Abgasanlage.
-   Auspuff: Druckstoß je Zylinder beim Öffnen des Auslassventils, Laufzeit im Krümmer, Rohre mit Reflexion, Schalldämpfer. Rohre und Block klingen in festen Frequenzen, die Zündfolge wandert mit der Drehzahl;
-   dadurch ändert sich der Klang über die Drehzahl und wird nicht bloß höher. Block: Verbrennungsstoß, Ventile und Einspritzventile regen Eigenschwingungen an. Ansaugung: Saughub je Zylinder am Sammler.
-   Ordnungsspektren und Bandpegel sind an freien Aufnahmen abgeglichen (sound/abgleich.py). Reine Signalrechnung, läuft auch in node. */
+/* Motorklang aus echten Aufnahmen, Arbeitsspiel für Arbeitsspiel. Jede Quelle (js/ton/*.js, dazu die Leerläufe aus sounds.js) ist an der Kurbelwelle in Arbeitsspiele geschnitten.
+   Zur gewünschten Drehzahl werden aufeinanderfolgende Spiele gewählt, die bei fast derselben Drehzahl aufgenommen wurden, und kurbelwellensynchron abgespielt. Tonhöhe und Rauschen bleiben so fast unverändert,
+   und jedes Spiel klingt etwas anders, wie am echten Motor. Reine Signalrechnung, läuft auch in node. */
 (function (G) {
-  const K = (G.KFZ = G.KFZ || {}), TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
-  const streu = (id) => { let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return () => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) / 4294967296 * 2 - 1; };
-  /* Abweichungen einzelner Motoren von den Regeln in profil() */
-  const EIGEN = {
-    phoenix: { offen: 0.7, cov: 0.2, quer: 0.34, knall: 0.03 }, mustang: { offen: 0.9, cov: 0.3, quer: 0.2, knall: 0.05, ein: 1.1 }, exterm: { offen: 0.6, quer: 0.35 }, negot: { ein1: true }, fairh: { ein1: true }, bokaroo: { ein1: true, offen: 0.45 }, shvan: { ein1: true, offen: 0.3 },
-    saba: { hell: 2, offen: 0.85, ein: 1.0, einF: [150, 520], knall: 0.03 }, m3: { hell: 1.3, offen: 0.55, ein: 1.25, einF: [185, 430], knall: 0.02, ventil: 0.5 }, golf4: { offen: 0.45, ein: 0.8 }, libeccio: { offen: 0.4, ein: 0.75 }, asti: { offen: 0.45 }, lasley: { offen: 0.5, ventil: 0.6 }, vwt3: { ventil: 0.6 },
+  const K = (G.KFZ = G.KFZ || {}), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  K.TON = K.TON || {}; K.tonStand = 0;
+  const mu = (d) => { const b = atob(d), z = new Float32Array(b.length); for (let k = 0; k < z.length; k++) { const y = b.charCodeAt(k) / 127.5 - 1; z[k] = Math.sign(y) * (Math.pow(256, Math.abs(y)) - 1) / 255; } return z; };
+  const fertig = {};
+  /** Quelle auspacken: z Zylinder, fs, a Töne, Spiele als Anfang, Ende, Zündfrequenz, Lastrichtung, Nachfolger */
+  const quelle = (n) => {
+    if (fertig[n]) return fertig[n]; const S = []; let q;
+    if (n.includes(':')) { /* :d gedämpft, für den Hörort Auspuff: im Motorraum aufgenommen */ const [f, i, d] = n.split(':'), b = K.BANK?.[f]?.[i]; if (!b) return null; const s = b.s, z = mu(b.d); if (d) { let u = 0, w = 0; for (let k = 0; k < z.length; k++) { u += (z[k] - u) * 0.21; w += (u - w) * 0.21; z[k] = w * 1.25; } } q = { z: 4, fs: 24000, a: z, S, zug: 0 }; for (let k = 0; k < b.c - 1; k++) S.push({ a: k * s, b: (k + 1) * s, u: 0, n: k < b.c - 2 }); }
+    else { const t = K.TON[n]; if (!t) return null; q = { z: t.z, fs: t.fs, a: mu(t.d), S, zug: t.zug }; for (const r of t.s) { let p = r.m[0]; for (let k = 1; k < r.m.length; k++) { S.push({ a: p, b: p + r.m[k], u: r.u[k - 1] === '+' ? 1 : r.u[k - 1] === '-' ? -1 : 0, n: k < r.m.length - 1 }); p += r.m[k]; } } }
+    for (const s of S) s.f = q.fs * q.z / (s.b - s.a); return (fertig[n] = q);
   };
-  /** Klangbeschreibung aus den Fahrzeugdaten. bau: R Reihe, V, VR, B Boxer */
-  function profil(v) {
-    const id = v.id || v.n?.de || 'x', r = streu(id), n = v.cyl, l = (v.cc || v.vd * 1000) / 1000, y = v.y || 2000, us = v.kl === 'us', lkw = v.kl === 'lkw', di = v.fuel === 'diesel', T = !!v.boost, mix = v.mix || 'mpi', e = EIGEN[v.klang && EIGEN[v.klang] ? v.klang : id] || {}, bau = v.bau || (n >= 8 ? 'V' : 'R'), p = { id, n, l, di, lkw, T, bau, mix };
-    p.firing = v.firing;
-    /* Bank je Zylinder: GM und Chrysler zählen je Seite ungerade und gerade, Ford und die meisten Europäer Seite für Seite */
-    const gm = n === 8 && v.firing.join('') === '18436572', bank = (c) => (bau === 'V' ? (gm ? (c - 1) % 2 : c > n / 2 ? 1 : 0) : bau === 'B' ? (c > n / 2 ? 1 : 0) : 0), platz = (c) => (bau === 'V' ? (gm ? (c - 1) >> 1 : (c - 1) % (n / 2)) : bau === 'B' ? (c - 1) % 2 : c - 1);
-    p.bank = []; p.lauf = []; p.stk = []; const je = bau === 'V' ? n / 2 : n, alt = clamp((2005 - y) / 35, 0, 1), d = lkw ? 0.17 : 0.088 + 0.012 * l / n * 4;
-    for (let c = 1; c <= n; c++) { p.bank.push(bank(c)); /* Weg bis zum Sammelpunkt in m: Gusskrümmer mit Abgang hinten (V) oder in der Mitte (Reihe); VR: zwei verschieden lange Kanäle; Boxer: ein Paar läuft unter dem Motor durch */ const s = platz(c), w = bau === 'V' ? (je - 1 - s) * d * 1.15 + bank(c) * 0.09 : bau === 'B' ? 0.2 + 0.42 * (c % 2) + bank(c) * 0.35 : Math.abs(s - (n - 1) / 2) * d * (T ? 0.55 : 1) + (bau === 'VR' ? (c % 2) * 0.13 : 0); p.lauf.push(0.18 + w * (1 + 0.1 * r())); p.stk.push(1 + r() * ({ carb: n > 6 ? 0.09 : 0.15, mono: n > 6 ? 0.08 : 0.11, ke: 0.07 }[mix] ?? (di ? 0.07 : 0.045)) * (0.6 + alt * 0.6)); }
-    p.offen = e.offen ?? (us && y < 1985 ? 0.42 : lkw ? 0.34 : T ? 0.16 : 0.2 + 0.14 * alt) + 0.04 * r(); p.quer = e.ein1 ? 1 : e.quer ?? (bau === 'V' ? 0.3 : 1); /* 1: beide Bänke münden in ein Rohr */
-    p.zwei = p.quer < 1 && (bau === 'V'); p.L1 = (lkw ? 1.5 : us ? 1.55 : 1.15) * (1 + 0.12 * r()); p.L2 = (lkw ? 0.8 : us ? 1.5 : 1.75) * (1 + 0.15 * r()); p.L1b = p.L1 * (1.045 + 0.03 * r());
-    p.fm = 420 + 2300 * p.offen ** 1.2; p.r1 = 0.5 - 0.14 * p.offen; p.r2 = 0.2; p.hell = e.hell ?? 1; p.td = (T ? 1.9 : 0.95) * (l / n / 0.5) ** 0.35 * clamp(5000 / (v.rpmP || 5000), 0.6, 1.5) ** 0.8 * 1e-3; p.ta = (T ? 0.4 : 0.18) * 1e-3; p.ausl = us && y < 1975 ? 118 : di ? 140 : 132;
-    p.cov = e.cov ?? (di ? 0.03 : { carb: 0.14, mono: 0.1, ke: 0.08 }[mix] ?? 0.05); p.knall = e.knall ?? 0; p.rau = (0.011 + 0.02 * p.offen) * (T ? 0.8 : 1);
-    /* Eigenschwingungen des Blocks: großer Guss tief, kleiner Motor hoch */ const g = (1.6 / l) ** 0.22 * (1 + 0.06 * r()); p.block = [[lkw ? 620 : 860, 7], [lkw ? 1150 : 1650, 9], [lkw ? 1900 : 2700, 10], ...(di ? [[lkw ? 3100 : 3900, 9]] : [])].map(([f, q]) => [f * g * (1 + 0.05 * r()), q]);
-    /* Verbrennungsstoß: Diesel nagelt. Common Rail mit Voreinspritzung weicher, Einspritzpumpe und Vorkammer-Ära härter */ p.nagel = di ? (y < 1998 ? 1.5 : y < 2008 ? 1.05 : 0.8) * (lkw ? 0.6 : 1) : 0.16 + (mix === 'di' ? 0.08 : 0) + 0.06 * alt; p.vor = di && y >= 1998 ? 0.45 : 0;
-    /* Ticken: Stößelspiel, Einspritzventile, Hochdruckpumpe (Nocken je Nockenwellenumdrehung) */ p.ventil = e.ventil ?? (0.12 + 0.3 * alt) * (di ? 0.7 : 1); p.duese = { di: 0.55, cr: 0.5, mpi: 0.2, mono: 0.1 }[mix] ?? 0; p.pumpe = mix === 'di' ? 4 : di && y >= 1998 ? 3 : 0;
-    p.tick = [[3300 * (1 + 0.1 * r()), 6], [(mix === 'di' ? 6100 : 4700) * (1 + 0.08 * r()), 7]];
-    p.ein = e.ein ?? ({ carb: us ? 0.75 : 0.6, mono: 0.4, ke: 0.35 }[mix] ?? 0.3) * (T ? 0.5 : 1) * (di ? 0.5 : 1); p.einF = e.einF || [(us ? 78 : 118) * (1.6 / l) ** 0.12 * (1 + 0.1 * r()), (us ? 235 : 330) * (1 + 0.12 * r())];
-    p.rad = lkw ? 0.05 : 0; p.turboF = T ? 3600 * (1.6 / l) ** 0.28 : 0;
-    /* Anteil der Aufnahmen: Sie stammen von Vierzylindern und passen nur dort */ p.auf = n === 4 ? (bau === 'B' ? 0.25 : lkw ? 0.3 : 0.5) : di ? 0.22 : 0; return p;
+  /* Familien: Quelle und Nachrang. m Motorraum, u Auspuff und außen */
+  const FAM = {
+    alt4: { m: { mazda: 0, escort: 0.6, rover: 0.8, 'mm:1': 0.5 }, u: { escort: 0, chevette: 0.3, rover: 0.9 } },
+    ke: { m: { mb16m: 0, 'bm:0': 0.2, 'mm:1': 0.5, rover: 0.9 }, u: { mb16u: 0, 'bx:0': 0.2, chevette: 0.6, escort: 0.8 } },
+    n90: { m: { rover: 0, 'mm:1': 0.4, mazda: 0.8 }, u: { rover: 0.3, auspuff4: 0.2, chevette: 0.6 } },
+    neu4: { m: { kangoo: 0, 'mm:1': 0.3, 'mm:2': 0.8 }, u: { auspuff4: 0, kangoo: 0.4, 'mm:1:d': 0.5 } },
+    turbo4: { m: { kangoo: 0.2, mb16m: 0.3, 'mm:0': 0.4, 'mm:1': 0.4 }, u: { kangoo: 0, auspuff4: 0.4, mb16u: 0.5, 'mm:0:d': 0.5 } },
+    r3: { m: { porsche1: 0, kangoo: 0.5, porscheLL: 0.4, 'mm:0': 0, 'mm:1': 0 }, u: { porsche1: 0, porscheLL: 0.2, kangoo: 0.5, 'mm:0:d': 0, 'mm:1:d': 0 } },
+    r6: { m: { porscheLL: 0, porsche1: 0, porsche2: 0.3, audi6: 0.5, porsche4: 0.5 }, u: { porsche1: 0, porscheLL: 0.2, porsche2: 0.3, audi6: 0.5, porsche4: 0.4 } },
+    vr6: { m: { audi6: 0, porscheLL: 0.2, porsche1: 0.4, porsche4: 0.9 }, u: { audi6: 0, porsche1: 0.3, porscheLL: 0.4, porsche4: 0.9 } },
+    v8: { m: { corvette: 0, camaro: 0.2, mclaren: 0.5, marquis: 0.6 }, u: { corvette: 0, camaro: 0.1, mclaren: 0.4, marquis: 0.7 } }, v8r: { m: { mclaren: 0, corvette: 0.5, camaro: 0.7 }, u: { mclaren: 0, corvette: 0.4, camaro: 0.6 } }, v8n: { m: { marquis: 0, camaro: 0.1 }, u: { camaro: 0, marquis: 0.2 } },
+    v12: { m: { aston: 0, porsche2: 0.4, audi6: 0.4, porsche4: 0.4, porsche1: 0.6 }, u: { aston: 0, porsche2: 0.3, audi6: 0.3, porsche4: 0.4, porsche1: 0.5 } },
+    diesel: { m: { bmwd0: 0, bmwd1: 0.2, bmwd2: 0.2, 'dm:0': 0.3, master: 0.4, dheck: 0.8 }, u: { master: 0, bmwd0: 0.2, 'dx:1': 0.6, dheck: 0.7 } },
+    lkw4: { m: { zetor: 0, jcb: 0.1, 'dm:0': 0.8 }, u: { zetor: 0, jcb: 0, lkwus: 0.8 } }, lkw6: { m: { lkwus: 0, lkwrus: 0.4 }, u: { lkwus: 0, lkwrus: 0.3 } }, dv8: { m: { lkwrus: 0, lkwus: 0.2 }, u: { lkwrus: 0, lkwus: 0.2 } },
+  };
+  const NOT = { 'mm:1': 0, 'bm:0': 0, 'bm:1': 0, 'bm:2': 0, 'bm:3': 0, 'bm:4': 0 };
+  const EIGEN = { mustang: 'v8r', exterm: 'v8n', shvan: 'v8n', negot: 'v8n', golf4: 'vr6', libeccio: 'vr6' };
+  /** Klangbeschreibung aus den Fahrzeugdaten: Familie, kap Verschiebung der Klangfarbe über die Zylindergröße (über 1: größer, tiefer) */
+  const profil = (v) => {
+    const n = v.cyl, l = (v.cc || v.vd * 1000) / 1000, y = v.y || 2000, di = v.fuel === 'diesel', lkw = v.kl === 'lkw', id = v.id || v.n?.de || '';
+    const fam = EIGEN[id] || (di ? (n === 8 ? 'dv8' : lkw || l / n > 0.95 ? (n === 4 ? 'lkw4' : 'lkw6') : 'diesel') : n === 12 ? 'v12' : n === 8 ? 'v8' : n === 6 ? 'r6' : n === 3 ? 'r3' : v.mix === 'ke' ? 'ke' : y < 1991 ? 'alt4' : v.boost ? 'turbo4' : y < 2000 ? 'n90' : 'neu4');
+    const ref = { dv8: 1.2, lkw4: 1, lkw6: 1.6, diesel: 0.52, v8: 0.75, v8r: 0.8, v8n: 0.62, v12: 0.48, r6: 0.42, vr6: 0.5, r3: 0.35 }[fam] || 0.42; let h = 2166136261; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    return { id, n, fam, bau: v.bau || (n >= 8 ? 'V' : 'R'), kap: clamp((l / n / ref) ** 0.22, 0.88, 1.13) * (1 + 0.045 * ((h % 1000) / 500 - 1)) };
+  };
+  /** Eine Stimme: läuft durch aufeinanderfolgende Spiele und springt weich weiter, wenn die Drehzahl nicht mehr passt */
+  class Stimme {
+    constructor(liste, n, rnd) { this.n = n; this.rnd = rnd; this.L = []; for (const [k, r] of Object.entries(liste)) { const q = quelle(k); /* V12: zwei Sechszylinder bei gleicher Drehzahl, ein Spiel der Quelle deckt zwölf Zündungen */ const g = n === 12 && q?.z === 6 ? 2 : 1; if (q) q.S.forEach((s, i) => this.L.push({ q, i, g, z: q.z * g, f: s.f * g, u: q.zug && s.u >= 0 ? 1 : s.u, r: r + (q.z === n || n === 3 || n === 12 && q.z === 6 ? 0 : 0.35), t: -1e9 })); } this.L.sort((a, b) => a.f - b.f); this.L = this.L.filter((s) => s.q.S[s.i].n);
+      /* Vorschau: mittlere Zündfrequenz und Länge des Laufs, der hier beginnt. Ein Lauf aus dem Hochdrehen soll unter der Zieldrehzahl beginnen und darüber enden */ this.E = new Map(); for (const s of this.L) { if (!this.E.has(s.q)) this.E.set(s.q, []); this.E.get(s.q)[s.i] = s; let a = Math.log(s.f), n = 1, k = s.i + 1, m = a, lo = a, hi = a; while (n < 24 && s.q.S[k]?.n && s.q.S[k - 1].n) { const x = Math.log(s.q.S[k].f * s.g); if (Math.max(hi, x) - Math.min(lo, x) > 0.24) break; lo = Math.min(lo, x); hi = Math.max(hi, x); m += x; n++; k++; } s.m = Math.exp(m / n); s.len = n; } this.L.sort((a, b) => a.m - b.m); this.v = null; this.alt = null; this.x = 0; }
+    /** Bestes Spiel zur Zündfrequenz f: passende Drehzahl und Last, lange nicht gespielt, langer Lauf */
+    wahl(f, last, P) {
+      const L = this.L; let lo = 0, hi = L.length; while (lo < hi) { const m = (lo + hi) >> 1; L[m].m < f ? (lo = m + 1) : (hi = m); } let a = lo, b = lo, w = 0.04; for (;;) { while (a > 0 && L[a - 1].m > f * (1 - w)) a--; while (b < L.length && L[b].m < f * (1 + w)) b++; if (b - a >= 60 || w > 3) break; w *= 1.4; }
+      /* außerhalb des aufgenommenen Bereichs sind alle weit weg: nur der Abstand zum nächsten zählt */ const d0 = Math.min(Math.abs(Math.log(L[Math.min(lo, L.length - 1)].m / f)), Math.abs(Math.log(L[Math.max(0, lo - 1)].m / f))); let best = null, bk = 1e9; const n = Math.min(b - a, 90), st = Math.floor(this.rnd() * (b - a)), sch = (b - a) / n; for (let k = 0; k < n; k++) { const s = L[a + Math.floor(st + k * sch) % (b - a)], d = (Math.abs(Math.log(s.m / f)) - d0) / 0.085, c = d * d + 1.5 * s.r + (last > 0.45 ? (s.u > 0 ? 0 : s.u < 0 ? 0.6 : 0.3) : last < 0.05 ? (s.u > 0 ? 0.7 : 0) : 0.2 * Math.abs(s.u)) + 4 * Math.exp(-Math.max(0, P - s.t) / (f * 3)) + 2 * Math.exp(-s.len / 5) + (this.v && s.q !== this.v.q ? 0.5 : 0) + this.rnd() * 1.2; if (c < bk) { bk = c; best = s; } } return best;
+    }
+    neu(P0, f, last, P) { const s = this.wahl(f, last, P); if (!s) return null; return { q: s.q, i: s.i, z: s.z, g: s.g, P0, l: 0, /* am Rand des aufgenommenen Bereichs weiter tolerieren, sonst liefen wenige Spiele im Kreis */ tol: Math.max(0.15, Math.abs(Math.log(s.f / f)) + 0.08), max: 10 + Math.floor(this.rnd() * 30) }; }
+    lies(v, P) { const s = v.q.S[v.i], a = v.q.a, p = s.a + (P - v.P0) / v.z * (s.b - s.a), i = Math.floor(p), t = p - i, A = a[i - 1] || 0, B = a[i] || 0, C = a[i + 1] || 0, D = a[i + 2] || 0; return B + 0.5 * t * (C - A + t * (2 * A - 5 * B + 4 * C - D + t * (3 * (B - C) + D - A))); }
+    /** Abtastwert an der Kurbelstellung P (in Zündungen); f Zündfrequenz, dP Schritt */
+    takt(P, f, last, dP) {
+      let v = this.v; if (!v || P < v.P0 || P - v.P0 > 4 * v.z) { v = this.v = this.neu(Math.floor(P), f, last, P); this.alt = null; if (!v) return 0; }
+      while (P - v.P0 >= v.z) { const s = v.q.S[v.i], w = v.q.S[v.i + 1], ab = w ? Math.abs(Math.log(w.f * v.g / f)) : 9; v.l++; const e = this.E.get(v.q)?.[v.i]; if (e) e.t = P; 
+        if (w?.n && ab < v.tol && v.l < v.max) { v.P0 += v.z; v.i++; } else { /* Überblenden: das alte Spiel läuft höchstens 70 ms weiter */ const n = this.neu(v.P0 + v.z, f, last, P); if (s.n) { this.alt = { q: v.q, z: v.z, i: v.i + 1, P0: v.P0 + v.z }; this.x = 1; this.dx = dP / Math.min(v.z, Math.max(1, 0.07 * f)); } if (!n) { this.v = null; return 0; } v = this.v = n; } }
+      let y = this.lies(v, P); if (this.alt) { const a = this.alt; if (P - a.P0 >= a.z || this.x <= 0) this.alt = null; else { const x = this.x * this.x * (3 - 2 * this.x); y = (y * (1 - x) + this.lies(a, P) * x) * (1 + 0.8 * x * (1 - x)); this.x -= this.dx; } } return y;
+    }
   }
-  /** Rohr mit Reflexion am Ende: Verzögerung in Abtastwerten, gebrochen */
-  class Rohr { constructor() { this.b = new Float32Array(2048); this.i = 0; this.y = 0; } takt(x, d, r, k) { const j = this.i - d, f = Math.floor(j), t = j - f, a = this.b[f & 2047], b = this.b[(f + 1) & 2047]; this.y += (a + (b - a) * t - this.y) * k; const o = x - r * this.y; this.b[this.i & 2047] = o; this.i = (this.i + 1) & 0xffffff; return o; } }
-  class Schwinger { constructor(f, q, fs) { const w = TAU * Math.min(f, fs * 0.42) / fs, r = Math.exp(-w / (2 * q)); this.a = 2 * r * Math.cos(w); this.b = -r * r; this.g = Math.sin(w); this.u = this.v = 0; } takt(x) { const y = this.g * x + this.a * this.u + this.b * this.v; this.v = this.u; this.u = y; return y; } }
-  const TB = 512;
+  /** Beide Hörorte eines Motors */
   class Motorklang {
-    constructor(v, fs, rnd) {
-      const p = (this.p = profil(v)), n = p.n; this.fs = fs; this.rnd = rnd; this.amp = new Float32Array(n).fill(1); this.zuend = new Float32Array(n).fill(1); this.fz = 0; this.w = 0; this.C0 = 0; this.nz2 = 0;
-      const ring = () => new Float32Array(4096); this.aus = [ring(), ring()]; this.stoss = ring(); this.tk = ring(); this.k1 = [0, 0]; this.k2 = [0, 0]; this.R1 = [new Rohr(), new Rohr()]; this.R2 = [new Rohr(), new Rohr()]; this.m1 = [0, 0]; this.hm = [0, 0]; this.m2 = [0, 0]; this.b1 = this.b2 = this.l1 = this.l2 = this.nf = this.hp = this.hx = this.ip = this.ix = 0; this.gm = this.gu = 1;
-      this.z = new Float64Array(12); this.y = new Float64Array(12); this.kz = 1 - Math.exp(-1 / (0.07 * fs)); this.block = p.block.map(([f, q]) => new Schwinger(f, q, fs)); this.tick = p.tick.map(([f, q]) => new Schwinger(f, q, fs)); this.einR = p.einF.map((f, i) => new Schwinger(f, i ? 3.2 : 1.7, fs));
-      /* Ausschiebetakt und Saughub als Verlauf über ein Arbeitsspiel, je Bank */ this.schub = [new Float32Array(TB + 1), new Float32Array(TB + 1)]; this.saug = new Float32Array(TB + 1);
-      for (let s = 0; s < n; s++) { const c = p.firing[s] - 1, w0 = 720 * s / n; for (let i = 0; i <= TB; i++) { const w = (((i / TB * 720 - w0) % 720) + 720) % 720, h = w > p.ausl + 25 && w < 372 ? Math.sin(Math.PI * (w - p.ausl - 25) / (347 - p.ausl)) ** 2 : 0, q = w > 350 && w < 590 ? Math.sin(Math.PI * (w - 350) / 240) ** 1.5 : 0; this.schub[p.bank[c]][i] += h * p.stk[c]; this.saug[i] += q * (1 + (p.bau === 'VR' ? (c % 2 ? 0.16 : -0.16) : 0)) * (0.5 + 0.5 * p.stk[c]); } }
-      for (const t of [...this.schub, this.saug]) { let m = 0; for (let i = 0; i < TB; i++) m += t[i] / TB; for (let i = 0; i <= TB; i++) t[i] -= m; }
-      /* Ereignisse im Arbeitsspiel in Zündabständen nach der Zündung des Zylinders: Auslass öffnet, Voreinspritzung, Verbrennung, Ventile schließen, Einspritzung */ const g = n / 720, E = []; const add = (s, w, k, a) => E.push([(((s + w * g) % n) + n) % n, k, p.firing[s] - 1, a]);
-      for (let s = 0; s < n; s++) { add(s, p.ausl, 'a', 1); if (p.vor) add(s, -9, 'v', p.vor); add(s, p.di ? 5 : 14, 'z', 1); add(s, 372, 't', p.ventil * 0.8); add(s, 588, 't', p.ventil); if (p.duese) { add(s, p.di ? -12 : p.mix === 'di' ? 440 : 300, 't', p.duese); add(s, p.di ? 12 : p.mix === 'di' ? 470 : 350, 't', p.duese * 0.7); } }
-      for (let i = 0; i < p.pumpe; i++) E.push([n * (i + 0.3) / p.pumpe, 't', 0, p.duese * 1.1]); E.sort((a, b) => a[0] - b[0]); this.E = E; this.ei = 0; this.zyk = 0; this.anf = true; this.eichen(v);
-    }
-    /** Pegel wie bei den Aufnahmen: Effektivwert 0,16 im Leerlauf und bei Nennleistung */
-    eichen(v) {
-      const rnd = this.rnd, G0 = []; let r = 11; this.rnd = () => (r = (r * 16807) % 2147483647) / 2147483647; const n0 = v.idle || 750, n1 = v.rpmP || 5000; for (const [rpm, last] of [[n0, 0.12], [n0 * 1.15, 1], [n0 + (n1 - n0) * 0.3, 1], [n0 + (n1 - n0) * 0.62, 1], [n1, 1]]) { let P = 0, a = 0, b = 0, k = 0; const N = Math.round(this.fs * Math.max(0.16, 240 / rpm)); this.setz(rpm, last, last < 0.2 ? 0.35 : 1); for (let i = 0; i < N; i++) { P += rpm * this.p.n / 120 / this.fs; this.takt(P); if (i > N * 0.4) { a += this.m * this.m; b += this.u * this.u; k++; } } G0.push([rpm, 0.16 / Math.sqrt(a / k + 1e-9), 0.16 / Math.sqrt(b / k + 1e-9)]); }
-      this.G0 = G0; this.rnd = rnd; this.anf = true; this.y.fill(0); for (const q of [this.aus[0], this.aus[1], this.stoss, this.tk]) q.fill(0);
-    }
-    /** Je Block: Drehzahl, Last 0..1, Drosselöffnung 0..1 */
-    setz(rpm, last, auf) {
-      const p = this.p, fs = this.fs, c = 470 + 130 * clamp(last, 0, 1); this.rpm = rpm; this.last = clamp(last, 0, 1.1); this.auf = auf; this.jeS = Math.max(rpm, 40) * p.n / 120 / fs; this.lz = fs / c;
-      this.d1 = [2 * p.L1 / c * fs, 2 * p.L1b / c * fs]; this.d2 = [2 * p.L2 / (c * 0.85) * fs, 2 * p.L2 * 1.06 / (c * 0.85) * fs]; this.kta = 1 - Math.exp(-1 / (p.ta * fs)); this.ktd = 1 - Math.exp(-1 / (p.td * fs)); this.kr = 1 - Math.exp(-TAU * 1900 / fs); this.km = 1 - Math.exp(-TAU * Math.min(p.fm * (0.75 + 0.45 * this.last), fs * 0.4) / fs); this.kh = Math.exp(-TAU * 70 / fs); this.sS = p.hell * (0.14 + 0.75 * p.offen) * (0.38 + 0.55 * this.last) * (0.75 + 0.5 * Math.min(1.4, rpm / 5000)) * fs / (TAU * 480); this.kl = 1 - Math.exp(-TAU * (2500 + 900 * p.offen * p.hell) / fs); this.kb = 1 - Math.exp(-TAU * 25 / fs); this.kn = 1 - Math.exp(-TAU * 1500 / fs);
-      this.sB = (0.22 + 0.95 * this.last) * 1 / (p.td * fs) * 3.2; this.sD = (0.05 + 0.27 * this.last) * Math.min(1.6, rpm / 2500 + 0.25); this.sR = p.rau * (0.3 + this.last) * Math.min(1.3, 0.35 + rpm / 4500);
-      this.sZ = p.nagel * (p.di ? 2.1 - 0.5 * this.last : 0.26 + 0.8 * this.last); this.sT = Math.min(0.85, 0.24 + rpm / 5500); this.sE = p.ein * auf * Math.min(1.5, rpm / 3200); if (this.G0) { const g = this.G0.slice(1), h = this.G0[0], l = clamp((this.last - 0.12) / 0.6, 0, 1); g[0] = [g[0][0], lerp(h[1], g[0][1], l), lerp(h[2], g[0][2], l)]; const i = rpm > g[2][0] ? 2 : rpm > g[1][0] ? 1 : 0, t = clamp((rpm - g[i][0]) / (g[i + 1][0] - g[i][0]), 0, 1); this.gm = lerp(g[i][1], g[i + 1][1], t); this.gu = lerp(g[i][2], g[i + 1][2], t); }
-      /* Sprünge zwischen den Rechenblöcken würden knacken: laufende Werte gleiten zum Ziel */ const z = this.z; z[0] = this.d1[0]; z[1] = this.d1[1]; z[2] = this.d2[0]; z[3] = this.d2[1]; z[4] = this.sB; z[5] = this.sD; z[6] = this.sS; z[7] = this.sE; z[8] = this.gm; z[9] = this.gu; z[10] = this.sR; z[11] = this.km; if (this.anf) this.y.set(z);
-    }
-    legen(ring, d, a) { const x = this.w + 1 + Math.max(0, d), i = Math.floor(x), t = x - i; ring[i & 4095] += a * (1 - t); ring[(i + 1) & 4095] += a * t; }
-    /** Ein Abtastwert an der Kurbelstellung P (in Zündungen). Ergebnis: m Motorraum, u Auspuff */
-    takt(P) {
-      const p = this.p, n = p.n, E = this.E, rnd = this.rnd, w = this.w & 4095, z = Math.floor(P / n), x = P - z * n, nz = rnd() * 2 - 1;
-      const Y = this.y, Zi = this.z, kz = this.kz; for (let i = 0; i < 12; i++) Y[i] += (Zi[i] - Y[i]) * kz; this.nf += (nz * 2.6 - this.nf) * this.kn; if (this.anf) { this.anf = false; this.zyk = z; this.ei = E.findIndex((e) => e[0] > x); if (this.ei < 0) { this.ei = 0; this.zyk++; } }
-      for (let s = 0; s < 4; s++) { const e = E[this.ei]; if (!(P >= this.zyk * n + e[0])) break; const c = e[2], a = this.zuend[c], v = (P - this.zyk * n - e[0]) / this.jeS;
-        if (e[1] === 'a') { const o = p.knall && this.last < 0.06 && this.rpm > 2200 && rnd() < p.knall ? 3.2 : 1; this.amp[c] = p.stk[c] * (1 + (rnd() * 2 - 1) * p.cov * (1.5 - this.last)) * o; this.legen(this.aus[p.bank[c]], p.lauf[c] * this.lz - Math.min(1, v), this.amp[c] * (0.12 + 0.88 * a) * (o > 1 ? 1 : a > 0.5 ? 1 : 0.35)); }
-        else if (e[1] === 't') this.legen(this.tk, 0, e[3] * (0.75 + 0.5 * rnd())); else this.legen(this.stoss, 0, (e[1] === 'v' ? e[3] : 1 - p.vor * 0.5) * a * p.stk[c] * (0.78 + 0.44 * rnd()));
-        if (++this.ei >= E.length) { this.ei = 0; this.zyk++; } }
-      /* Auspuff */ const ti = x / n * TB, i0 = ti | 0, tt = ti - i0, B = p.bau === 'V' || p.bau === 'B' ? 2 : 1, q = this.q || (this.q = [0, 0]); let u = 0;
-      for (let b = 0; b < B; b++) { const r = this.aus[b], s = this.schub[b]; this.k1[b] += (r[w] / this.kta - this.k1[b]) * this.kta; r[w] = 0; this.k2[b] += (this.k1[b] - this.k2[b]) * this.ktd; const h = this.k2[b] / this.ktd * Y[4] + (s[i0] + (s[i0 + 1] - s[i0]) * tt) * Y[5]; this.hm[b] += (h - this.hm[b]) * 0.0008; q[b] = h + this.nf * Y[10] * Math.sqrt(Math.abs(h - this.hm[b]) + 0.005); }
-      if (B === 2) { const a = q[0], b = q[1], k = p.quer * 0.5; q[0] = a * (1 - k) + b * k; q[1] = b * (1 - k) + a * k; }
-      const R = B === 2 && p.quer < 1 ? 2 : 1; for (let b = 0; b < R; b++) { const y = this.R1[b].takt(q[b], Y[b], p.r1, this.kr); this.m1[b] += (y - this.m1[b]) * Y[11]; this.m2[b] += (this.m1[b] - this.m2[b]) * Y[11]; const f = this.m2[b] + (this.m1[b] - this.m2[b]) * p.offen * 0.8 + (y - this.m1[b]) * p.offen * 0.18; u += this.R2[b].takt(f, Y[2 + b], p.r2, this.kr); }
-      /* Abstrahlung an der Mündung: Schalldruck folgt der Änderung des Volumenstroms, unter Last steilere Fronten */ this.hp = this.kh * (this.hp + u - this.hx); const ab = this.hp + (u - this.hx) * Y[6]; this.hx = u; this.l1 += (ab - this.l1) * this.kl; this.l2 += (this.l1 - this.l2) * this.kl; const v2 = this.l2 * Y[9] * 3.2; this.u = (v2 > 0 ? v2 / (1 + 0.22 * v2) : v2 / (1 - 0.1 * v2)) / 3.2;
-      /* Block und Ticken */ const st = this.stoss[w], tk = this.tk[w]; this.stoss[w] = this.tk[w] = 0; const sx = st * this.sZ * (1 + nz * 0.25) * 9; let bl = 0; for (let i = 0; i < this.block.length; i++) bl += this.block[i].takt(sx) * (i === 1 ? 1 : 0.75); let tc = 0; for (const t of this.tick) tc += t.takt(tk * this.sT * 1.5);
-      /* Ansaugung */ const s0 = this.saug, f = (s0[i0] + (s0[i0 + 1] - s0[i0]) * tt) * Y[7], sg = ((f - this.ix) * this.fs / (TAU * 260) + f * 0.12) * (1 + this.nf * 0.3), e1 = this.einR[0].takt(sg) * 0.9, e2 = this.einR[1].takt(sg) * 1.1; this.ix = f; this.w++;
-      let rad = 0; if (p.rad) rad = Math.sin(P / n * TAU * 0.5 * 38) * p.rad * (0.5 + 0.5 * Math.sin(P / n * TAU)); this.m = (bl * 0.34 + tc * 0.3 + (e1 + e2) * 0.9 + this.l2 * 0.5 + rad * 0.4) * Y[8]; /* unter 25 Hz nicht hörbar, kostet nur Aussteuerung */ this.b1 += (this.m - this.b1) * this.kb; this.m -= this.b1; this.m /= Math.sqrt(1 + 5 * this.m * this.m); /* Stöße begrenzen wie Blech und Luftweg */ this.b2 += (this.u - this.b2) * this.kb; this.u -= this.b2;
-    }
+    constructor(v, fs, rnd) { this.p = profil(v); this.fs = fs; this.rnd = rnd; this.bau(); }
+    bau() { const F = FAM[this.p.fam]; this.stand = K.tonStand; const neu = (l) => { const s = new Stimme(l, this.p.n, this.rnd); /* solange die Aufnahmen noch laden */ return s.L.length ? s : new Stimme(NOT, this.p.n, this.rnd); }; this.M = neu(F.m); this.U = neu(F.u); }
+    setz(rpm, last) { if (this.stand !== K.tonStand) this.bau(); this.last = last; this.f = Math.max(6, rpm * this.p.n / 120); }
+    takt(P, dP) { const f = this.f * this.p.kap; this.m = this.M.takt(P, f, this.last, dP); this.u = this.U.takt(P, f, this.last, dP); }
   }
-  K.Motorklang = Motorklang; K.klangProfil = profil;
+  K.Motorklang = Motorklang; K.klangProfil = profil; K.TONFAM = FAM;
+  /** Aufnahmen einer Familie nachladen (Browser) */
+  const laeuft = {}; K.tonLaden = (v) => {
+    if (typeof document === 'undefined') return; const F = FAM[profil(v).fam], N = [...new Set([...Object.keys(F.m), ...Object.keys(F.u)])].filter((n) => !n.includes(':') && !K.TON[n]);
+    const holen = (n) => laeuft[n] || (laeuft[n] = new Promise((ok) => { const s = document.createElement('script'); s.src = `js/ton/${n}.js`; s.onload = ok; s.onerror = () => { delete laeuft[n]; ok(); }; document.head.appendChild(s); })); if (N.length) Promise.all(N.map(holen)).then(() => { K.tonStand++; });
+  };
 })(globalThis);
