@@ -59,8 +59,9 @@ function eigenes(wo) {
   const k = K.Werk.k, w = k.wagenSichern(), c = new K.Car(w.st === 'def' && w.fault ? [w.fault] : [], { v: w.veh, Tc: 75 }); c.wag = w; c.Z = k.zustand(w); starten(c); G.M?.weg?.(); G.M = null; G.nav = null; G.S = null; const p = k.s.pos, o = C.places[wo]; einsteigen(c, w.veh, ...(o ? [o.x, o.z + (o.f === 'n' ? 0 : 6), 0, 1] : !wo && p ? [p[0], p[1], -Math.sin(p[2]), -Math.cos(p[2])] : startplatz())); rechne(); K.Werk.save(); hofwagen(); if (G.S1 && !store.get('kuppl', 0)) { store.set('kuppl', 1); anleitung(); }
 }
 /** Weitere eigene Fahrzeuge stehen auf den Stellplätzen der Werkstatt */
-async function hofwagen() {
-  const k = K.Werk?.k; for (let i = C.parked.length - 1; i >= 0; i--) if (C.parked[i].hof) C.parked.splice(i, 1); if (k) { const L0 = k.s.cars.filter((c) => c !== G.wag).slice(0, 7), w = C.places.werk; for (const [i, c] of L0.entries()) { if (!W.car[c.veh] && K.FREMDE?.[c.veh]) try { await typLaden(c.veh); } catch { continue; } if (!W.car[c.veh]) continue; const p = [w.x + 12 + (i + 0.5) * 2.6, w.z - 1, 0, 0, 0, 0, c.veh]; p.hof = 1; C.parked.push(p); } } W.ptn = -1; rasterNeu();
+let hofNr = 0; async function hofwagen() {
+  const k = K.Werk?.k, nr = ++hofNr, w = C.places.werk, N = []; if (k) for (const c of k.s.cars.filter((c) => c.id !== k.s.wag).slice(0, 7)) { if (!W.car[c.veh] && K.FREMDE?.[c.veh]) try { await typLaden(c.veh); } catch { continue; } if (nr !== hofNr) return; if (W.car[c.veh]) N.push(Object.assign([w.x + 12 + (N.length + 0.5) * 2.6, w.z - 1, 0, 0, 0, 0, c.veh], { hof: 1 })); }
+  for (let i = C.parked.length - 1; i >= 0; i--) if (C.parked[i].hof) C.parked.splice(i, 1); C.parked.push(...N); W.ptn = -1; rasterNeu();
 }
 
 /* ================= Seite ================= */

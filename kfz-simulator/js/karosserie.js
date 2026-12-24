@@ -8,7 +8,7 @@ const name = (id) => T(K.VEHICLES[id].n), zn = (z, v = F?.veh) => T(X.zname(z, v
 /* ---------- Fahrzeuge in der Werkstatt ---------- */
 function liste() {
   const k = kar(), A = [], M = store.get('blech', {}), v = store.get('veh', 'golf2'); if (!k) for (const id of new Set([v, ...Object.keys(M)])) if (K.VEHICLES[id] && X.profil(id) && (id === v || M[id].D?.length || Object.keys(M[id].Z || {}).length || M[id].f)) A.push({ key: 's:' + id, veh: id, art: 'stadt', B: M[id] || X.neu(), txt: L('Stadtfahrzeug', 'Машина для города') });
-  if (k) { for (const o of k.s.kb) if (o.an) A.push({ key: 'k:' + o.id, veh: o.veh, art: 'kunde', B: o.bl, o, txt: L(`Kundenauftrag, ${eu(o.pay)}`, `Заказ клиента, ${eu(o.pay)}`) }); for (const c of k.s.cars) if (X.profil(c.veh)) A.push({ key: 'c:' + c.id, veh: c.veh, art: 'eigen', B: (c.bl ||= X.neu()), o: c, txt: L('Eigenes Fahrzeug', 'Своя машина') }); } for (const a of A) a.B.id = a.veh; return A;
+  if (k) { k.wagenSichern(); for (const o of k.s.kb) if (o.an) A.push({ key: 'k:' + o.id, veh: o.veh, art: 'kunde', B: o.bl, o, txt: L(`Kundenauftrag, ${eu(o.pay)}`, `Заказ клиента, ${eu(o.pay)}`) }); for (const c of k.s.cars) if (X.profil(c.veh)) A.push({ key: 'c:' + c.id, veh: c.veh, art: 'eigen', B: (c.bl ||= X.neu()), o: c, txt: L('Eigenes Fahrzeug', 'Своя машина') }); } for (const a of A) a.B.id = a.veh; return A;
 }
 function sichern() { if (F.art === 'stadt') { const M = store.get('blech', {}); M[F.veh] = F.B; store.set('blech', M); } else K.Werk.save(); }
 const satz = () => kar()?.s.rate || 95, spend = (aw) => { const k = kar(); if (k) { k.spend(Math.round(aw)); K.Werk.save(); } }, buch = (n, e) => { const k = kar(); if (k && e) { k.book(n, -Math.round(e * 100) / 100, 'teile'); K.Werk.save(); } };
