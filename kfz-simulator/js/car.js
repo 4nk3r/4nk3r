@@ -85,7 +85,7 @@
     ocv() { return 11.8 + 0.95 * this.soc; }
     get hasCts() { return this.V.mix !== 'carb'; }
     ctsRead() { // Temperatur, die das Steuergerät aus der Spannung ableitet
-      if (!this.hasCts) return this.Tc;
+      if (!this.hasCts) return this.Z ? K.Zustand.fuehler(this.Z, this.Tc) : this.Tc;
       if (!this.plugged('CTS')) return -40; if (this.key === 0 && !this.running) return this.Tc;
       const u = this.net ? this.net.v('ECU:cts') - this.net.v('ECU:gnd') : 2.5, r = 2200 * u / Math.max(5 - u, 1e-3);
       return clamp(1 / (1 / 293.15 + Math.log(Math.max(r, 1) / 2500) / 3500) - 273.15, -40, 140);
@@ -161,7 +161,7 @@
         if (V.ckp === 'ind') { N.R('CKP:1h', 'ECU:ckp1', P.ckpWire); N.R('CKP:2h', 'ECU:ckp2', 0.3); pin('CKP', 1, 2); N.R('CKP:1c', 'CKP:2c', P.ckpR); if (on) { N.V('ECU:ckp1', 'ECU:gnd', 2.5, 22000); N.V('ECU:ckp2', 'ECU:gnd', 2.5, 22000); } }
         if (V.ckp === 'hall') { N.R('CKP:1h', 'ECU:5v', 0.3); N.R('CKP:2h', 'ECU:ckp1', P.ckpWire); N.R('CKP:3h', 'ECU:gnd', 0.3); pin('CKP', 1, 2, 3); N.R('CKP:1c', 'CKP:3c', 800); N.R('CKP:2c', 'CKP:3c', P.ckpR > 3000 ? 5e6 : this.rpm > 20 ? 4700 : 60); if (on) N.V('ECU:ckp1', 'ECU:gnd', 5, 4700); }
         if (V.cmp) { N.R('CMP:1h', 'ECU:5v', 0.3); N.R('CMP:3h', 'ECU:gnd', 0.3); N.R('CMP:2h', 'ECU:cmp', 0.3); pin('CMP', 1, 2, 3); N.R('CMP:1c', 'CMP:3c', 700); if (on) N.V('ECU:cmp', 'ECU:gnd', 5, 4700); N.R('CMP:2c', 'CMP:3c', this.rpm > 30 ? 4700 : 60); }
-        N.R('CTS:1h', 'ECU:cts', 0.3); N.R('CTS:2h', 'ECU:gnd', 0.3); pin('CTS', 1, 2); N.R('CTS:1c', 'CTS:2c', NTC(this.Tc) * P.ctsK, 'CTS'); if (on) N.V('ECU:cts', 'ECU:gnd', 5, 2200);
+        N.R('CTS:1h', 'ECU:cts', 0.3); N.R('CTS:2h', 'ECU:gnd', 0.3); pin('CTS', 1, 2); N.R('CTS:1c', 'CTS:2c', NTC(this.Z ? K.Zustand.fuehler(this.Z, this.Tc) : this.Tc) * P.ctsK, 'CTS'); if (on) N.V('ECU:cts', 'ECU:gnd', 5, 2200);
         if (this.hasMaf) { N.R('F16:b', 'MAF:1h', 0.03); N.R('MAF:2h', 'ECU:gnd', 0.3); N.R('MAF:3h', 'ECU:maf', 0.3); pin('MAF', 1, 2, 3); N.R('MAF:1c', 'MAF:2c', 60); N.R('ECU:maf', 'ECU:gnd', 1e5); if (on) N.V('MAF:3c', 'MAF:2c', Car.mafU(this.mafMeas), 200); }
         if (this.hasMap) { N.R('MAP:1h', 'ECU:5v', 0.3); N.R('MAP:2h', 'ECU:gnd', 0.3); N.R('MAP:3h', 'ECU:map', 0.3); pin('MAP', 1, 2, 3); N.R('MAP:1c', 'MAP:2c', 600); N.R('ECU:map', 'ECU:gnd', 1e5); if (on) N.V('MAP:3c', 'MAP:2c', 0.4 + (this.map - 20) / 230 * 4.25, 200); }
         for (const [i, c, u] of [[1, 'O2A', this.o2Mean()], [2, 'O2B', this.o2bMean()]]) {
@@ -254,9 +254,9 @@
       const eff = active / V.cyl; this.eff = eff;
 
       const hpOk = !V.hp || this.pHp > (diesel ? 190 : 18), idleDead = V.mix === 'carb' && !P.idleValve && this.pedal < 0.07;
-      const canRun = !this.noStart && this.key > 0 && uEcu > 7 && this.ckpOk() && this.pRail > V.pLow * 0.42 && hpOk && eff > 0.36 && this.fuseOk('F16') && this.fuseOk('F17') && this.canOk() && !idleDead;
+      const canRun = !this.noStart && !(this.Z && K.Zustand.steht(this.Z)) && this.key > 0 && uEcu > 7 && this.ckpOk() && this.pRail > V.pLow * 0.42 && hpOk && eff > 0.36 && this.fuseOk('F16') && this.fuseOk('F17') && this.canOk() && !idleDead;
       if (this.key === 2 && !this.running) {
-        const n = N.crankRpm; this.rpm += (n - this.rpm) * (1 - Math.exp(-dt / 0.15)); this.crankT = n > 0 ? this.crankT + dt : 0;
+        const n = this.Z?.fest ? 0 : N.crankRpm; this.rpm += (n - this.rpm) * (1 - Math.exp(-dt / 0.15)); this.crankT = n > 0 ? this.crankT + dt : 0;
         const wait = 0.9 + (V.cmp && !this.plugged('CMP') ? 1.6 : 0) + (diesel ? 0.4 + Object.keys(P.glow).length * 0.9 * cold : 0) + (P.carbon ? cold : 0) + (!P.ovp ? 1 : 0);
         if (canRun && n > 85 && this.crankT > wait) { this.running = true; this.runT = 0; }
       } else if (!this.running) { this.rpm *= Math.exp(-dt / 0.25); if (this.rpm < 5) this.rpm = 0; this.crankT = 0; }
@@ -269,7 +269,7 @@
       // Kühlung (kW, kJ/K)
       const Qin = this.fuel * 43 * (this.dyno && this.pedal > 0.05 ? 0.27 : 0.42), th = P.thermoOpen ? 1 : clamp((this.Tc - 87) / 15, 0, 1);
       this.fan = this.running && this.ctsRead() > 100 || this.fan && this.running && this.ctsRead() > 95;
-      const UA = 0.009 + th * (this.wheel > 10 ? 0.65 : this.fan ? 0.4 : 0.05) * Math.max(1, V.vd / 2.2) ** 2.4; /* Kühler nach Motorgröße */ this.Tc += (Qin - UA * (this.Tc - this.amb)) * dt / (30 + 11 * V.vd);
+      const UA = 0.009 + th * (this.wheel > 10 ? 0.65 : this.fan ? 0.4 : 0.05) * Math.max(1, V.vd / 2.2) ** 2.4; /* Kühler nach Motorgröße */ this.Tc += (Qin - UA * (this.Z ? K.Zustand.kuehl(this.Z) * (this.Z.lue && this.wheel <= 10 ? 0.15 : 1) : 1) * (this.Tc - this.amb)) * dt / (30 + 11 * V.vd);
       const th2 = this.running ? this.amb + (this.Tc - this.amb) * (0.12 + 0.86 * clamp(th * 2.5, 0, 1)) : this.amb + (this.Tc - this.amb) * 0.6; this.Those += (th2 - this.Those) * (1 - Math.exp(-dt / 25));
       this.angle = (this.angle + this.rpm * 6 * dt) % 720; this.diagnose(dt);
     }
@@ -381,7 +381,7 @@
     /** Motordrehzahl je km/h und Gang: Gesamtübersetzung durch Abrollumfang */
     get gears() { const V = this.V; return V.ig.map((i) => i * V.ia * 1000 / 60 / V.u); }
     /** Motormoment beim Fahren: Volllastkurve mal Füllung; Fehler wirken über torque und eff */
-    zugmoment(n, ped) { const V = this.V, T = K.vollast(V, n); return this.running && ped >= 0.05 ? (V.fuel === 'diesel' ? Math.min(this.torque * 1.3 * (0.6 + 0.4 * T / V.nm), T * Math.max(this.eff, 0.2)) : this.torque * T / V.nm) : -V.vd * 10 * (1 + n / 4000); }
+    zugmoment(n, ped) { const V = this.V, T = K.vollast(V, n) * (this.Z ? K.Zustand.kraft(this.Z, this.Tc) : 1); return this.running && ped >= 0.05 ? (V.fuel === 'diesel' ? Math.min(this.torque * 1.3 * (0.6 + 0.4 * T / V.nm), T * Math.max(this.eff, 0.2)) : this.torque * T / V.nm) : -V.vd * 10 * (1 + n / 4000); }
     /** Zuschlag für drehende Massen: Räder 4 %, Motor mit dem Quadrat der Übersetzung */
     drehmasse(k) { return 1.04 + this.V.J * (k * 0.377) ** 2 / (this.mass + 15); }
     drive(dt) {

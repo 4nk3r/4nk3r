@@ -68,3 +68,8 @@ body.fahrt{--rail:0px!important;--dock:0px!important}body.fahrt header{display:n
 .st.cab .st-i .st-kf{width:auto;min-width:120px}
 @media(max-height:480px){.wort .st .st-ped .ib .ic,.st .st-ped .ib .ic{width:34px!important;height:34px!important}.st-i .st-kb{height:13px;margin-top:3px}.st-i .st-kb span{font-size:10px;line-height:13px}}
 @media(max-width:400px){.st #st-gate{bottom:136px;grid-template-columns:repeat(4,36px)}.st #st-gate button{width:36px}}
+/* Warnlampen, Temperatur und Tank */
+.st-wl{grid-column:1/-1;display:flex;gap:7px;justify-content:center;margin-bottom:4px}.st-wl[hidden]{display:none}.st-wl .ic{width:22px;height:22px;display:block}.st-wl .r{color:#ff4b36}.st-wl .g{color:#ffc23d}
+.st-tk{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.st-tk span{display:flex;align-items:center;gap:5px;color:#c8d4de}.st-tk .ic{width:14px;height:14px;flex:none}.st-tk i{flex:1;height:4px;border-radius:2px;background:#ffffff26;overflow:hidden}.st-tk u{display:block;height:100%;background:#7fd0ff;transform-origin:0 0}.st-tk u.rot{background:#ff4b36}.st-tk u.kalt{background:#5f8fc4}
+.zst{display:grid;gap:1px;margin:8px 0}.zst>div{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 10px 8px 14px;border-left:5px solid #4fc27a;background:var(--pan)}.zst>.bald{border-color:#e2b21c}.zst>.mangel{border-color:#e8741c}.zst>.aus{border-color:#d5281c}.zst small{display:block;opacity:.8}.zst span{font-size:14px;text-align:right}.zst .kb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.zst .kb:empty{display:none}
+#st-pn{position:absolute;left:50%;top:78px;transform:translateX(-50%);z-index:2}#st-pn[hidden]{display:none}#st-place .st-kn{flex-wrap:wrap}
