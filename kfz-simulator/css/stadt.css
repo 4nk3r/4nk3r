@@ -59,3 +59,12 @@ body.fahrt{--rail:0px!important;--dock:0px!important}body.fahrt header{display:n
 @media(max-width:400px){.st.man .st-i{right:8px;bottom:190px;padding:5px 8px;gap:0 8px}}
 @media(max-width:400px){.st.kupp .st-pad{width:37vw}}
 .pz-w .ic{color:inherit!important}
+/* Pedale zeigen, wie weit sie getreten sind */
+.st .st-ped .ib{--p:0;--c:#1f9a50;position:relative;overflow:hidden;padding-top:18px!important;color:#fff!important;border:1px solid #ffffff40;background:linear-gradient(to top,transparent calc(var(--p)*100% - 3px),#ffffffd9 0 calc(var(--p)*100%),transparent 0),linear-gradient(to top,var(--c) calc(var(--p)*100%),transparent 0),#0d1a2bd9!important}
+.st .st-ped .ib.on{box-shadow:0 0 0 2px #fff}.st .st-ped .ib .ic{--ib:#0d1a2b;filter:drop-shadow(0 1px 2px #000a)}.st .st-ped .ib::after{text-shadow:0 1px 2px #000}
+.st .st-ped .ib::before{content:attr(data-p);position:absolute;top:6px;left:0;right:0;text-align:center;font-size:13px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+.st .st-ped #st-a[data-z=spin]{--c:#e07a12}.st .st-ped #st-b{--c:#b3231b}.st .st-ped #st-b[data-z=block]{--c:#ff4a3a}.st .st-ped #st-k{--c:#3f9c55}.st .st-ped #st-k[data-z=schl]{--c:#e07a12}.st .st-ped #st-k[data-z=aus]{--c:#3a78bd}
+.st-i .st-kf{display:block}.st-kf i{background:#4fc27a}.st-kf[data-z=spin] i{background:#ff9a3c}.st-kf.brk i{background:#d9443a}.st-kf.brk[data-z=block] i{background:#ff7a6c}
+.st.cab .st-i .st-kf{width:auto;min-width:120px}
+@media(max-height:480px){.wort .st .st-ped .ib .ic,.st .st-ped .ib .ic{width:34px!important;height:34px!important}.st-i .st-kb{height:13px;margin-top:3px}.st-i .st-kb span{font-size:10px;line-height:13px}}
+@media(max-width:400px){.st #st-gate{bottom:136px;grid-template-columns:repeat(4,36px)}.st #st-gate button{width:36px}}
