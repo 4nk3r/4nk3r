@@ -31,9 +31,15 @@ function einsteigen(c, id, x, z, dx, dz) {
 }
 /* Augpunkte der Modelle mit Innenraum, aber ohne eigenes Lenkradteil */
 const AUGE = { sprinter: [-0.42, 1.74, -0.8], dafcf: [-0.62, 2.3, -1.75], bmw1: [-0.36, 1.16, 0.12], ducato: [-0.45, 1.8, -0.62], m3: [-0.36, 1.08, 0.08], astra: [-0.38, 1.16, 0], focusst: [-0.37, 1.17, 0], felicia: [-0.34, 1.13, 0.02], libeccio: [-0.36, 1.02, 0.1] };
+/** Modelle, deren Leuchten nur aufgemalt sind: Leuchtflächen auf die Karosserie setzen. Tiefe per Strahl gesucht */
+function leuchten(h, o, b, q, V) {
+  const lk = V.kl === 'lkw', y1 = lk ? 0.74 : q.H > 2 ? 1.02 : 0.83, y2 = lk ? 0.78 : q.H > 2 ? 0.85 : 0.67, R0 = new THREE.Raycaster(), L0 = []; o.g.updateMatrixWorld(true);
+  for (const [art, dz, y, c, w, hh] of [[1, 1, y1, '#ff1a0c', 0.2, 0.12], [2, -1, y2, '#fff4dc', 0.2, 0.13]]) { if (h.li.has(art)) continue; for (const s of [-1, 1]) { const hk = q.H > 2 && !lk && art === 1, x = s * (q.B / 2 - (lk ? 0.28 : hk ? 0.1 : 0.24)); R0.set(new V3(x, y, dz * 12), new V3(0, 0, -dz)); const t = R0.intersectObjects(o.g.children, true)[0]; if (!t) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ map: W.glow, color: c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); m.position.set(x, y, t.point.z + dz * 0.015); if (dz < 0) m.rotation.y = PI; m.scale.set(1.5, 1.6, 1); m.renderOrder = 4; b.add(m); L0.push([art, m]); } }
+  if (L0.length) { const alt = o.licht; o.licht = (l) => { alt(l); for (const [a, m] of L0) m.material.opacity = Math.min(1, l[a] * (a === 1 ? 0.55 : 0.25)); }; }
+}
 /** Fahrzeug mit fremdem Modell: volle Texturen, drehbares Lenkrad, Blick vom Fahrersitz */
 function eigen(id, g, b, q) {
-  fremd(id).then((h) => { if (G.hero !== g) return; const o = h.bau(K.VEHICLES[id].color && !['sprinter', 'dafcf', 'lct', 'lct07'].includes(id) ? K.VEHICLES[id].color : undefined); b.add(o.g); G.wh = o.raeder.map(([p, w, f, s, r]) => { g.add(p); return [p, w, f, s, r]; }); G.fr = o; G.hd = id; const c = h.cab; const e = c?.a || AUGE[id]; G.innen = e ? { a: e, L: o.lenk, ax: c && new V3(...c.ln).normalize(), I: [] } : null; }).catch((e) => { console.warn(e); say(L('Das 3D-Modell konnte nicht geladen werden.', 'Не удалось загрузить 3D-модель.'), 1); });
+  fremd(id).then((h) => { if (G.hero !== g) return; const o = h.bau(K.VEHICLES[id].color && !['sprinter', 'dafcf', 'lct', 'lct07'].includes(id) ? K.VEHICLES[id].color : undefined); b.add(o.g); G.wh = o.raeder.map(([p, w, f, s, r]) => { g.add(p); return [p, w, f, s, r]; }); G.fr = o; G.hd = id; leuchten(h, o, b, q, K.VEHICLES[id]); const c = h.cab; const e = c?.a || AUGE[id]; G.innen = e ? { a: e, L: o.lenk, ax: c && new V3(...c.ln).normalize(), I: [] } : null; }).catch((e) => { console.warn(e); say(L('Das 3D-Modell konnte nicht geladen werden.', 'Не удалось загрузить 3D-модель.'), 1); });
 }
 /** Freier Platz am Straßenrand in Fahrtrichtung der nächsten Spur */
 const anSpur = (x, z) => { const n = C.near(x, z), s = clamp(n.s, 6, n.l.len - 6), p = C.at(n.l, s); return [p[0], p[1], p[2], p[3]]; };

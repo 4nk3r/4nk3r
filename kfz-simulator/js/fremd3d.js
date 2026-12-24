@@ -18,7 +18,7 @@ const L = {};
 /** Modell laden. Ergebnis: q Maße, bau(farbe) liefert { g, raeder, lenk, haube, licht } */
 export const fremd = (id) => (L[id] = L[id] || (async () => {
   if (!K.FREMD?.[id]) await script(`js/f/${id}.js`); const d = K.FREMD[id]; delete K.FREMD[id]; const farb = new Set(d.s.map((s) => s.t).filter((x) => x !== undefined)), T = await Promise.all(d.t.map((t, i) => bild(t, farb.has(i)))), N = d.p.map((p) => [p.r, p.s, netzT(p, d.k)]);
-  return { q: d.q, cab: d.cab, h: d.h, bau(farbe = d.q.col) {
+  return { q: d.q, cab: d.cab, h: d.h, li: new Set(d.s.map((s) => s.li).filter(Boolean)), bau(farbe = d.q.col) {
     const lack = new THREE.Color(farbe), LM = [], GM = [], S = d.s.map((s) => {
       const glas = s.g, m = s.l || glas ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial(); m.color.setRGB(s.c[0], s.c[1], s.c[2]); m.metalness = s.me; m.roughness = Math.max(0.04, s.ro); if (s.t !== undefined) m.map = T[s.t]; if (s.o !== undefined) { m.metalnessMap = m.roughnessMap = T[s.o]; } if (s.n !== undefined) m.normalMap = T[s.n]; m.side = THREE.DoubleSide; m.envMapIntensity = 0.95;
       if (s.l) { m.clearcoat = 1; m.clearcoatRoughness = 0.04; m.metalness = s.l === 2 ? m.metalness : 0.25; m.roughness = s.l === 2 ? m.roughness : 0.42; if (s.l === 2) { m.userData.lack = lack; m.color.setRGB(1, 1, 1); maske(m); } else m.color.copy(lack); }
@@ -27,7 +27,7 @@ export const fremd = (id) => (L[id] = L[id] || (async () => {
     const G = {}, grp = (r) => (G[r] = G[r] || new THREE.Group()); for (const [r, s, g] of N) { const o = new THREE.Mesh(g, S[s]); o.castShadow = !d.s[s].g; o.receiveShadow = false; if (d.s[s].g) o.renderOrder = 3; grp(r).add(o); }
     const g = new THREE.Group(); g.add(G.k); if (G.s) { G.s.position.set(...d.cab.l); g.add(G.s); } if (G.h) { G.h.position.set(...d.h); g.add(G.h); }
     /* Räder: rechts wie abgelegt, links um die Hochachse gedreht */ const raeder = d.q.ax.map(([z, x, w, r], i) => [-1, 1].map((s) => { const p = new THREE.Group(), o = new THREE.Group(); for (const m of G[`r${w}`].children) { const c = m.clone(); o.add(c); } o.rotation.order = 'YXZ'; if (s < 0) o.rotation.y = Math.PI; p.position.set(s * x, r, z); p.add(o); return [p, o, i ? 1 : -1, s, r]; })).flat();
-    return { g, raeder, /** von innen kaum getönt */ innen(an) { for (const [m, o] of GM) { m.opacity = an ? 0.07 : o; m.envMapIntensity = an ? 0.25 : 0.95; } }, lenk: G.s, haube: G.h, stoffe: S, lack, licht(l) { for (const [i, m] of LM) m.emissiveIntensity = l[i] * 0.8; } }; } };
+    return { g, raeder, /** von innen kaum getönt */ innen(an) { for (const [m, o] of GM) { m.opacity = an ? 0.07 : o; m.envMapIntensity = an ? 0.25 : 0.95; } }, lenk: G.s, haube: G.h, stoffe: S, lack, licht(l) { for (const [i, m] of LM) m.emissiveIntensity = l[i] * (i === 1 ? 2 : 0.8); } }; } };
 })().catch((e) => { delete L[id]; throw e; }));
 /** Verkehrsstufen laden: nah mit Bildtafel, fern mit Punktfarben */
 export const fremdV = async (id) => { if (!K.FREMDV?.[id]) await script(`js/f/v_${id}.js`); const d = K.FREMDV[id]; delete K.FREMDV[id]; return { q: d.q, nah: netzT(d.n, d.k, d.c), fern: netzT(d.f, d.k, d.f.c), rad: d.r.map((r) => netzT(r, 1, d.c)), t: await bild(d.t, true) }; };
