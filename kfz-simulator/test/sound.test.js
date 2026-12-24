@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'car', 'faults', 'sounds', 'sfx_quellen', 'sound', 'sfx']) require('../js/' + f + '.js');
+for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'car', 'faults', 'sounds', 'sfx_quellen', 'motorklang', 'sound', 'sfx']) require('../js/' + f + '.js');
 const { Car, VEHICLES, Synth, soundState } = globalThis.KFZ, fs = 16000;
 const rms = (a) => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length), dB = (a) => 20 * Math.log10(rms(a) + 1e-12);
 const rec = (c, s, sec, view = 'm') => { const o = []; for (let i = 0; i < sec / 0.05; i++) { c.step(0.05); o.push(...s.render(fs * 0.05, soundState(c, view))); } return o; };
