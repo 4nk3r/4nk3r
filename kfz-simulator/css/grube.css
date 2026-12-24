@@ -1,0 +1,20 @@
+/* Nfz-Halle mit Grube */
+body.grube footer{display:none}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100dvh - var(--dock));min-height:420px}
+.gr-v{position:relative;overflow:hidden;background:#20262b;color:#fff;user-select:none;-webkit-user-select:none}
+.gr-c{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none;cursor:grab}
+.gr-l{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center}.gr-l[hidden]{display:none}
+.gr-s{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}.gr-s button{min-height:38px;padding:4px 11px;font-size:14px;background:#0d1a2bd9;color:#fff;border-color:#ffffff40}.gr-s button[aria-pressed=true]{background:#ff6b00;color:#1c0d00}
+.gr-p .gp{position:absolute;left:0;top:0;margin:-22px 0 0 -22px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;overflow:visible}
+.gp i{width:16px;height:16px;border-radius:50%;background:#ffffff59;border:2px solid #ffffffa6;box-shadow:0 1px 4px #0009;display:block}.gp.an i{background:#ff6b00;border-color:#fff;width:20px;height:20px}
+.gp span{display:none;position:absolute;left:50%;top:38px;transform:translateX(-50%);width:max-content;max-width:220px;background:#0d1a2be6;color:#fff;border-radius:4px;padding:4px 9px;font-size:14px;z-index:2}.gp:hover span,.gp:focus-visible span{display:block}
+.gr-m{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100% - 32px);background:#0d1a2bf0;border-radius:6px;padding:11px 18px;opacity:0;transition:opacity .2s;pointer-events:none}.gr-m.on{opacity:1}.gr-m.bad{background:#8f1a10}
+.gr-a{overflow:auto;padding:16px 18px 28px;background:var(--bg)}.gr-a h1{font-size:24px;margin:0 0 2px}.gr-a h2{font-size:17px;margin:18px 0 6px}.gr-a .say{margin:10px 0 0}
+.gr-z{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}.gr-r{display:flex;gap:10px;align-items:center;margin:8px 0}.gr-r input{flex:1;min-width:0}.gr-r output{min-width:3.4em;text-align:right}
+.gr-u{display:grid;gap:5px;margin-bottom:10px}.gr-u>div:not(.z){display:grid;grid-template-columns:78px 1fr 72px;gap:9px;align-items:center;font-size:15px}.gr-u i{height:9px;border-radius:5px;background:linear-gradient(90deg,var(--blue) var(--w),var(--ln) 0)}.gr-u .bad i{background:linear-gradient(90deg,#d4301b var(--w),var(--ln) 0)}.gr-u b{text-align:right;font-variant-numeric:tabular-nums}.gr-u .z{display:flex;gap:8px;font-size:15px;flex-wrap:wrap}.gr-u .z b{margin-right:12px}.gr-u p{margin:0}
+.gr-w{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:6px}.gr-w button{justify-content:flex-start;text-align:left;font-size:14px;line-height:1.25;padding:7px 10px}.gr-w svg{flex:0 0 22px;width:22px;height:22px;fill:currentColor}.gr-w button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.gr-d{margin-top:10px}.gr-d summary{cursor:pointer;padding:6px 0}#gr-li{display:grid;gap:5px}#gr-li button{justify-content:flex-start;text-align:left}
+#gr-t table{width:100%;border-collapse:collapse;font-size:14px}#gr-t th{text-align:left;font-weight:600}#gr-t td,#gr-t th{padding:5px 8px 5px 0;border-bottom:1px solid var(--ln);vertical-align:top}#gr-t td:nth-child(2){font-variant-numeric:tabular-nums}
+.gr-ro{display:grid;gap:8px;margin:16px 0}.gr-ro div{display:grid;grid-template-columns:130px 1fr 80px;gap:10px;align-items:center}.gr-ro i{height:16px;border-radius:3px;background:linear-gradient(90deg,var(--blue) var(--w),var(--ln) 0)}.gr-ro b{text-align:right}
+@media(max-width:900px){.gr{grid-template-columns:1fr;height:auto}.gr-v{height:min(62dvh,560px);position:sticky;top:0;z-index:3}.gr-a{overflow:visible}.gr-s{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gr-s button{flex:none}}
+@media(max-height:480px) and (min-width:700px){.gr{grid-template-columns:minmax(0,1fr) 330px;height:calc(100dvh - var(--dock));min-height:0}.gr-v{height:auto;position:relative}.gr-a{overflow:auto;padding:10px 12px}}
