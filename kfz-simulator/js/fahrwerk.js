@@ -80,10 +80,10 @@
     waerme(dt, B, trommel) { const T = (this.bt = this.bt || [20, 20]), v = abs(this.v), C_ = this.m * 7.5, w = [0, 1].map((i) => { const P = (B[2 * i] + B[2 * i + 1]) * (v > 0.3 ? v : 0); T[i] += (P * 0.9 - (T[i] - 20) * this.m * (0.012 + 0.0018 * v)) * dt / (C_ * (i ? 0.7 : 1)); const a = i && trommel ? 250 : 430; return clamp(1 - (T[i] - a) / 520, 0.35, 1); }); return w; }
     /** Aufschwimmen: Restprofil 5 mm, Wasserfilm 2 mm. Haftung fällt oberhalb von etwa 85 km/h, bei schweren Fahrzeugen später */
     wasser() { const k = abs(this.v) * 3.6, g0 = 82 * (this.m > 3500 ? 1.25 : 1); return k < g0 ? 1 : clamp(1 - (k - g0) / 55, 0.18, 1); }
-    /** Stoß gegen ein Hindernis: Normale (nx, nz), Berührpunkt relativ zur Fahrzeugmitte. Liefert die Aufprallgeschwindigkeit */
-    stoss(nx, nz, rx, rz, P) {
-      const fx = -sin(P.h), fz = -cos(P.h), qx = cos(P.h), qz = -sin(P.h), uc = this.u - this.w * this.e; let vx = fx * this.v + qx * uc, vz = fz * this.v + qz * uc; /* w rechts herum: Punkt r bewegt sich mit w * (-rz, rx) */ const px = vx - this.w * rz, pz = vz + this.w * rx, vn = px * nx + pz * nz; if (vn >= 0) return 0;
-      const rn = rx * nz - rz * nx, tx = -nz, tz = nx, rt = rx * tz - rz * tx, vt = px * tx + pz * tz, J = -1.12 * vn / (1 / this.m + rn * rn / this.I), Jt = clamp(-vt / (1 / this.m + rt * rt / this.I), -0.35 * J, 0.35 * J);
+    /** Stoß gegen ein Hindernis: Normale (nx, nz), Berührpunkt relativ zur Fahrzeugmitte. o: anderes Fahrzeug mit vx, vz, m, sonst steht das Hindernis fest. Liefert die Aufprallgeschwindigkeit, bei o steht dessen Geschwindigkeitsänderung danach in o.dx, o.dz */
+    stoss(nx, nz, rx, rz, P, o) {
+      const fx = -sin(P.h), fz = -cos(P.h), qx = cos(P.h), qz = -sin(P.h), uc = this.u - this.w * this.e; let vx = fx * this.v + qx * uc, vz = fz * this.v + qz * uc; /* w rechts herum: Punkt r bewegt sich mit w * (-rz, rx) */ const m2 = o ? 1 / o.m : 0, px = vx - this.w * rz - (o ? o.vx : 0), pz = vz + this.w * rx - (o ? o.vz : 0), vn = px * nx + pz * nz; if (vn >= 0) return 0;
+      const rn = rx * nz - rz * nx, tx = -nz, tz = nx, rt = rx * tz - rz * tx, vt = px * tx + pz * tz, J = -1.12 * vn / (1 / this.m + m2 + rn * rn / this.I), Jt = clamp(-vt / (1 / this.m + m2 + rt * rt / this.I), -0.35 * J, 0.35 * J); if (o) { o.dx = -(J * nx + Jt * tx) * m2; o.dz = -(J * nz + Jt * tz) * m2; }
       vx += (J * nx + Jt * tx) / this.m; vz += (J * nz + Jt * tz) / this.m; this.w = clamp(this.w + (J * rn + Jt * rt) / this.I, -2.5, 2.5); this.v = vx * fx + vz * fz; this.u = vx * qx + vz * qz + this.w * this.e; this.om.fill(this.v); this.va = this.v; return -vn;
     }
     /** Anteil der Haftgrenze quer, für das Reifengeräusch */

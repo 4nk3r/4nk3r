@@ -30,4 +30,4 @@ export const fremd = (id) => (L[id] = L[id] || (async () => {
     return { g, raeder, /** von innen kaum getönt */ innen(an) { for (const [m, o] of GM) { m.opacity = an ? 0.07 : o; m.envMapIntensity = an ? 0.25 : 0.95; } }, lenk: G.s, haube: G.h, stoffe: S, def: d.s, lack, licht(l) { for (const [i, m] of LM) m.emissiveIntensity = l[i] * (i === 1 ? 2 : 0.8); } }; } };
 })().catch((e) => { delete L[id]; throw e; }));
 /** Verkehrsstufen laden: nah mit Bildtafel, fern mit Punktfarben */
-export const fremdV = async (id) => { if (!K.FREMDV?.[id]) await script(`js/f/v_${id}.js`); const d = K.FREMDV[id]; delete K.FREMDV[id]; return { q: d.q, nah: netzT(d.n, d.k, d.c), fern: netzT(d.f, d.k, d.f.c), rad: d.r.map((r) => netzT(r, 1, d.c)), t: await bild(d.t, true) }; };
+export const fremdV = async (id) => { if (!K.FREMDV?.[id]) await script(`js/f/v_${id}.js`); const d = K.FREMDV[id]; delete K.FREMDV[id]; return { q: d.q, nah: netzT(d.n, d.k, d.n.c || d.c), ohneBild: !!d.n.c, fern: netzT(d.f, d.k, d.f.c), rad: d.r.map((r) => netzT(r, 1, r.c || d.c)), radOhne: !!d.r[0].c, t: await bild(d.t, true) }; };
