@@ -36,7 +36,7 @@
     if (R.x < LIGHT && R.x > LIGHT - 14 && r.v < 0.3) { R.lt += dt; if (R.lt > 2.5) R.light = 'green'; } if (R.light === 'red' && R.x > LIGHT + 1 && !R.ran) { R.ran = true; R.viol++; } if (k > s.v * 1.1 + 5 && s.v < 130) { R.fast = (R.fast || 0) + dt; if (R.fast > 3 && !R.fastN) { R.fastN = true; R.viol++; } }
     // Elastizität 60 bis 100 km/h bei Vollgas
     if (c.pedal > 0.92 && k < 60) R.e0 = null; if (c.pedal > 0.92) { if (k >= 60 && R.eA && !R.e0 && R.eA < 60) R.e0 = R.t; if (k >= 100 && R.e0) { const e = R.t - R.e0; if (!R.el || e < R.el) R.el = e; R.e0 = null; R.eA = null; } R.eA = R.eA === null && k >= 60 ? null : k < 60 ? k : R.eA; } else { R.e0 = null; R.eA = undefined; }
-    if (R.el && R.el > K.roadRef(V).e * 1.3) see('weak');
+    if (R.el && R.el > K.roadRef(V).e * 1.3 + (K.roadRef(V).e < 4 ? 1.3 : 0)) /* Pedalweg des Fahrers bei sehr schnellen Fahrzeugen */ see('weak');
     // Vollbremsung ab 70 km/h
     if (r.brk > 0.85 && !R.b0 && k > 70) R.b0 = { v: r.v, s: r.s }; if (R.b0) { if (r.brk < 0.6 && r.v > 1) R.b0 = null; else if (r.v < 0.4) { const d = r.s - R.b0.s; R.br = { v: R.b0.v * 3.6, d, a: R.b0.v ** 2 / 2 / Math.max(d, 1) }; R.b0 = null; } }
     if (R.br && P.fluidT < 155) see('soft'); if (R.t - R.last >= 0.5) { R.last = R.t; R.tel.push([R.t, k, c.rpm, c.map, c.boostSet || 0, c.lamSens, c.pedal, (c.stft + (c.lt[c.cell] || 0)) * 100]); if (R.tel.length > 1200) R.tel.shift(); }

@@ -1,7 +1,7 @@
 /* Diagnosetablet: Kodierung nach SAE J1979 / ISO 15765-2 / ISO 9141-2 und Fehlercodes je Hersteller */
 const test = require('node:test'), assert = require('node:assert');
 globalThis.window = globalThis; globalThis.document = { querySelector: () => null, querySelectorAll: () => [] };
-for (const f of ['circuit', 'vehicles', 'car', 'faults', 'signals', 'ui', 'schematic', 'sites', 'bench', 'obd', 'tools', 'guides']) require('../js/' + f + '.js');
+for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'car', 'faults', 'signals', 'ui', 'schematic', 'sites', 'bench', 'obd', 'tools', 'guides']) require('../js/' + f + '.js');
 const K = globalThis.KFZ, V = K.VEHICLES; K.lang = 'de'; const car = (v, f = [], o = {}) => new K.Car(f, { v, ...o }), hex = (a) => a.map((x) => x.toString(16).padStart(2, '0')).join(' ');
 const drive = (c, s, load) => { for (let i = 0; i < s / 0.05; i++) { if (!c.running && c.key < 2 && !i) c.key = 2; c.dyno = !!load; c.pedal = load || 0; c.step(0.05); if (c.running && c.key === 2) c.key = 1; } };
 

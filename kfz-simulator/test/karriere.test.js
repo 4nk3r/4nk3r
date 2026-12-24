@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), J = path.join(__dirname, '../js/');
-for (const f of ['circuit', 'vehicles', 'car', 'faults', 'ev', 'karriere', 'spr']) require(J + f + '.js');
+for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'car', 'faults', 'ev', 'karriere', 'spr']) require(J + f + '.js');
 const K = globalThis.KFZ, A = K.KAR, neu = (seed = 3) => { const k = new K.Kar(K.Kar.fresh('Test', seed)); k.fill(); return k; }, voll = (k, i) => { Object.assign(k.s, { rank: 6, xp: 3000, site: i, eur: 1e6, emp: false, q: ['rolle', 'klima', 'au'] }); for (const g of A.GEAR) if (g.site <= i) k.s.own[g.id] = [{}]; return k; };
 test('Zweisprachig und vollständig: Ränge, Räume, Ausrüstung, Ereignisse', () => {
   const chk = (o, w) => { for (const l of ['de', 'ru']) assert.ok(typeof o[l] === 'string' && o[l].length > 1, w); }; for (const L of [A.RANKS, A.SITES, A.GEAR, A.ACH, A.EVENTS, Object.values(A.QUAL), Object.values(A.STAFF), Object.values(A.EXAMS)]) for (const q of L) { chk(q.n, q.id); if (q.d) chk(q.d, q.id); }

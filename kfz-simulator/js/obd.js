@@ -54,8 +54,8 @@
   };
   K.ecusOf = (V) => V.obd === 'kline' ? [['eng', '01']] : Object.entries(ECU[brand(V)] || ECU.opel).filter(([k]) => k !== 'awd' || V.haldex);
   const ecuOf = (c, V) => c[0] === 'P' ? 'eng' : c === 'C1112' ? 'awd' : c[0] === 'C' ? 'abs' : ECU[brand(V)]?.gw && V.obd !== 'kline' ? 'gw' : 'eng';
-  const VIN = { golf3: 'WVWZZZ1HZPW000000', e46: 'WBAEV11020K000000', a4: 'WAUZZZ8KZAA000000', astra: 'W0LPC6EC0C0000000', focus: 'WF05XXGCC5G000000', octavia: 'TMBZZZNEZH0000000', golf8: 'WVWZZZCDZNW000000' };
-  const kl = (V) => V.id === 'e46'; // MS43: OBD über K-Leitung nach ISO 9141-2
+  const VIN = { golf3: 'WVWZZZ1HZPW000000', e46: 'WBAEV11020K000000', a4: 'WAUZZZ8KZAA000000', astra: 'W0LPC6EC0C0000000', focus: 'WF05XXGCC5G000000', octavia: 'TMBZZZNEZH0000000', golf8: 'WVWZZZCDZNW000000', m3: 'WBSBL92000J000000', golf4: 'WVWZZZ1JZ3W000000', sprinter: 'WDB9066331S000000', ducato: 'ZFA25000002000000' };
+  const kl = (V) => (V.basis || V.id) === 'e46'; // MS43: OBD über K-Leitung nach ISO 9141-2
   K.obdProto = (V) => V.obd === 'kline' ? L('KW1281 (K-Leitung)', 'KW1281 (K-линия)') : kl(V) ? 'ISO 9141-2' : 'ISO 15765-4, CAN 11 bit, 500 kbit/s';
 
   /* ================= Parameter: [PID, Name, Einheit, Nachkommastellen, Wert, Rohbytes, ins Protokoll, Bedingung] ================= */

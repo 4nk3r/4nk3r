@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path');
 globalThis.window = globalThis; globalThis.document = globalThis.document || {}; const D = path.join(__dirname, '..', 'js');
-for (const f of ['circuit', 'vehicles', 'car', 'faults', 'ui', 'lessons', 'lessons2', 'quiz2', 'films', 'films2', 'photos', 'gemini']) require(path.join(D, f + '.js'));
+for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'car', 'faults', 'ui', 'lessons', 'lessons2', 'quiz2', 'films', 'films2', 'photos', 'gemini']) require(path.join(D, f + '.js'));
 const K = globalThis.KFZ, both = (x) => typeof x === 'function' ? Object.values(K.VEHICLES).every((v) => { try { return both(x(v)); } catch { return false; } }) : x && x.de && x.ru;
 
 test('Jedes Thema hat Film, Artikel und Fragen', () => {
@@ -24,5 +24,5 @@ test('Jede Ursache verweist auf ein vorhandenes Thema und eine ausführbare Repa
 test('Alle eingebundenen Bilder und Skripte sind vorhanden', () => {
   const R = path.join(D, '..'), html = fs.readFileSync(path.join(R, 'index.html'), 'utf8'); for (const m of html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) assert.ok(fs.existsSync(path.join(R, m[1])), m[1]);
   for (const p of Object.values(K.PHOTO)) assert.ok(fs.existsSync(path.join(R, 'img', p.f)) && p.by && p.lic && p.url, p.f);
-  for (const v of Object.values(K.VEHICLES)) for (const f of ['m_' + v.id, 'u_' + v.id, 'x_' + v.id, 'i_' + +v.era]) assert.ok(fs.existsSync(path.join(R, 'img', f + '.webp')), f);
+  for (const v of Object.values(K.VEHICLES)) for (const f of ['m_' + (v.bild?.m || v.id), 'u_' + (v.bild?.u || v.id), 'x_' + v.id, 'i_' + +v.era]) assert.ok(fs.existsSync(path.join(R, 'img', f + '.webp')), f);
 });

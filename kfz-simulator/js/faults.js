@@ -61,7 +61,7 @@
       n: t('Kolbenringe Zylinder 2 gebrochen', 'Сломаны поршневые кольца 2-го цилиндра'),
       why: t('Mit etwas Öl im Zylinder steigt der Druck deutlich. Beim Druckverlusttest strömt Luft am Öleinfüllstutzen aus.', 'С небольшим количеством масла давление заметно растёт. При тесте утечек воздух выходит через маслозаливную горловину.') },
     vac: { req: (v) => ['maf', 'plate', 'alphaN'].includes(v.load) && v.fuel === 'otto', fix: 'intakeGasket:replace', ev: ['smoke', 'obd'], lesson: 'trim', apply: (P) => { P.leak = 3.6; },
-      n: sel((v) => ({ golf3: t('Zwischenflansch der Zentraleinspritzung gerissen (Falschluft)', 'Трещина проставки центрального впрыска (подсос воздуха)'), e46: t('Kurbelgehäuseentlüftung gerissen (Falschluft)', 'Трещина системы вентиляции картера (подсос воздуха)') }[v.id] || t('Ansaugkrümmerdichtung undicht (Falschluft)', 'Негерметична прокладка впускного коллектора (подсос воздуха)'))),
+      n: sel((v) => ({ golf3: t('Zwischenflansch der Zentraleinspritzung gerissen (Falschluft)', 'Трещина проставки центрального впрыска (подсос воздуха)'), e46: t('Kurbelgehäuseentlüftung gerissen (Falschluft)', 'Трещина системы вентиляции картера (подсос воздуха)') }[v.basis || v.id] || t('Ansaugkrümmerdichtung undicht (Falschluft)', 'Негерметична прокладка впускного коллектора (подсос воздуха)'))),
       why: t('Der Leckstrom ist bei Unterdruck fast konstant. Er stört daher im Leerlauf stark und bei höherer Drehzahl kaum.', 'Поток через утечку при разрежении почти постоянен. Поэтому на холостом ходу он влияет сильно, а на повышенных оборотах слабо.') },
     maf: { req: (v) => v.load === 'maf' && v.fuel === 'otto', fix: 'MAF:replace', ev: ['obd', 'dmm'], lesson: 'trim', apply: (P) => { P.mafGain = 0.74; },
       n: t('Luftmassenmesser verschmutzt, misst 26 % zu wenig', 'ДМРВ загрязнён, занижает показания на 26 %'),
@@ -246,7 +246,7 @@
   N('INJ1', (v) => v.inj === 'mono' && t('Zentrales Einspritzventil', 'Форсунка центрального впрыска')); N('CKP', (v) => v.ckp === 'hall' && t('Kurbelwellensensor (Hall)', 'Датчик коленвала (Холла)'));
   N('generator', (v) => v.mhev && t('48-V-Riemen-Starter-Generator / DC-DC-Wandler', 'Ремённый стартер-генератор 48 В / преобразователь DC-DC')); N('caliper', (v) => v.rear === 'drum' && t('Radbremszylinder hinten rechts', 'Колёсный цилиндр задний правый'));
   N('bearing', (v) => v.abs === 'passive' && t('ABS-Zahnkranz hinten links', 'Зубчатый венец ABS, задний левый')); N('wastegate', (v) => v.fuel === 'diesel' && t('Turbolader-Leitschaufelverstellung', 'Изменяемая геометрия турбины'));
-  N('radio', (v) => !v.can && t('Autoradio', 'Автомагнитола')); N('intakeGasket', (v) => ({ golf3: t('Zwischenflansch Zentraleinspritzung', 'Проставка центрального впрыска'), e46: t('Kurbelgehäuseentlüftung / Ansaugtrakt', 'Вентиляция картера / впуск') }[v.id]));
+  N('radio', (v) => !v.can && t('Autoradio', 'Автомагнитола')); N('intakeGasket', (v) => ({ golf3: t('Zwischenflansch Zentraleinspritzung', 'Проставка центрального впрыска'), e46: t('Kurbelgehäuseentlüftung / Ansaugtrakt', 'Вентиляция картера / впуск') }[v.basis || v.id]));
   N('cat', (v) => v.fuel === 'diesel' && t('Oxidationskatalysator', 'Окислительный катализатор')); N('filter', (v) => v.fuel === 'diesel' && t('Dieselfilter', 'Топливный фильтр дизеля'));
 
   /* Sichtprüfung: nur was man tatsächlich sehen kann */
@@ -360,7 +360,7 @@
   K.VAG = { P0335: '00515', P0118: '00522', P0134: '00525', P0171: '00537', P0172: '00537', P0562: '00668' };
   /** Prüfmittel, die diese Ursache an diesem Fahrzeug zeigen können */
   K.evOf = (f, v) => { const F = K.FAULTS[f]; return F.ev.filter((t) => !v || (!F.evIf?.[t] || F.evIf[t](v)) && (t !== 'obd' || v.obd !== 'none') && (!K.TOOLS?.[t]?.ok || K.TOOLS[t].ok(v))); };
-  K.faultsFor = (job, v) => job.faults.filter((f) => !K.FAULTS[f].req || K.FAULTS[f].req(v));
+  K.faultsFor = (job, v) => job.id === 'au' && v.keinPN ? [] /* Partikelzählung gilt nur für Euro 6 und VI */ : job.faults.filter((f) => !K.FAULTS[f].req || K.FAULTS[f].req(v));
   K.jobsFor = (v) => K.JOBS.filter((j) => !j.hv && K.faultsFor(j, v).length);
 
   /** Prüft, ob eine Reparatur einen aktiven Fehler behebt; berücksichtigt quergetauschte Einheiten. */

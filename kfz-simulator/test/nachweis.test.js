@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), path = require('node:path'), J = path.join(__dirname, '../js/');
-globalThis.KFZ = globalThis.KFZ || {}; for (const f of ['circuit', 'vehicles', 'car', 'faults', 'signals', 'nachweis']) require(J + f + '.js'); const K = globalThis.KFZ, N = K.Nachweis;
+globalThis.KFZ = globalThis.KFZ || {}; for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'car', 'faults', 'signals', 'nachweis']) require(J + f + '.js'); const K = globalThis.KFZ, N = K.Nachweis;
 const lauf = (c, s) => { for (let i = 0; i < s / 0.05; i++) c.step(0.05); };
 /** Fahrzeug in einen Prüfzustand bringen: aus, Zündung, Starten, Leerlauf, Last */
 function zustand(f, v, z) {

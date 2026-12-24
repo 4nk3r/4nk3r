@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-for (const f of ['circuit', 'vehicles', 'car', 'faults', 'ev', 'signals']) require('../js/' + f + '.js');
+for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'car', 'faults', 'ev', 'signals']) require('../js/' + f + '.js');
 const { Car, Net, FAULTS, JOBS, COMPONENTS, DTC, Ev, VEHICLES, repair, swap, faultsFor, nodeU, clamps, sig } = globalThis.KFZ;
 const run = (c, s, dt = 0.05) => { for (let i = 0; i < s / dt; i++) c.step(dt); return c; };
 const start = (c) => { c.key = 2; run(c, 2.5); c.key = 1; return run(c, 1); };

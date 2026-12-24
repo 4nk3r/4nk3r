@@ -15,7 +15,7 @@
   /** Messstelle → Renderszene */
   K.sceneOf = (s, V) => {
     if (s === 'CKP') return V.ckp === 'hall' ? 'hall' : 'ckp'; if (s === 'CMP') return 'hall'; if (/^O2/.test(s)) return 'o2'; if (/^W(VL|VR|HL|HR)$/.test(s)) return 'wss'; if (/^C\d$/.test(s)) return 'cop'; if (/^INJ\d$/.test(s)) return V.hp ? 'injd' : 'inj'; if (/^GL\d$/.test(s)) return 'glow'; if (/^LP/.test(s)) return 'lamp';
-    if (s === 'fuse') return V.id === 'w124' ? 'torp' : 'fuse'; if (s === 'K17' || s === 'K1') return 'relay'; if (s === 'abs') return 'ecu'; if (s === 'glowhole') return 'glow'; return s.toLowerCase();
+    if (s === 'fuse') return (V.basis || V.id) === 'w124' ? 'torp' : 'fuse'; if (s === 'K17' || s === 'K1') return 'relay'; if (s === 'abs') return 'ecu'; if (s === 'glowhole') return 'glow'; return s.toLowerCase();
   };
   /** Bauteil des Simulators → Messstelle (nur wenn dort elektrisch gemessen werden kann) */
   K.compSite = (id, V) => { const s = { battery: 'bat', engStrap: 'mass', starter: 'start', generator: 'gen', genCable: 'gen', relay: 'K17', ovpRelay: 'K1', gpLight: 'LPR', plugLight: 'LPR', dist: 'DIST', DIST: 'DIST', GL: 'GL1', bearing: 'WHL', can: 'ecu' }[id] || id; return s === 'WHL' && V.abs === 'none' || !K.SITE[K.sceneOf(s, V)] || ['caliper', 'fluid'].includes(id) ? null : s; };
