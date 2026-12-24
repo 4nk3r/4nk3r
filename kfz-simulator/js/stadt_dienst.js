@@ -22,7 +22,7 @@
     constructor(ziel) { this.z = ziel; this.an = 0; this.br = 0; this.erg = {}; }
     /** v in m/s, gas und bremse 0 bis 1. Liefert ein Ergebnis oder null */
     takt(dt, v, gas, bremse) {
-      const k = v * 3.6; let r = null; if (k < 0.6) { this.an = 1; this.t = 0; this.v0 = 0; } else if (this.an) { if (gas < 0.6) this.an = 0; else { this.t += dt; if (k >= this.z) { r = { a: 'be', w: this.t }; this.an = 0; } } }
+      const k = v * 3.6; let r = null; if (k < 0.6) { this.an = 1; this.t = 0; this.v0 = 0; } else if (this.an) { if (gas < 0.6 && this.t > 1) this.an = 0; /* erste Sekunde: Pedal baut sich auf */ else { this.t += dt; if (k >= this.z) { r = { a: 'be', w: this.t }; this.an = 0; } } }
       if (bremse > 0.3 && !this.br && k >= this.z) { this.br = 1; this.s = 0; this.vs = v; } else if (this.br) { this.s += v * dt; if (bremse < 0.15 || gas > 0.1) this.br = 0; else if (k < 0.4) { r = { a: 'br', w: this.s * (this.z / 3.6 / this.vs) ** 2, m: (this.z / 3.6) ** 2 / 2 / (this.s * (this.z / 3.6 / this.vs) ** 2) }; this.br = 0; } }
       return r;
     }

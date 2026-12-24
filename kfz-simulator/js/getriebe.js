@@ -14,9 +14,9 @@
       if (this.auto) { this.ph = { g, t: 0, alt: this.g }; return ''; }
       if (g && this.ku < 0.62 && abs(this.n - this.ein(v, g)) > 180) { this.kratzt = 0.5; return 'kupplung'; } this.g = g; return '';
     }
-    /** ein Bild: T Motormoment (Schleppmoment negativ), an Motor läuft, gas Pedal. Liefert die Antriebskraft in Fahrtrichtung des Gangs */
+    /** ein Bild: v Umfangsgeschwindigkeit der Antriebsräder, T Motormoment (Schleppmoment negativ), an Motor läuft, gas Pedal. jr: Motorträgheit als Masse am Rad. Liefert die Antriebskraft in Fahrtrichtung des Gangs */
     takt(dt, v, T, gas, an, idle = this.V.idle) {
-      const m = max(1, Math.ceil(dt / H - 1e-6)), h = dt / m; let sum = 0; this.kratzt = max(0, this.kratzt - dt); this.wuerg = false; const kg = () => (!this.g ? 0 : this.g < 0 ? this.kr : this.k[this.g - 1]);
+      const m = max(1, Math.ceil(dt / H - 1e-6)), h = dt / m; let sum = 0; this.fest = 0; this.kratzt = max(0, this.kratzt - dt); this.wuerg = false; const kg = () => (!this.g ? 0 : this.g < 0 ? this.kr : this.k[this.g - 1]);
       for (let i = 0; i < m; i++) {
         let Tm = an ? T : -this.V.nm * 0.12 - 8; if (an && this.n < idle * 1.25) { const L = clamp((idle - this.n) * 0.4, -20, this.V.nm * 0.4); /* Leerlaufregler */ Tm = gas < 0.05 ? L : max(Tm, L); } if (an && this.n > this.rot) this.ab = true; if (this.n < this.rot - 150) this.ab = false; if (this.ab) Tm = min(Tm, -this.V.nm * 0.15);
         const p = this.ph; let ziel;
@@ -25,10 +25,10 @@
           else { const ng = this.ein(v); if (ng === null || !an) ziel = 0; else if (ng < idle * 1.12) ziel = gas > 0.03 ? clamp(Tm + (this.n - (idle + 250 + Math.min(1500, (this.rot - idle) * 0.28) * gas)) * 0.35, 0, this.cmax) : ng > idle * 0.8 ? this.cmax * 0.2 : 0; else ziel = this.cmax; }
           const r = (ziel > this.cap ? this.cmax * 3.2 : this.cmax * 14) * h; this.cap += clamp(ziel - this.cap, -r, r); this.ku = 1 - clamp(this.cap / this.cmax, 0, 1);
         } else this.cap = this.cmax * clamp((0.72 - this.ku) / 0.44, 0, 1) ** 1.6;
-        const ng = this.ein(v), cap = ng === null ? 0 : this.cap, Tc = cap ? clamp(Tm + this.J * (this.n - ng) * RAD / h * 0.5, -cap, cap) : 0; this.schlupf = ng === null ? 0 : this.n - ng; this.n = max(0, this.n + (Tm - Tc) / this.J * h / RAD); if (!an && this.n < 30) this.n = max(0, this.n - 600 * h); sum += Tc;
+        const ng = this.ein(v), cap = ng === null ? 0 : this.cap, starr = cap > abs(Tm) * 1.02 && abs(this.n - ng) < 45, Tc = starr ? Tm : cap ? clamp(Tm + this.J * (this.n - ng) * RAD / h * 0.5, -cap, cap) : 0; this.schlupf = ng === null ? 0 : this.n - ng; /* starr: der Motor dreht mit den Rädern, seine Trägheit geht als jr ans Fahrwerk */ this.fest = starr ? 1 : 0; this.n = starr ? max(0, ng) : max(0, this.n + (Tm - Tc) / this.J * h / RAD); if (!an && this.n < 30) this.n = max(0, this.n - 600 * h); sum += Tc;
         if (this.n > idle * 0.8) this.lief = true; if (an && !this.auto && this.lief && this.n < idle * 0.42) { this.wuerg = true; this.lief = an = false; }
       }
-      this.Tc = sum / m; return this.Tc * (this.V.eta || 0.9) * kg() * 0.377;
+      this.jr = this.fest ? this.J * (kg() * 0.377) ** 2 : 0; this.Tc = sum / m; return this.Tc * (this.V.eta || 0.9) * kg() * 0.377;
     }
     /** Schaltempfehlung: 1 hoch, -1 herunter */
     rat(v, gas) { if (this.g < 1 || this.ph) return 0; const d = this.V.fuel === 'diesel', lk = this.V.kl === 'lkw' && this.rot < 3000, hoch = lk ? 1450 + gas * gas * (this.rot - 1700) : (d ? 2000 : 2300) + gas * gas * (this.rot - 2900); if (this.n > hoch && this.g < this.k.length && this.ein(v, this.g + 1) > this.V.idle * 1.35) return 1; return this.g > 1 && this.n < (lk ? 950 : d ? 1050 : 1200) + gas * (lk ? 200 : 500) && this.ein(v, this.g - 1) < this.rot * 0.75 ? -1 : 0; }
