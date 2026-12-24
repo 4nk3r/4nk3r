@@ -1,0 +1,99 @@
+/* Karosserie: Schäden, Bauteile, Preise und Teilehandel ohne Oberfläche (in node prüfbar).
+   Fahrzeugkoordinaten wie in den 3D-Modellen: x rechts, y oben, Nullpunkt zwischen den Achsen am Boden, vorn ist −z. Längen in m, Schadentiefen in mm.
+   Schadenfeld und Zoneneinteilung stehen noch einmal gleichlautend als Shader in blech3d.js. Änderungen immer an beiden Stellen. */
+(function (G) {
+  const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru }), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  /* art: blech, plast, lampe. zu: von innen nicht zugänglich. schw: geschweißt. eur: Teilepreis netto eines Kleinwagens, aw: Aus- und Einbau, gr: sperriges Teil */
+  const z = (id, n, art, eur, aw, o) => ({ id, n, art, eur, aw, zu: 0, schw: 0, gr: 1, ...o });
+  const ZONEN = [null,
+    z('stf', t('Stoßfänger vorn', 'Передний бампер'), 'plast', 165, 8), z('hb', t('Motorhaube', 'Капот'), 'blech', 185, 6, { liegt: 1 }),
+    z('kvl', t('Kotflügel vorn links', 'Крыло переднее левое'), 'blech', 78, 10), z('kvr', t('Kotflügel vorn rechts', 'Крыло переднее правое'), 'blech', 78, 10),
+    z('tvl', t('Tür vorn links', 'Дверь передняя левая'), 'blech', 285, 14), z('tvr', t('Tür vorn rechts', 'Дверь передняя правая'), 'blech', 285, 14),
+    z('thl', t('Tür hinten links', 'Дверь задняя левая'), 'blech', 265, 14), z('thr', t('Tür hinten rechts', 'Дверь задняя правая'), 'blech', 265, 14),
+    z('swl', t('Seitenwand links', 'Боковина задняя левая'), 'blech', 330, 62, { zu: 1, schw: 1 }), z('swr', t('Seitenwand rechts', 'Боковина задняя правая'), 'blech', 330, 62, { zu: 1, schw: 1 }),
+    z('da', t('Dach', 'Крыша'), 'blech', 480, 92, { schw: 1, liegt: 1 }), z('kl', t('Heckklappe', 'Крышка багажника'), 'blech', 310, 12), z('sth', t('Stoßfänger hinten', 'Задний бампер'), 'plast', 155, 8),
+    z('sll', t('Schweller links', 'Порог левый'), 'blech', 72, 46, { zu: 1, schw: 1 }), z('slr', t('Schweller rechts', 'Порог правый'), 'blech', 72, 46, { zu: 1, schw: 1 }),
+    z('lvl', t('Scheinwerfer links', 'Фара левая'), 'lampe', 135, 3, { gr: 0 }), z('lvr', t('Scheinwerfer rechts', 'Фара правая'), 'lampe', 135, 3, { gr: 0 }), z('lhl', t('Rückleuchte links', 'Фонарь задний левый'), 'lampe', 62, 2, { gr: 0 }), z('lhr', t('Rückleuchte rechts', 'Фонарь задний правый'), 'lampe', 62, 2, { gr: 0 })];
+  const NR = {}; ZONEN.forEach((q, i) => { if (q) { q.i = i; NR[q.id] = i; } });
+
+  /* ---------- Aufteilung der Karosserie ----------
+     f Kotflügel/Tür, m Tür vorn/hinten, r Tür/Seitenwand (z); hz Ende der Haube; bv, bh Tiefe der Stoßfänger; by, ry ihre Oberkante; gy Gürtellinie, dy Dachkante, sy Oberkante Schweller, hx halbe Breite Haube, kx Heckklappe, kz Beginn der Heckklappe, ky Unterkante; m === r: Zweitürer */
+  /* an den Modellen abgelesene Fugen: [f, m, r (0: Zweitürer), gy, Länge der Heckklappe, Lackfarbe des Modells falls nicht aus der Liste] */
+  const FUGEN = { golf2: [-0.77, 0.42, 0, 0.94, 0.42], golf3: [-0.88, 0.23, 1.08, 0.95, 0.42], golf4: [-0.88, 0.44, 0, 0.95, 0.42], golf8: [-0.8, 0.24, 1.14, 1.02, 0.42], w124: [-0.75, 0.27, 1.24, 1.0, 1], ce124: [-0.85, 0.53, 0, 0.95, 0.9], e46: [-0.73, 0.3, 1.2, 1.01, 0.9], m3: [-0.73, 0.55, 0, 0.97, 0.85], a4: [-0.8, 0.25, 1.2, 1.03, 0.9], astra: [-0.8, 0.53, 0, 1.04, 0.42], focus: [-0.9, 0.21, 1.15, 1.05, 0.42], focusst: [-0.85, 0.22, 1.12, 1.06, 0.42], octavia: [-0.8, 0.2, 1.25, 1.03, 0.42], felicia: [-0.75, 0.25, 1.05, 0.96, 0.42], milano: [-0.77, 0.47, 0, 0.95, 0.42], lasley: [-0.73, 0.28, 0, 0.84, 0.42], asti: [-0.8, 0.27, 1.12, 0.91, 0.42], libeccio: [-0.7, 0.5, 0, 0.92, 0.6], kiri86: [-0.75, 0.3, 1.08, 0.94, 0.95], kiri10: [-1, 0.25, 1.18, 1.08, 0.8],
+    sialia: [-0.66, 0.28, 1.15, 0.88, 0.42], sigil: [-0.97, 0.42, 0, 1.06, 0.42], ace: [-0.9, 0.22, 1.1, 1.07, 0.42], compact: [-0.52, 0.6, 0, 1.08, 0.35], urban: [-0.85, 0.15, 1.1, 1.08, 0.42], bmw1: [-0.7, 0.5, 0, 1.02, 0.42, '#bcbcbc'], phoenix: [-0.55, 0.83, 0, 0.93, 0.6], mustang: [-0.6, 0.66, 0, 0.98, 0.5, '#0018c0'], exterm: [-0.75, 0.8, 0, 0.93, 0.9], saba: [-0.6, 0.35, 0, 0.95, 0.8, '#050505'], negot: [-0.8, 0.3, 1.1, 0.98, 1.05], fairh: [-0.65, 0.25, 1.1, 0.97, 1.05], riverside: [-0.62, 0.22, 1.05, 0.9, 1.05], doutrive: [-0.75, 0.42, 0, 0.9, 0.18], eugene: [-0.42, 0.5, 0, 1.26, 0.2], bokaroo: [-0.52, 0.35, 0, 1.25, 0.3], conquer: [-0.65, 0.45, 0, 1.12, 0.18], lightb: [-0.7, 0.28, 0, 1.24, 0.18], sprinter: [-1.35, -0.4, 0, 0, 0.15, '#dcdcdc'], ducato: [-1.3, -0.32, 0, 0, 0.15, '#9c2424'], vwt3: [-1.95, -0.82, 0, 0, 0.3, '#78540c'], shvan: [-1.4, -0.5, 0, 0, 0.2], frvan: [-1.1, -0.8, 0, 0, 0.2], ambulanz: [-1.2, -0.2, 0, 0, 0.2] };
+  /* Maße der eigenen Modelle [L, B, H, wb, r, vo]: modelle.js selbst wird erst mit der Stadt geladen (Prüfung in test/blech.test.js) */
+  const MASS = { golf2: [3.985, 1.665, 1.415, 2.475, 0.285, 2.008], w124: [4.74, 1.74, 1.43, 2.8, 0.312, 2.24], golf3: [4.02, 1.695, 1.42, 2.475, 0.295, 2.027], e46: [4.471, 1.739, 1.415, 2.725, 0.315, 2.118], a4: [4.703, 1.826, 1.425, 2.808, 0.325, 2.234], astra: [4.419, 1.814, 1.51, 2.685, 0.32, 2.233], focus: [4.358, 1.823, 1.484, 2.648, 0.318, 2.194], octavia: [4.659, 1.814, 1.465, 2.68, 0.32, 2.23], golf8: [4.284, 1.789, 1.455, 2.636, 0.32, 2.163] };
+  function profil(id) {
+    if (profil.m?.[id]) return profil.m[id]; const M = MASS[id], q = K.FREMDE?.[id] || M && { L: M[0], B: M[1], H: M[2], wb: M[3], r: M[4], vo: M[5] }; if (!q) return null; const V = K.VEHICLES?.[id] || {}, W = q.wb / 2, v = -q.vo, e = q.L - q.vo, H = q.H, kasten = V.kl === 'bus' || V.kl === 'lkw', A = FUGEN[id], zwei = A ? !A[2] : kasten, f = A ? A[0] : -W + q.r + 0.12, r0 = W - q.r * 0.55, p = { v, e, B: q.B, H, W, r: 0, f, bv: 0.42, bh: 0.36, by: 0.4 * H + 0.02, ry: 0.42 * H + 0.02, gy: 0.69 * H, dy: 0.9 * H, sy: 0.3, hx: q.B * 0.405, hz: f + 0.35, kx: q.B * 0.38, kz: e - 0.42, ky: 0.46 * H, zwei };
+    p.m = A ? A[1] : zwei ? f + 1.22 : f + (r0 - f) * 0.54; p.r = zwei ? p.m : A ? A[2] : r0; if (kasten) Object.assign(p, { by: 0.6, ry: 0.55, gy: 0.95 * H, dy: 0.95 * H, hz: v + 0.95, kz: e - 0.15, kx: q.B * 0.46, ky: 0.6 }); if (A?.[3]) p.gy = A[3]; if (A) p.kz = e - A[4]; p.col = A?.[5]; p.L = q.lp ? [[-q.lp[0], q.lp[1], q.lp[2]], [q.lp[0], q.lp[1], q.lp[2]], [-q.lp[3], q.lp[4], q.lp[5]], [q.lp[3], q.lp[4], q.lp[5]]] : [[-0.36 * q.B, 0.45 * H, v + 0.12], [0.36 * q.B, 0.45 * H, v + 0.12], [-0.4 * q.B, 0.55 * H, e - 0.1], [0.4 * q.B, 0.55 * H, e - 0.1]];
+    (profil.m = profil.m || {})[id] = p; return p;
+  }
+  /** Zone eines Punktes, 0 außerhalb aller Bauteile (Scheiben, Dachrahmen) */
+  function zone(x, y, z, p) {
+    if (y > p.gy) return y > p.dy && z > p.hz ? 11 : 0; const s = x > 0 ? 1 : 0, a = Math.abs(x); if (z < p.v + p.bv && y < p.by) return 1; if (z > p.e - p.bh && y < p.ry) return 13; if (z < p.hz && a < p.hx && y > p.by) return 2; if (z > p.kz && a < p.kx && y > p.ky) return 12;
+    if (y < p.sy && z > p.f && z < Math.max(p.r, p.f + 0.6)) return 14 + s; return z < p.f ? 3 + s : z < p.m ? 5 + s : z < p.r ? 7 + s : 9 + s;
+  }
+  /** Außenfläche eines Bauteils: u 0..1 von links nach rechts von außen gesehen, v 0..1 von unten nach oben (liegende Teile: von vorn nach hinten). Liefert Punkt, w und h in m */
+  function flaeche(i, p) {
+    const q = ZONEN[i], B = p.B / 2, l = q.id.endsWith('l') && !['kl'].includes(q.id), seite = (z0, z1, y0, y1) => ({ w: z1 - z0, h: y1 - y0, p: (u, v) => [l ? -B : B, y0 + (y1 - y0) * v, l ? z0 + (z1 - z0) * u : z1 - (z1 - z0) * u] }), quer = (x, y0, y1, z, s) => ({ w: 2 * x, h: y1 - y0, p: (u, v) => [s * x * (1 - 2 * u), y0 + (y1 - y0) * v, z] });
+    if (i === 1) return quer(B * 0.98, 0.24, p.by, p.v + 0.04, 1); if (i === 13) return quer(B * 0.98, 0.26, p.ry, p.e - 0.04, -1); if (i === 2) return { w: 2 * p.hx, h: p.hz - p.v - 0.15, p: (u, v) => [p.hx * (1 - 2 * u), p.by + (p.gy - p.by) * (0.45 + 0.5 * v), p.v + 0.15 + (p.hz - p.v - 0.15) * v] };
+    if (i === 11) return { w: 2 * p.hx, h: Math.max(0.8, p.r - p.f), p: (u, v) => [p.hx * (1 - 2 * u), p.H, p.f + 0.3 + (p.r - p.f) * v] }; if (i === 12) return quer(p.kx, p.ky, p.gy, p.e - 0.1, -1); if (i < 5) return seite(p.v + p.bv * 0.7, p.f, p.sy + 0.1, p.gy * 0.98); if (i < 7) return seite(p.f, p.m, p.sy, p.gy); if (i < 9) return seite(p.m, Math.max(p.r, p.m + 0.5), p.sy, p.gy); if (i < 11) return seite(p.r, p.e - p.bh * 0.7, p.sy + 0.1, p.gy); if (i < 16) return seite(p.f, Math.max(p.r, p.f + 0.6), 0.16, p.sy);
+    const m = p.L[i - 16]; return { w: 0.36, h: 0.2, p: (u, v) => [m[0] + (u - 0.5) * 0.3, m[1] + (v - 0.5) * 0.16, m[2]] };
+  }
+  const gibts = (i, p) => !(p.zwei && (i === 7 || i === 8));
+
+  /* ---------- Schadenfeld ---------- */
+  const fr = (x) => x - Math.floor(x), tri = (x) => Math.abs(fr(x) - 0.5) * 2, falten = (x, y, z, s) => tri(x * 1.9 + y * 2.3 + z * 0.8 + s) * tri(y * 3.1 - z * 2.3 + x * 0.7 + s * 1.7) + 0.42 * tri(z * 3.3 + x * 4.3 + y * 1.3 + s * 2.3) + 0.12 * tri(y * 9.1 + z * 5.7 - x * 6.3 + s);
+  /** Eindrücktiefe eines Schadens in m am Punkt; d zeigt ins Fahrzeug */
+  function tiefe(D, x, y, z) { const a = x - D.x, b = y - D.y, c = z - D.z, s = a * D.dx + c * D.dz, px = a - D.dx * s, pz = c - D.dz * s, r2 = (px * px + b * b * 1.2 + pz * pz) / (D.r * D.r); if (r2 >= 1) return 0; const w = (1 - r2) * (1 - r2), h = 1 - clamp(s / (3 * D.t + 0.35), 0, 1); return D.t * w * h * (1 + Math.min(1, 0.25 + D.t * 9) * 0.75 * (falten(x, y, z, D.s) - 0.62)); }
+  /** Summe aller Schäden, die im Bauteil i noch nicht behoben sind */
+  const feld = (B, x, y, z, i) => { let f = 0; for (const D of B.D) if (!(D.o || []).includes(i)) f += tiefe(D, x, y, z); return Math.min(0.3, f); };
+  const neu = (f = null) => ({ v: 1, f, D: [], Z: {} });
+  /** Stoß: Ort und Richtung im Fahrzeug, v Aufprallgeschwindigkeit in m/s. Liefert den eingetragenen Schaden oder null */
+  function stoss(B, o, id) {
+    const p = profil(id); if (!p || !(o.v > 1.3)) return null; const l = Math.hypot(o.dx, o.dz) || 1, tt = clamp(0.0075 * Math.pow(o.v - 0.7, 1.5), 0.004, 0.26), D = { x: clamp(o.x, -p.B / 2, p.B / 2), y: o.y ?? 0.56, z: clamp(o.z, p.v, p.e), dx: o.dx / l, dz: o.dz / l, t: tt, r: clamp(0.17 + 0.04 * o.v, 0.18, 0.75), s: Math.round((o.s ?? fr(o.x * 7.3 + o.z * 3.1 + o.v)) * 100) / 10 };
+    for (const k of ['x', 'y', 'z', 'dx', 'dz', 't', 'r']) D[k] = Math.round(D[k] * 1e4) / 1e4;
+    const n = B.D.find((q) => Math.hypot(q.x - D.x, q.z - D.z, q.y - D.y) < 0.16 && q.dx * D.dx + q.dz * D.dz > 0.7 && !(q.o || []).length); if (n) { n.t = Math.min(0.28, Math.round(Math.hypot(n.t, D.t) * 1e4) / 1e4); n.r = Math.max(n.r, D.r); } else { if (B.D.length >= 12) { const k = B.D.reduce((a, q, i) => q.t < B.D[a].t ? i : a, 0); B.D.splice(k, 1); } B.D.push(D); } return n || D;
+  }
+  /** Schadenbild je Bauteil: t größte Tiefe in mm, a betroffener Anteil, art: kratzer, delle, kaputt */
+  function bild(B, id) {
+    const p = profil(id), L = []; if (!p) return L; for (let i = 1; i < ZONEN.length; i++) { if (!gibts(i, p)) continue; const q = ZONEN[i], F = flaeche(i, p); let m = 0, n = 0, N = 0; for (let a = 0; a <= 11; a++) for (let b = 0; b <= 7; b++) { const [x, y, zz] = F.p(a / 11, b / 7), f = feld(B, x, y, zz, i) * 1000; m = Math.max(m, f); if (f > 4) n++; N++; } const Z = B.Z[q.id]; if (Z?.weg) { L.push({ i, id: q.id, t: 0, a: 1, art: 'weg' }); continue; } if (m < 1.5) continue; const a = n / N;
+      if (q.art === 'lampe') { if (m > 18) L.push({ i, id: q.id, t: Math.round(m), a, art: 'kaputt' }); continue; } L.push({ i, id: q.id, t: Math.round(m), a, art: m > (q.art === 'plast' ? 60 : 80) || a > 0.6 && m > 50 ? 'kaputt' : m < 4 ? 'kratzer' : 'delle' }); }
+    return L;
+  }
+  const kaputt = (B, id, zid) => !!B && (B.Z[zid]?.weg || bild(B, id).some((s) => s.id === zid && s.art === 'kaputt'));
+
+  /* ---------- Werte und Kosten ---------- */
+  /** Wiederbeschaffungswert */
+  const wert = (id) => { const V = K.VEHICLES[id], w = K.KAR?.VALUE?.[id]; if (w) return w; const a = 2025 - V.y; return Math.round((V.kl === 'lkw' ? 24000 : V.kl === 'us' ? 21000 : V.kl === 'bus' ? 9500 : a > 40 ? 14000 : Math.max(1900, 24000 * Math.pow(0.885, a))) / 100) * 100; };
+  const faktor = (id) => clamp(Math.pow(wert(id) / 5500, 0.38), 0.8, 2.6), MAT = { blech: 78, plast: 66, lampe: 0 }, LACK_AW = 21;
+  const teil = (id, zid) => Math.round(ZONEN[NR[zid]].eur * faktor(id) / 5) * 5;
+  /** Kalkulation eines Bauteils: Instandsetzung gegen Ersatz, Stundensatz in Euro */
+  function kalk(id, s, satz = 95) {
+    const q = ZONEN[s.i], K1 = teil(id, q.id), ersAw = q.aw + (q.art === 'lampe' ? 0 : LACK_AW), ers = K1 + ersAw * satz / 10 + MAT[q.art]; if (q.art === 'lampe') return { ers, ersAw, teil: K1, rat: 'ers' }; const repAw = Math.round((s.art === 'kratzer' ? 2 : 5 + s.t * (q.art === 'plast' ? 0.25 : 0.62) * (0.7 + 1.6 * s.a) * (q.zu ? 1.35 : 1)) + LACK_AW), rep = repAw * satz / 10 + MAT[q.art]; return { rep, repAw, ers, ersAw, teil: K1, rat: s.art === 'kaputt' || s.art === 'weg' ? 'ers' : rep > ers ? 'unw' : 'rep' };
+  }
+  /** Gesamtschaden mit Einordnung nach der 130-Prozent-Grenze (BGH, § 249 BGB) */
+  function gutachten(B, id, satz) { const L = bild(B, id).map((s) => ({ ...s, ...kalk(id, s, satz) })), sum = Math.round(L.reduce((a, s) => a + (s.rat === 'rep' ? s.rep : s.ers), 0)), w = wert(id), q = sum * 1.19 / w; return { L, sum, wert: w, q, stufe: !L.length ? 'ok' : q <= 1 ? 'rep' : q <= 1.3 ? 'grenze' : 'total', lack: Object.values(B.Z).filter((x) => x.st && x.st !== 'lack').length }; }
+  /** Minderung des Verkaufswerts durch sichtbare Schäden und schlechte Lackarbeit */
+  const minder = (B, id) => { if (!B) return 0; const g = gutachten(B, id, 78); let m = g.sum * 0.95; for (const x of Object.values(B.Z)) m += x.st && x.st !== 'lack' ? 170 : x.st === 'lack' ? Math.max(0, 80 - (x.q ?? 80)) * wert(id) * 0.00022 : 0; return Math.round(Math.min(wert(id) * 0.75, m)); };
+
+  /* ---------- Handel: Internet etwas teurer, kommt ins Haus; Laden vor Ort sofort, aber nicht alles auf Lager ---------- */
+  const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
+  const lager = (id, zid, tag) => { const y = K.VEHICLES[id].y; return hash(id + zid + Math.floor(tag / 7)) < (K.VEHICLES[id].kl === 'us' ? 0.25 : y >= 2004 ? 0.85 : y >= 1990 ? 0.65 : 0.4); };
+  const angebot = (id, zid, tag = 0) => { const e = teil(id, zid), q = ZONEN[NR[zid]], alt = K.VEHICLES[id].y < 1990 || K.VEHICLES[id].kl === 'us'; return { laden: { eur: e, da: lager(id, zid, tag), aw: 3 }, netz: { eur: Math.round(e * 1.08), porto: q.gr ? 29 : 6, tage: alt ? 3 : 2 } }; };
+
+  /* ---------- Farben ---------- */
+  /** Lackfarbe ab Werk, wie das Modell sie zeigt */
+  const farbe = (id) => profil(id)?.col || K.VEHICLES[id].color || K.FREMDE?.[id]?.col || '#c9ccd0';
+  const FARBEN = [['#f2f3f2', 'Reinweiß', 'Белый'], ['#0b0c0e', 'Tiefschwarz', 'Чёрный'], ['#c9ccd0', 'Silber metallic', 'Серебристый металлик', 1], ['#5d6268', 'Anthrazit metallic', 'Антрацит металлик', 1], ['#a8111a', 'Signalrot', 'Красный'], ['#5e1016', 'Dunkelrot metallic', 'Тёмно-красный металлик', 1], ['#16386f', 'Dunkelblau metallic', 'Тёмно-синий металлик', 1], ['#2f74c0', 'Himmelblau', 'Голубой'], ['#1d4a34', 'Tannengrün metallic', 'Тёмно-зелёный металлик', 1], ['#5a6b3f', 'Olivgrün', 'Оливковый'], ['#e2b007', 'Verkehrsgelb', 'Жёлтый'], ['#d95a10', 'Orange', 'Оранжевый'], ['#b8a98a', 'Beige', 'Бежевый'], ['#5a3a24', 'Braun metallic', 'Коричневый металлик', 1], ['#7b8f98', 'Graublau metallic', 'Серо-голубой металлик', 1], ['#5b2d6e', 'Violett metallic', 'Фиолетовый металлик', 1]].map(([h, de, ru, m]) => ({ h, n: t(de, ru), m: !!m }));
+  /** Übergabe eines bearbeiteten Bauteils an das Fahrzeug. st: blank, grund, basis, lack */
+  function fertig(B, zid, o) { const i = NR[zid]; if (o.glatt) for (const D of B.D) { D.o = D.o || []; if (!D.o.includes(i)) D.o.push(i); } if (o.st) B.Z[zid] = { ...(o.neu ? { neu: 1 } : B.Z[zid]?.neu ? { neu: 1 } : {}), st: o.st, c: o.c, g: o.g ?? 1, p: o.p ?? 0, w: o.w ?? 0, ...(o.q !== undefined ? { q: o.q } : {}), ...(o.m ? { m: 1 } : {}) }; else if (o.weg === false) delete B.Z[zid]; B.D = B.D.filter((D) => { const n = ZONEN.filter((q) => q && !D.o?.includes(q.i)).length; return n > 0 && (!D.o || rest(D, B)); }); return B; }
+  /* Schaden ganz entfernen, sobald kein offenes Bauteil mehr getroffen ist */
+  function rest(D, B) { const id = B.id; if (!id) return true; const p = profil(id); for (let i = 1; i < ZONEN.length; i++) { if (D.o.includes(i) || !gibts(i, p)) continue; const F = flaeche(i, p); for (let a = 0; a <= 8; a++) for (let b = 0; b <= 5; b++) if (tiefe(D, ...F.p(a / 8, b / 5)) > 0.0015) return true; } return false; }
+  /** Zufälliger Schaden für Kundenaufträge und Ankauf; r Zufallsfunktion, stufe 1 bis 3 */
+  function zufall(id, r, stufe = 1) {
+    const p = profil(id), B = neu(); B.id = id; const n = stufe === 1 ? 1 : 1 + Math.floor(r() * stufe); for (let k = 0; k < n; k++) { const w = r(), v = [2.4, 3.6, 5.6][stufe - 1] * (0.75 + 0.5 * r()), s = r() < 0.5 ? -1 : 1; stoss(B, w < 0.3 ? { x: s * r() * p.B * 0.42, z: p.v, dx: 0, dz: 1, v, y: 0.5 + 0.2 * r() } : w < 0.45 ? { x: s * r() * p.B * 0.4, z: p.e, dx: 0, dz: -1, v, y: 0.55 + 0.2 * r() } : { x: s * p.B / 2, z: p.v + 0.5 + r() * (p.e - p.v - 1), dx: -s, dz: (r() - 0.5) * 0.5, v, y: 0.5 + 0.25 * r() }, id); } return B;
+  }
+  K.Karo = { key: null };
+  K.BLECH = { ZONEN, NR, MASS, farbe, profil, zone, flaeche, gibts, tiefe, feld, falten, neu, stoss, bild, kaputt, wert, teil, faktor, kalk, gutachten, minder, angebot, lager, FARBEN, fertig, zufall, hash, MAT, LACK_AW };
+})(globalThis);

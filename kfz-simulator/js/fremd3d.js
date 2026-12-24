@@ -13,7 +13,7 @@ export function netzT(q, k, c) {
 async function bild(s, farbe) { const b = await createImageBitmap(new Blob([roh(s)], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(b); t.flipY = false; if (farbe) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; return t; }
 const LICHT = ['#000', '#ff2010', '#fff2d8', '#ff8a10', '#ffffff'];
 /** Lack in einer Mischtextur: Alpha 0 heißt einfärben */
-const maske = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uLack = { value: m.userData.lack }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uLack;').replace('#include <map_fragment>', 'vec4 tx = texture2D(map, vMapUv); diffuseColor.rgb *= mix(tx.rgb * uLack, tx.rgb, tx.a);'); }; m.customProgramCacheKey = () => 'maske'; };
+export const maske = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uLack = { value: m.userData.lack }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uLack;').replace('#include <map_fragment>', 'vec4 tx = texture2D(map, vMapUv); diffuseColor.rgb *= mix(tx.rgb * uLack, tx.rgb, tx.a);'); }; m.customProgramCacheKey = () => 'maske'; };
 const L = {};
 /** Modell laden. Ergebnis: q Maße, bau(farbe) liefert { g, raeder, lenk, haube, licht } */
 export const fremd = (id) => (L[id] = L[id] || (async () => {
@@ -27,7 +27,7 @@ export const fremd = (id) => (L[id] = L[id] || (async () => {
     const G = {}, grp = (r) => (G[r] = G[r] || new THREE.Group()); for (const [r, s, g] of N) { const o = new THREE.Mesh(g, S[s]); o.castShadow = !d.s[s].g; o.receiveShadow = false; if (d.s[s].g) o.renderOrder = 3; grp(r).add(o); }
     const g = new THREE.Group(); g.add(G.k); if (G.s) { G.s.position.set(...d.cab.l); g.add(G.s); } if (G.h) { G.h.position.set(...d.h); g.add(G.h); }
     /* Räder: rechts wie abgelegt, links um die Hochachse gedreht */ const raeder = d.q.ax.map(([z, x, w, r], i) => [-1, 1].map((s) => { const p = new THREE.Group(), o = new THREE.Group(); for (const m of G[`r${w}`].children) { const c = m.clone(); o.add(c); } o.rotation.order = 'YXZ'; if (s < 0) o.rotation.y = Math.PI; p.position.set(s * x, r, z); p.add(o); return [p, o, i ? 1 : -1, s, r]; })).flat();
-    return { g, raeder, /** von innen kaum getönt */ innen(an) { for (const [m, o] of GM) { m.opacity = an ? 0.07 : o; m.envMapIntensity = an ? 0.25 : 0.95; } }, lenk: G.s, haube: G.h, stoffe: S, lack, licht(l) { for (const [i, m] of LM) m.emissiveIntensity = l[i] * (i === 1 ? 2 : 0.8); } }; } };
+    return { g, raeder, /** von innen kaum getönt */ innen(an) { for (const [m, o] of GM) { m.opacity = an ? 0.07 : o; m.envMapIntensity = an ? 0.25 : 0.95; } }, lenk: G.s, haube: G.h, stoffe: S, def: d.s, lack, licht(l) { for (const [i, m] of LM) m.emissiveIntensity = l[i] * (i === 1 ? 2 : 0.8); } }; } };
 })().catch((e) => { delete L[id]; throw e; }));
 /** Verkehrsstufen laden: nah mit Bildtafel, fern mit Punktfarben */
 export const fremdV = async (id) => { if (!K.FREMDV?.[id]) await script(`js/f/v_${id}.js`); const d = K.FREMDV[id]; delete K.FREMDV[id]; return { q: d.q, nah: netzT(d.n, d.k, d.c), fern: netzT(d.f, d.k, d.f.c), rad: d.r.map((r) => netzT(r, 1, d.c)), t: await bild(d.t, true) }; };
