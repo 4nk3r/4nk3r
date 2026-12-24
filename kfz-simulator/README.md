@@ -127,6 +127,8 @@ Technischer Zustand: `js/zustand.js` rechnet Betriebsstoffe, Verschleiß, Stoßf
 
 Spielmodus: `js/hauptmenu.js`, `K.modus` ist `menue`, `frei` oder `karriere`. In der Karriere öffnet `K.seite()` Seiten nur am passenden Ort (`K.Werk.ort`), die Stadt ist der Hauptbildschirm. Eigene Fahrzeuge, Zulassung, HU, Steuer und Tankstelle rechnet `js/fuhrpark.js`; der gefahrene Wagen ist `k.wagen` und hängt als `c.wag` am Motormodell.
 
+Navigation: `rechne()` in `js/stadt_fahrt.js` führt auf und von Grundstücken immer über die Überfahrt (`C.blocks[].zuf`), Orte können Zwischenpunkte haben (`an` zwischen die Zapfsäulen, `aus` durch das hintere Tor der Prüfgasse). `C.lichter` sind beleuchtete Flächen in der Lichtkarte.
+
 Höfe: `hof()`, `ueber()`, `buchten()` und `hohl()` in `js/stadt_plan.js` legen Zufahrt mit abgesenktem Bordstein, Stellplätze und Hallen mit offenem Tor an, `C.rampe()` liefert die Höhe der Überfahrt.
 
 Unfälle im Verkehr: `Fahrwerk.stoss()` rechnet den Stoß zweier Massen, `Verkehr.unfall()` lässt das andere Fahrzeug auf seiner Spur ausbremsen, wegrutschen und 16 s mit Warnblinker stehen. Beulen an fremden und geparkten Wagen stehen am Objekt (`o.B`), höchstens acht zugleich; `beule()` in `js/stadt.js` gibt ihnen ein eigenes Netz mit dem Schadenshader, alle anderen bleiben im Paket. Leuchten des Verkehrs liegen als Attribut `aLi` je Stück am Netz. `render/verkehr_neu.py` bildet Verkehrsnetze und Räder ohne Löcher neu.

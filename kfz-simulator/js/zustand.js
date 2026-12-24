@@ -73,7 +73,7 @@
   function befund(Z, V) {
     const f = klasse(V), M = MENGE(V), L = [], P0 = PROFIL(V), add = (id, n, w, st, eur, aw, g) => L.push({ id, n, w, st, eur: round(eur * f / 5) * 5, aw, g }), pz = (x) => round(x * 100) + ' %', mm = (x) => String(round(x * 10) / 10).replace('.', ',') + ' mm', km = (x) => round(x).toLocaleString('de-DE') + ' km', ge = V.fuel !== 'el';
     if (ge) {
-      const mz = Z.fest ? 3 : Z.lag > 0.4 || Z.fress > 0.5 || Z.mot > 0.92 ? 2 : Z.mot > 0.7 ? 1 : 0; add('motor', t('Motor', 'Двигатель'), Z.fest ? t(Z.fress >= 1 ? 'fest, Kolbenfresser' : 'fest, Lagerschaden', Z.fress >= 1 ? 'заклинил, задиры поршней' : 'заклинил, разрушены вкладыши') : t(`Verschleiß ${pz(Z.mot)}${Z.lag > 0.4 ? ', Lager klopfen' : ''}`, `износ ${pz(Z.mot)}${Z.lag > 0.4 ? ', стучат вкладыши' : ''}`), mz, 2400 + V.kw * 9, 130, 'lift');
+      const mz = Z.fest ? 3 : Z.lag > 0.4 || Z.fress > 0.5 || Z.mot > 0.92 ? 2 : Z.mot > 0.7 ? 1 : 0; add('motor', t('Motor', 'Двигатель'), Z.fest ? t(Z.fress >= 1 ? 'fest, Kolbenfresser' : 'fest, Lagerschaden', Z.fress >= 1 ? 'заклинил, задиры поршней' : 'заклинил, разрушены вкладыши') : t(`Verschleiß ${pz(Z.mot)}${Z.lag > 0.4 ? ', Lager klopfen' : ''}`, `износ ${pz(Z.mot)}${Z.lag > 0.4 ? ', стучат вкладыши' : ''}`), mz, 2400 + V.kw * 9, 130, 'lift'); if (mz > 1) add('motorg', t('Gebrauchtmotor vom Verwerter', 'Мотор с разборки'), t('etwa halbe Restlaufzeit, ein Jahr Gewährleistung', 'примерно половина ресурса, год гарантии'), mz, 520 + V.kw * 4, 110, 'lift');
       add('zkd', t('Zylinderkopfdichtung', 'Прокладка ГБЦ'), Z.zkd >= 1 ? t('durchgebrannt', 'пробита') : t(Z.zkd > 0.5 ? 'thermisch geschädigt' : 'dicht', Z.zkd > 0.5 ? 'повреждена перегревом' : 'герметична'), Z.zkd >= 1 ? 3 : Z.zkd > 0.5 ? 1 : 0, 190 + V.cyl * 18, 70, '');
       add('oel', t('Motoröl und Filter', 'Масло и фильтр'), t(`${km(Z.oelkm)} seit dem Wechsel, Intervall ${km(INTERVALL(V))}`, `${km(Z.oelkm)} после замены, интервал ${km(INTERVALL(V))}`), Z.oelkm > INTERVALL(V) * 1.5 ? 2 : Z.oelkm > INTERVALL(V) ? 1 : 0, M.oel * 9 + 14, 5, '');
       add('oelauf', t('Ölstand', 'Уровень масла'), pz(Z.oel), Z.oel < 0.4 ? 3 : Z.oel < 0.72 ? 2 : Z.oel < 0.86 ? 1 : 0, max(5, (1 - Z.oel) * M.oel * 10 / f), 1, '');
@@ -90,13 +90,13 @@
     if (ge) add('tank', t('Kraftstoff', 'Топливо'), t(`${round(Z.tank * M.tank)} von ${M.tank} l`, `${round(Z.tank * M.tank)} из ${M.tank} л`), Z.tank < 0.01 ? 3 : Z.tank < 0.12 ? 1 : 0, 0, 0, 'tank'); return L.sort((a, b) => b.st - a.st);
   }
   function behebe(Z, V, id) {
-    const i = +id.slice(-1), P0 = PROFIL(V); if (id === 'motor') Object.assign(Z, { mot: 0, lag: 0, fress: 0, fest: 0, zkd: 0, oel: 1, oelkm: 0, kw: Z.lkw ? Z.kw : 1, lko: 0 }); else if (id === 'zkd') Object.assign(Z, { zkd: 0, oel: 1, oelkm: 0, kw: Z.lkw ? Z.kw : 1 }); else if (id === 'oel') Object.assign(Z, { oel: 1, oelkm: 0 }); else if (id === 'oelauf') Z.oel = 1; else if (id === 'wanne') Object.assign(Z, { lko: 0, oel: 1, oelkm: 0 });
+    const i = +id.slice(-1), P0 = PROFIL(V); if (id === 'motor') Object.assign(Z, { mot: 0, lag: 0, fress: 0, fest: 0, zkd: 0, oel: 1, oelkm: 0, kw: Z.lkw ? Z.kw : 1, lko: 0 }); else if (id === 'motorg') { behebe(Z, V, 'motor'); Z.mot = 0.45; } else if (id === 'zkd') Object.assign(Z, { zkd: 0, oel: 1, oelkm: 0, kw: Z.lkw ? Z.kw : 1 }); else if (id === 'oel') Object.assign(Z, { oel: 1, oelkm: 0 }); else if (id === 'oelauf') Z.oel = 1; else if (id === 'wanne') Object.assign(Z, { lko: 0, oel: 1, oelkm: 0 });
     else if (id === 'kuehler') Object.assign(Z, { lkw: 0, lue: 0, kw: 1 }); else if (id === 'kwauf') Z.kw = 1; else if (id === 'front') Z.front = 0; else if (id === 'kupp') Object.assign(Z, { kup: 1, glas: 0, aus: 1 }); else if (/^df/.test(id)) Z.df[i] = 1; else if (/^achse/.test(id)) { Z.spur[i] = 0; Z.rad[i] = 0; } else if (/^reif/.test(id)) for (const q of [2 * i, 2 * i + 1]) { Z.reif[q] = P0; Z.platt[q] = 0; } else if (/^bel/.test(id)) Z.bel[i] = BELAG(V); else if (id === 'tank') Z.tank = 1; else return false; Z._m = {}; return true;
   }
   /** Fahrbereit: Grund oder null */
   const steht = (Z) => (Z.fest ? 'fest' : Z.front ? 'front' : Z.tank <= 0 ? 'leer' : null);
   /** Abzug vom Marktwert in Euro: ein Teil der Instandsetzung mangelhafter Punkte */
-  const minder = (Z, V) => befund(Z, V).filter((b) => b.st > 1 && b.id !== 'tank').reduce((a, b) => a + b.eur + b.aw * 7, 0) * 0.8;
+  const minder = (Z, V) => befund(Z, V).filter((b) => b.st > 1 && !['tank', 'motorg'].includes(b.id)).reduce((a, b) => a + b.eur + b.aw * 7, 0) * 0.8;
   K.Zustand = { neu, Z0, fahrt, tanken, motor, oeldruck, kuehl, kraft, fuehler, stoss, bord, achsen, befund, behebe, steht, minder, MENGE, INTERVALL, LEBEN, PROFIL, BELAG, RADN, ZR: 20 };
   void exp;
 })(globalThis);
