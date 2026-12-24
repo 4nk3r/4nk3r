@@ -14,7 +14,7 @@
     }
     ruhe() { this.v = this.u = this.w = this.s = this.d = this.ax = this.ay = 0; this.lock = [0, 0, 0, 0]; this.ph = [0, 0.3, 0.6, 0.6]; this.al = [0, 0, 0, 0]; this.fz = [0, 0, 0, 0]; this.ro = this.rv = this.ni = this.nv = this.he = this.hv = 0; this.spin = this.regel = this.stab = 0; this.weg = 0; }
     /** größter Lenkwinkel, den ein geübter Fahrer bei dieser Geschwindigkeit einschlägt: knapp unter der Haftgrenze */
-    dmax(mu = 1) { const v = abs(this.v); return clamp(this.L * 0.92 * this.mu0 * mu * g / Math.max(v * v, 1) + 0.03 + 0.022 / (1 + v * v / 160), 0.034, DMAX); }
+    dmax(mu = 1) { const v = abs(this.v); if (this.frei) return DMAX * clamp(1.15 - v / 60, 0.45, 1); /* ohne Lenkhilfe: nur die Lenkübersetzung */ return clamp(this.L * 0.92 * this.mu0 * mu * g / Math.max(v * v, 1) + 0.03 + 0.022 / (1 + v * v / 160), 0.034, DMAX); }
     /** Lenkeingabe -1 bis 1. digital: Taste, sonst Schieber. winkel: fester Lenkwinkel in rad */
     lenke(dt, ein, digital, mu, winkel) {
       const v_ = abs(this.v), z = clamp(ein || 0, -1, 1), zur = abs(z) < abs(this.s) || z * this.s < 0, r = digital ? (zur ? 7 : 4.6) : 12; this.s += clamp(z - this.s, -r * dt, r * dt); const q = abs(this.s), ziel = winkel ?? sign(this.s) * (0.7 * q + 0.3 * q * q) * this.dmax(mu); const rr = (3 - Math.min(1.2, v_ / 25)) * dt; this.d += clamp(ziel - this.d, -rr, rr);
@@ -57,6 +57,11 @@
       const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, yv = o.y ? o.y[0] : 0, yh = o.y ? o.y[1] : 0, r = (o.rau || 0) * Math.min(1, abs(this.v) / 9), s = this.weg, un = (x) => (sin(x * 2.1) + 0.7 * sin(x * 3.7 + 1) + 0.5 * sin(x * 7.3 + 2)) * 0.0032 * r, zv = yv + un(s + this.L), zh = yh + un(s), zr = this.wank * this.ay, zn = this.nick * this.ax + atan((zv - zh) / this.L), zy = (zv + zh) / 2;
       for (let i = 0; i < n; i++) { this.rv += (100 * (zr - this.ro) - 9 * this.rv) * h; this.ro += this.rv * h; this.nv += (95 * (zn - this.ni) - 8 * this.nv) * h; this.ni += this.nv * h; this.hv += (120 * (zy - this.he) - 9 * this.hv) * h; this.he += this.hv * h; }
     }
+    /** Bremstemperatur je Achse in Grad: Reibarbeit heizt, Fahrtwind kühlt. Faktor für die Bremskraft: Fading bei Scheiben ab 450, bei Trommeln ab 300 Grad.
+        B Bremskräfte je Rad in N, trommel hinten. Wärmekapazität je Achse aus der Fahrzeugmasse geschätzt */
+    waerme(dt, B, trommel) { const T = (this.bt = this.bt || [20, 20]), v = abs(this.v), C_ = this.m * 7.5, w = [0, 1].map((i) => { const P = (B[2 * i] + B[2 * i + 1]) * (v > 0.3 ? v : 0); T[i] += (P * 0.9 - (T[i] - 20) * this.m * (0.012 + 0.0018 * v)) * dt / (C_ * (i ? 0.7 : 1)); const a = i && trommel ? 300 : 450; return clamp(1 - (T[i] - a) / 520, 0.35, 1); }); return w; }
+    /** Aufschwimmen: Restprofil 5 mm, Wasserfilm 2 mm. Haftung fällt oberhalb von etwa 85 km/h, bei schweren Fahrzeugen später */
+    wasser() { const k = abs(this.v) * 3.6, g0 = 82 * (this.m > 3500 ? 1.25 : 1); return k < g0 ? 1 : clamp(1 - (k - g0) / 55, 0.18, 1); }
     /** Stoß gegen ein Hindernis: Normale (nx, nz), Berührpunkt relativ zur Fahrzeugmitte. Liefert die Aufprallgeschwindigkeit */
     stoss(nx, nz, rx, rz, P) {
       const fx = -sin(P.h), fz = -cos(P.h), qx = cos(P.h), qz = -sin(P.h), uc = this.u - this.w * this.e; let vx = fx * this.v + qx * uc, vz = fz * this.v + qz * uc; /* w rechts herum: Punkt r bewegt sich mit w * (-rz, rx) */ const px = vx - this.w * rz, pz = vz + this.w * rx, vn = px * nx + pz * nz; if (vn >= 0) return 0;

@@ -269,7 +269,7 @@
       // Kühlung (kW, kJ/K)
       const Qin = this.fuel * 43 * (this.dyno && this.pedal > 0.05 ? 0.27 : 0.42), th = P.thermoOpen ? 1 : clamp((this.Tc - 87) / 15, 0, 1);
       this.fan = this.running && this.ctsRead() > 100 || this.fan && this.running && this.ctsRead() > 95;
-      const UA = 0.009 + th * (this.wheel > 10 ? 0.65 : this.fan ? 0.4 : 0.05) * Math.max(1, V.vd / 2.2) ** 1.8; /* Kühler nach Motorgröße */ this.Tc += (Qin - UA * (this.Tc - this.amb)) * dt / (30 + 11 * V.vd);
+      const UA = 0.009 + th * (this.wheel > 10 ? 0.65 : this.fan ? 0.4 : 0.05) * Math.max(1, V.vd / 2.2) ** 2.4; /* Kühler nach Motorgröße */ this.Tc += (Qin - UA * (this.Tc - this.amb)) * dt / (30 + 11 * V.vd);
       const th2 = this.running ? this.amb + (this.Tc - this.amb) * (0.12 + 0.86 * clamp(th * 2.5, 0, 1)) : this.amb + (this.Tc - this.amb) * 0.6; this.Those += (th2 - this.Those) * (1 - Math.exp(-dt / 25));
       this.angle = (this.angle + this.rpm * 6 * dt) % 720; this.diagnose(dt);
     }
