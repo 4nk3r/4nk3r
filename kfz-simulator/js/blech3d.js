@@ -5,10 +5,12 @@ import { maske } from './fremd3d.js';
 const K = globalThis.KFZ, X = K.BLECH, N = X.ZONEN.length, MD = 12;
 const KOPF = `
 uniform int uDn; uniform bool uAn; uniform vec4 uDa[${MD}]; uniform vec4 uDb[${MD}]; uniform int uDo[${MD}]; uniform vec4 uP1, uP2, uP3, uP4, uP5; uniform mat4 uB;
+/* Innenraum: hinter Türen und Scheiben, wird nie lackiert */
+bool bInnen(vec3 p){ float a = abs(p.x); return p.y > 0.32 && p.y < uP3.w - 0.07 && p.z > uP1.z + 0.22 && p.z < uP1.y - 0.5 && a < uP5.y * (p.y < uP3.z ? 0.8 : 0.58) && !(p.z > uP4.w && p.y > uP3.z - 0.12); }
 float bTri(float x){ return abs(fract(x) - 0.5) * 2.0; }
 float bFalten(vec3 p, float s){ return bTri(p.x * 1.9 + p.y * 2.3 + p.z * 0.8 + s) * bTri(p.y * 3.1 - p.z * 2.3 + p.x * 0.7 + s * 1.7) + 0.42 * bTri(p.z * 3.3 + p.x * 4.3 + p.y * 1.3 + s * 2.3) + 0.12 * bTri(p.y * 9.1 + p.z * 5.7 - p.x * 6.3 + s); }
 float bTiefe(int i, vec3 p){ vec3 q = p - uDa[i].xyz; float r = uDa[i].w; vec4 b = uDb[i]; float s = q.x * b.x + q.z * b.y, px = q.x - b.x * s, pz = q.z - b.y * s, r2 = (px * px + q.y * q.y * 1.2 + pz * pz) / (r * r); if (r2 >= 1.0) return 0.0; float w = (1.0 - r2) * (1.0 - r2), h = 1.0 - clamp(s / (3.0 * b.z + 0.35), 0.0, 1.0); return b.z * w * h * (1.0 + min(1.0, 0.25 + b.z * 9.0) * 0.75 * (bFalten(p, b.w) - 0.62)); }
-int bZone(vec3 p){ if (p.y > uP3.z) return p.y > uP3.w && p.z > uP2.y ? 11 : 0; int s = p.x > 0.0 ? 1 : 0; float a = abs(p.x); if (p.z < uP1.x + uP2.z && p.y < uP3.x) return 1; if (p.z > uP1.y - uP2.w && p.y < uP3.y) return 13; if (p.z < uP2.y && a < uP4.y && p.y > uP3.x) return 2; if (p.z > uP4.w && a < uP4.z && p.y > uP5.x) return 12; if (p.y < uP4.x && p.z > uP1.z && p.z < max(uP2.x, uP1.z + 0.6)) return 14 + s; return p.z < uP1.z ? 3 + s : p.z < uP1.w ? 5 + s : p.z < uP2.x ? 7 + s : 9 + s; }
+int bZone(vec3 p){ if (p.y > uP3.w && p.z > uP2.y) return 11; int s = p.x > 0.0 ? 1 : 0; float a = abs(p.x); if (p.z < uP1.x + uP2.z && p.y < uP3.x) return 1; if (p.z > uP1.y - uP2.w && p.y < uP3.y) return 13; if (p.z < uP2.y && a < uP4.y && p.y > uP3.x) return 2; if (p.z > uP4.w && a < uP4.z && p.y > uP5.x) return 12; if (p.y < uP4.x && p.z > uP1.z && p.z < max(uP2.x, uP1.z + 0.6)) return 14 + s; if (p.y > uP3.z + 0.08 && p.z < uP1.z) return 11; return p.z < uP1.z ? 3 + s : p.z < uP1.w ? 5 + s : p.z < uP2.x ? 7 + s : 9 + s; }
 `;
 const FRAG = `
 varying vec3 vB; uniform vec4 uZf[${N}]; uniform vec4 uZg[${N}]; uniform vec4 uF; uniform vec4 uRef; uniform vec4 uLa[4];
@@ -21,13 +23,13 @@ function flicken(m, U, ma) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + KOPF + 'varying vec3 vB; uniform mat4 uBi;').replace('#include <begin_vertex>', `#include <begin_vertex>
  vB = (uBi * modelMatrix * vec4(position, 1.0)).xyz; if (uDn > 0) { int z = bZone(vB); vec3 v = vec3(0.0); for (int i = 0; i < uDn; i++) { if (((uDo[i] >> z) & 1) == 1) continue; float f = bTiefe(i, vB); v += vec3(uDb[i].x, 0.0, uDb[i].y) * f; v.y -= f * 0.12; } float l = length(v); if (l > 0.3) v *= 0.3 / l; transformed += v; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + KOPF + FRAG).replace('#include <alphamap_fragment>', `
- int bz = 0; float bM = 0.0, bF = 0.0, bMode = 0.0, bBr = 0.0, bRo = -1.0, bMe = -1.0, bCl = -1.0; vec4 zf = vec4(0.0), zg = vec4(0.0); if (uAn) { /* heiles Fahrzeug: nichts rechnen */ bz = bZone(vB); bM = ${ma}; zf = uZf[bz]; zg = uZg[bz]; bMode = zf.w; for (int i = 0; i < uDn; i++) if (((uDo[i] >> bz) & 1) == 0) bF += bTiefe(i, vB);
+ int bz = 0; float bM = 0.0, bF = 0.0, bMode = 0.0, bBr = 0.0, bRo = -1.0, bMe = -1.0, bCl = -1.0; vec4 zf = vec4(0.0), zg = vec4(0.0); if (uAn) { /* heiles Fahrzeug: nichts rechnen */ bz = bZone(vB); bM = bInnen(vB) ? 0.0 : ${ma}; zf = uZf[bz]; zg = uZg[bz]; bMode = zf.w; for (int i = 0; i < uDn; i++) if (((uDo[i] >> bz) & 1) == 0) bF += bTiefe(i, vB);
  if (bMode > 5.5 && bM > 0.5) discard; for (int i = 0; i < 4; i++) bBr = max(bBr, uLa[i].w * (1.0 - smoothstep(0.17, 0.24, distance(vB, uLa[i].xyz))));
  vec3 bC = diffuseColor.rgb;
  if (bM > 0.02) { if (bMode < 0.5) { if (uF.w > 0.5) bC = uF.rgb; }
   else if (bMode < 1.5) { float n = smoothstep(0.42, 0.58, bN(vB * 4.0)); bC = mix(vec3(0.36, 0.37, 0.38), vec3(0.62, 0.55, 0.36), n); bRo = mix(0.42, 0.85, n); bMe = mix(0.85, 0.0, n); bCl = 0.0; }
   else if (bMode < 2.5) { bC = zf.rgb; bRo = 0.82; bMe = 0.0; bCl = 0.0; } else if (bMode < 3.5) { bC = zf.rgb; bRo = 0.6; bMe = 0.15; bCl = 0.0; }
-  else if (bMode < 4.5) { bC = zf.rgb; bRo = 0.45; bMe = 0.2; bCl = 0.15 + 0.85 * zg.x; } else { bC = vec3(0.035, 0.036, 0.038); bRo = 0.5; bMe = 0.0; bCl = 0.0; }
+  else if (bMode < 4.5) { /* gute Arbeit sieht aus wie der Werkslack */ bC = zf.rgb; if (zg.x < 0.88) { bRo = mix(0.75, 0.45, zg.x); bMe = 0.2; bCl = zg.x; } } else { bC = vec3(0.035, 0.036, 0.038); bRo = 0.5; bMe = 0.0; bCl = 0.0; }
   if (bF > 0.004) { float k = smoothstep(0.004, 0.05, bF) * smoothstep(0.52, 0.72, bN(vec3(vB.x * 9.0, vB.y * 46.0, vB.z * 9.0)) * 0.7 + bN(vB * 17.0) * 0.45); vec3 u = mix(vec3(0.30, 0.31, 0.32), vec3(0.42, 0.41, 0.39), bN(vB * 60.0)); bC = mix(bC, u, k * 0.9); if (k > 0.3) { bRo = 0.7; bCl = 0.0; bMe = 0.3; } }
   diffuseColor.rgb = mix(diffuseColor.rgb, bC, bM); }
  diffuseColor.rgb *= 1.0 - 0.45 * smoothstep(0.01, 0.16, bF);
@@ -56,7 +58,7 @@ const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, MO
 /** Alle Werkstoffe unter root für Schäden vorbereiten. o: { id, fremd (Baugruppe aus fremd3d) oder eigen (Lack aus auto3d), raeder: Netze ohne Schaden } */
 export function blechen(root, o) {
   const p = X.profil(o.id), v4 = (n) => Array.from({ length: n }, () => new THREE.Vector4(0, 0, 0, 0)), q = K.FREMDE?.[o.id], U = { uAn: { value: false }, uDn: { value: 0 }, uDa: { value: v4(MD) }, uDb: { value: v4(MD) }, uDo: { value: new Array(MD).fill(0) }, uZf: { value: v4(N) }, uZg: { value: v4(N) }, uF: { value: new THREE.Vector4() }, uRef: { value: new THREE.Vector4(...lin(o.farbe || p.col || q?.col || '#ffffff'), 1) }, uLa: { value: p.L.map((l) => new THREE.Vector4(...l, 0)) }, uB: { value: new THREE.Matrix4() }, uBi: { value: new THREE.Matrix4() },
-    uP1: { value: new THREE.Vector4(p.v, p.e, p.f, p.m) }, uP2: { value: new THREE.Vector4(p.r, p.hz, p.bv, p.bh) }, uP3: { value: new THREE.Vector4(p.by, p.ry, p.gy, p.dy) }, uP4: { value: new THREE.Vector4(p.sy, p.hx, p.kx, p.kz) }, uP5: { value: new THREE.Vector4(p.ky, 0, 0, 0) } };
+    uP1: { value: new THREE.Vector4(p.v, p.e, p.f, p.m) }, uP2: { value: new THREE.Vector4(p.r, p.hz, p.bv, p.bh) }, uP3: { value: new THREE.Vector4(p.by, p.ry, p.gy, p.dy) }, uP4: { value: new THREE.Vector4(p.sy, p.hx, p.kx, p.kz) }, uP5: { value: new THREE.Vector4(p.ky, p.B / 2, 0, 0) } };
   const M = new Set(), C = new Map(), kopie = (m) => { if (!C.has(m)) { const l = m.userData.lack; m.userData.lack = undefined; const c = m.clone(); m.userData.lack = l; if (l) { c.userData.lack = l; maske(c); } C.set(m, c); } return C.get(m); };
   for (const r of o.raeder || []) r.traverse((e) => { if (e.isMesh && o.fremd) e.material = kopie(e.material); });
   if (o.fremd) { const S = o.fremd.stoffe, D = o.fremd.def; S.forEach((m, i) => { if (D[i].g && !D[i].li) return; const ma = D[i].l === 1 ? '1.0' : D[i].l === 2 ? '(1.0 - tx.a)' : D[i].li ? '0.0' : o.slots ? '0.0' : '(1.0 - smoothstep(0.17, 0.32, distance(sqrt(diffuseColor.rgb), sqrt(uRef.rgb))))'; flicken(m, U, ma); M.add(m); }); }
