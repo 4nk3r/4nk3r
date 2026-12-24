@@ -22,7 +22,7 @@
         const p = this.ph; let ziel;
         if (this.auto) {
           if (p) { p.t += h; ziel = 0; if (p.t > 0.12 && this.g !== p.g) this.g = p.g; const ng = this.ein(v); if (p.t < 0.32 && ng !== null && an) Tm = clamp((max(ng, idle) - this.n) * 0.25, -this.V.nm * 0.7, this.V.nm * 0.6); if (p.t > 0.32) this.ph = null; }
-          else { const ng = this.ein(v); if (ng === null || !an) ziel = 0; else if (ng < idle * 1.12) ziel = gas > 0.03 ? clamp(Tm + (this.n - (idle + 250 + 1500 * gas)) * 0.35, 0, this.cmax) : ng > idle * 0.8 ? this.cmax * 0.2 : 0; else ziel = this.cmax; }
+          else { const ng = this.ein(v); if (ng === null || !an) ziel = 0; else if (ng < idle * 1.12) ziel = gas > 0.03 ? clamp(Tm + (this.n - (idle + 250 + Math.min(1500, (this.rot - idle) * 0.28) * gas)) * 0.35, 0, this.cmax) : ng > idle * 0.8 ? this.cmax * 0.2 : 0; else ziel = this.cmax; }
           const r = (ziel > this.cap ? this.cmax * 3.2 : this.cmax * 14) * h; this.cap += clamp(ziel - this.cap, -r, r); this.ku = 1 - clamp(this.cap / this.cmax, 0, 1);
         } else this.cap = this.cmax * clamp((0.72 - this.ku) / 0.44, 0, 1) ** 1.6;
         const ng = this.ein(v), cap = ng === null ? 0 : this.cap, Tc = cap ? clamp(Tm + this.J * (this.n - ng) * RAD / h * 0.5, -cap, cap) : 0; this.schlupf = ng === null ? 0 : this.n - ng; this.n = max(0, this.n + (Tm - Tc) / this.J * h / RAD); if (!an && this.n < 30) this.n = max(0, this.n - 600 * h); sum += Tc;
@@ -31,7 +31,7 @@
       this.Tc = sum / m; return this.Tc * (this.V.eta || 0.9) * kg() * 0.377;
     }
     /** Schaltempfehlung: 1 hoch, -1 herunter */
-    rat(v, gas) { if (this.g < 1 || this.ph) return 0; const d = this.V.fuel === 'diesel', hoch = (d ? 2000 : 2300) + gas * gas * (this.rot - 2900); if (this.n > hoch && this.g < this.k.length && this.ein(v, this.g + 1) > this.V.idle * 1.35) return 1; return this.g > 1 && this.n < (d ? 1050 : 1200) + gas * 500 && this.ein(v, this.g - 1) < this.rot * 0.75 ? -1 : 0; }
+    rat(v, gas) { if (this.g < 1 || this.ph) return 0; const d = this.V.fuel === 'diesel', lk = this.V.kl === 'lkw' && this.rot < 3000, hoch = lk ? 1450 + gas * gas * (this.rot - 1700) : (d ? 2000 : 2300) + gas * gas * (this.rot - 2900); if (this.n > hoch && this.g < this.k.length && this.ein(v, this.g + 1) > this.V.idle * 1.35) return 1; return this.g > 1 && this.n < (lk ? 950 : d ? 1050 : 1200) + gas * (lk ? 200 : 500) && this.ein(v, this.g - 1) < this.rot * 0.75 ? -1 : 0; }
   }
   K.Schaltung = Schaltung;
 })(globalThis);

@@ -11,7 +11,7 @@ body.stadt footer{display:none}body.stadt{overflow:hidden}
 .st .lim{display:grid;place-items:center;border-radius:50%;border:6px solid #c1121c;background:#fff;color:#111;font-style:normal;font-weight:700}
 .st-pad{position:absolute;left:18px;bottom:20px;width:min(240px,38vw);height:92px;border-radius:46px;background:#0d1a2ba6;border:1px solid #ffffff40;touch-action:none;display:grid;place-items:center}.st-pad i{position:absolute;width:76px;height:76px;border-radius:50%;background:#ff6b00e6}.st-pad span{font-size:14px;margin-top:-118px;text-shadow:0 1px 3px #000}
 .st-ped{position:absolute;right:18px;bottom:20px;display:flex;gap:10px;align-items:flex-end}.st .st-ped button{width:86px;height:112px;touch-action:none;font-weight:600}.st .st-ped #st-a{height:138px}.st .st-ped .on{background:#ff6b00;color:#1c0d00}
-.st-h{position:absolute;left:18px;bottom:14px;margin:0;font-size:14px;color:#fff;text-shadow:0 1px 3px #000;max-width:34ch;pointer-events:none}
+.st-h{position:absolute;left:18px;bottom:14px;margin:0;font-size:14px;color:#fff;text-shadow:0 1px 3px #000;max-width:min(34ch,calc(50% - 130px));pointer-events:none;animation:sth 1.2s 16s forwards}@keyframes sth{to{opacity:0}}
 #st-place:empty{display:none}#st-place{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);background:#0d1a2be6;border-radius:8px;padding:12px 18px;display:grid;gap:8px;justify-items:center;width:max-content;max-width:88%}#st-place b{font-size:18px}
 .st-fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.st-fl.on{animation:blitz .5s ease-out}@keyframes blitz{0%{opacity:.95}20%{opacity:.2}35%{opacity:.8}100%{opacity:0}}
 @media(hover:hover) and (pointer:fine){.st-pad,.st-ped{display:none}}@media(hover:none),(pointer:coarse){.st-h{display:none}}
@@ -37,3 +37,5 @@ body.stadt footer{display:none}body.stadt{overflow:hidden}
 .st.cab .st-i .gz{display:inline-block}
 
 .st-kb{display:none;grid-column:1/-1;width:100%;flex-basis:100%;position:relative;height:16px;margin-top:5px;border-radius:5px;background:#ffffff22;overflow:hidden}.st.kupp .st-kb{display:block}.st-kb i{position:absolute;inset:0;background:#8fd18a;transform-origin:left;transform:scaleX(0)}.st-kb.schl i{background:#ff9a3c}.st-kb.aus i{background:#7fa7d6}.st-kb span{position:absolute;inset:0;font-size:11px;line-height:16px;text-align:center;color:#fff;text-shadow:0 1px 2px #000}
+.st-i small{display:block;grid-column:1/-1;font-size:12px;opacity:.85}.st-i small[hidden]{display:none}.st-i small.rot{color:#ff6a4d;opacity:1;font-weight:600}
+.lkb{background:none;border:0;padding:4px 0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}.quellen{columns:2 260px;padding-left:18px;font-size:14px}

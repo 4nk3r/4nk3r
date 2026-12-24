@@ -10,7 +10,7 @@
     /** V Fahrzeugdaten, q Maße: wb Radstand, tr halbe Spurweite, H Höhe */
     constructor(V, q) {
       const neu = V.y >= 2000, f = V.wf || { fwd: 0.61, rwd: 0.52, awd: 0.57 }[V.drive] || 0.55; this.V = V; this.L = q.wb; this.m = (V.mass || 1300) + 15; /* Leergewicht nach EG enthält den Fahrer */ this.f = f; this.a = q.wb * (1 - f); this.b = q.wb * f; this.t = q.tr; this.hs = 0.36 * (q.H || 1.45); this.e = this.a > 0 ? q.wb / 2 - this.a : 0; /* Schwerpunkt vor der Mitte */
-      this.I = this.m * (this.a * this.b * 1.08); this.mu0 = neu ? 1.05 : 0.95; /* Luft: halbe Dichte mal Widerstandsfläche */ this.kL = 0.6 * (V.cwa || 0.65); this.ap = neu ? [0.125, 0.105] : [0.15, 0.125]; this.wank = neu ? 0.0052 : 0.0078; this.nick = neu ? 0.0042 : 0.0058; this.wv = 0.6; this.esp = neu && V.abs === 'active'; this.ruhe();
+      this.I = this.m * (this.a * this.b * 1.08); this.mu0 = V.mu0 || (neu ? 1.05 : 0.95); /* Luft: halbe Dichte mal Widerstandsfläche */ this.kL = 0.6 * (V.cwa || 0.65); this.ap = neu ? [0.125, 0.105] : [0.15, 0.125]; this.wank = neu ? 0.0052 : 0.0078; this.nick = neu ? 0.0042 : 0.0058; this.wv = 0.6; this.esp = neu && V.abs === 'active' && !V.esp0; this.ruhe();
     }
     ruhe() { this.v = this.u = this.w = this.s = this.d = this.ax = this.ay = 0; this.lock = [0, 0, 0, 0]; this.ph = [0, 0.3, 0.6, 0.6]; this.al = [0, 0, 0, 0]; this.fz = [0, 0, 0, 0]; this.ro = this.rv = this.ni = this.nv = this.he = this.hv = 0; this.spin = this.regel = this.stab = 0; this.weg = 0; }
     /** größter Lenkwinkel, den ein geübter Fahrer bei dieser Geschwindigkeit einschlägt: knapp unter der Haftgrenze */

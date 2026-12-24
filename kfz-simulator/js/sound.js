@@ -8,6 +8,7 @@
   const TONE = {
     golf2: { m: bm, u: bx, bias: 1, lo: 0, hi: 1, ein: 1.4, vol: 1.05 }, w124: { m: bm, u: bx, bias: 1.18, lo: 2, hi: -2, ein: 0.7, vol: 0.95 }, golf3: { m: [['mm', 1], ...bm.slice(1)], u: bx, bias: 1.05, lo: 0, hi: 0, ein: 0.9, vol: 1 },
     e46: { m: bm, u: bx, bias: 0.9, lo: 1, hi: -1, ein: 0.7, vol: 0.9 }, a4: { m: mo2(0), u: bx, bias: 1.12, lo: 2, hi: -1, ein: 0.4, vol: 0.95 }, astra: { m: mo(1), u: bx, bias: 0.95, lo: 0, hi: 0, ein: 0.4, vol: 0.95 },
+    /* Achtzylinder mit versetzten Zündabständen je Bank; schwerer Diesel */ v8: { m: up, u: bx, bias: 1.5, lo: 6, hi: -3, ein: 1.2, vol: 1.2, bank: [1.15, 0.72, 1.05, 1.2, 0.7, 1.1, 0.78, 1.25] }, lkw: { m: di, u: di, bias: 1.75, lo: 6, hi: -3, ein: 0.3, vol: 1.2 },
     focus: { m: mo2(1), u: bx, bias: 1, lo: 3, hi: 0, ein: 0.5, vol: 1 }, octavia: { m: [['dm', 0], ['dx', 1], ['dx', 2]], u: di, bias: 1, lo: 0, hi: 1, ein: 0.3, vol: 1.05 }, golf8: { m: mo(0), u: bx, bias: 0.92, lo: -1, hi: -2, ein: 0.35, vol: 0.85 },
   };
   /* Hörort: Anteil Motorraum, Auspuff, Anlasser, Zischen, Turbo, Pumpe; lp Tiefpass der Karosserie */
@@ -28,7 +29,7 @@
   }
   class Synth {
     constructor(v, fs = 48000, seed = 7) {
-      const q = (this.q = TONE[v.id] || TONE.astra); this.v = v; this.fs = fs; this.r = seed; this.n = v.cyl; const rnd = () => this.rnd();
+      const q = (this.q = TONE[v.klang || v.id] || TONE[v.kl === 'lkw' ? 'lkw' : v.fuel === 'diesel' ? 'octavia' : v.y < 1992 ? 'golf2' : 'astra']); this.v = v; this.fs = fs; this.r = seed; this.n = v.cyl; const rnd = () => this.rnd();
       const set = (L) => L.map(([f, i]) => ({ f: bank(f, i).f, h: new Head(bank(f, i), rnd), w: 0 })); this.mset = set(q.m); this.uset = set(q.u); this.cr = new Head(bank('cr', 0), rnd);
       this.P = 0; this.rpm = 0; this.fire = this.load = this.suck = this.boost = this.hiss = this.exl = this.crank = this.pump = this.gen = 0; this.ear = [...EAR.m]; this.flare = 0; this.was = false; this.k = 0; this.amp = 1; this.miss = 0; this.bump = 0; this.wob = 0; this.drift = 0;
       this.l1 = this.h1 = this.l2 = this.h2 = this.n1 = this.n2 = this.cab = this.cab2 = this.dc = this.dx = this.tn = this.lp = 0; this.gl = db(q.lo) - 1; this.gh = db(q.hi) - 1; this.air = { zi: 0, ai: 0, pu: 0, ma: 0 }; this.az = {}; for (const k in this.air) this.az[k] = bank(k, -1).z;
@@ -50,7 +51,7 @@
         const nz = this.rnd() * 2 - 1; this.flare *= fd; this.drift += (nz * 0.35 - this.drift) * 0.0004;
         /* Kurbelwelle: Eine ausgefallene Verbrennung bremst, ein undichter Zylinder lässt den Anlasser durchrutschen */
         const slot = Math.round(this.P), d = this.P - slot, c = v.firing[((slot % N) + N) % N] - 1, w = Math.cos(Math.PI * d) ** 2, cp = s.comp ? s.comp[c] : 1;
-        if (slot !== this.k) { this.k = slot; const m = s.mf ? s.mf[c] : 0; this.miss = this.fire > 0.5 && this.rnd() < m ? 1 : 0; this.wob += this.miss * -0.06; this.amp = 1 + (this.rnd() - 0.5) * 0.16 * (1 - this.load); }
+        if (slot !== this.k) { this.k = slot; const m = s.mf ? s.mf[c] : 0; this.miss = this.fire > 0.5 && this.rnd() < m ? 1 : 0; this.wob += this.miss * -0.06; this.amp = (1 + (this.rnd() - 0.5) * 0.16 * (1 - this.load)) * (q.bank ? q.bank[c % q.bank.length] : 1); }
         this.wob *= 1 - 9 / fs; const rpm = this.rpm + 1100 * this.flare * (1 - this.flare) * 4 * this.fire * (0.6 + 0.4 * (s.cold || 0)), turn = rpm * (1 + this.wob + this.drift + this.crank * (1 - cp) * 0.9 * w); this.P += turn * N / 120 / fs;
         const E = this.ear, hit = 1 - 0.95 * this.miss * Math.min(1, 1.9 * w) - (this.fire > 0.5 ? 0.45 * (1 - cp) * w * (1 - this.miss) : 0);
         /* Motor läuft */
