@@ -134,7 +134,7 @@
     { id: 'glow', ok: (v) => v.ign === 'glow', n: { de: 'Glühkerzenleitung', ru: 'Провод свечей накаливания' }, f: (c) => c.net.i('F18') },
     { id: 'coil', ok: (v) => v.ign === 'dist', n: { de: 'Zündspule primär', ru: 'Катушка, первичный ток' }, f: distI },
     ...[1, 2, 3, 4, 5, 6].map((k) => ({ id: 'C' + k, ok: (v) => v.ign === 'cop' && k <= v.cyl, n: { de: `Zündspule ${k} primär`, ru: `Катушка ${k}, первичный ток` }, f: (c, t) => coilI(c, k, t) })),
-    ...[1, 2, 3, 4, 5, 6].map((k) => ({ id: 'KV' + k, unit: 'kV', ok: (v) => v.ign !== 'glow' && k <= v.cyl, n: { de: `Zündspannung Zylinder ${k} (kapazitiver Geber)`, ru: `Напряжение искры, цилиндр ${k} (ёмкостный датчик)` }, f: (c, t) => secKv(c, k, t) })),
+    ...[1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ id: 'KV' + k, unit: 'kV', ok: (v) => v.ign !== 'glow' && k <= v.cyl, n: { de: `Zündspannung Zylinder ${k} (kapazitiver Geber)`, ru: `Напряжение искры, цилиндр ${k} (ёмкостный датчик)` }, f: (c, t) => secKv(c, k, t) })),
     ...[1, 2, 3, 4, 5, 6].map((k) => ({ id: 'INJ' + k, ok: (v) => v.inj === 'cyl' && k <= v.cyl || v.inj === 'mono' && k === 1, n: { de: `Einspritzventil ${k}`, ru: `Форсунка ${k}` }, f: (c, t) => injI(c, k, t) })),
   ];
   K.clamps = (v) => CL.filter((q) => !q.ok || q.ok(v));

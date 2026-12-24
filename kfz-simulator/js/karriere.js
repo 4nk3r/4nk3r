@@ -65,7 +65,7 @@
   const LOANS = [{ eur: 5000, m: 36, z: 8.9, rank: 0 }, { eur: 25000, m: 60, z: 7.2, rank: 4 }, { eur: 60000, m: 84, z: 6.4, rank: 5 }, { eur: 125000, m: 120, z: 5.8, rank: 6 }];
 
   /* ---------- Aufträge ---------- */
-  const VALUE = { golf2: 3900, w124: 7900, golf3: 2400, e46: 4800, a4: 9800, astra: 5900, focus: 7400, octavia: 13900, golf8: 19500, ce124: 12500, milano: 1300, kiri86: 2600, sprinter: 7900, ducato: 14500, m3: 34000, golf4: 17500 };
+  const VALUE = { golf2: 3900, w124: 7900, golf3: 2400, e46: 4800, a4: 9800, astra: 5900, focus: 7400, octavia: 13900, golf8: 19500, ce124: 12500, phoenix: 38000, milano: 1300, kiri86: 2600, sprinter: 7900, ducato: 14500, m3: 34000, golf4: 17500 };
   const HEAVY = ['head', 'pistons', 'cat', 'DPF'], MINOR = ['light', 'start'], DIAG = [0, 12, 18, 25], fixOf = (f) => { const F = K.FAULTS[f], [id, a] = F.fix.split(':'); return [/^(coil|inj)$/.test(id) ? { coil: 'C1', inj: 'INJ1' }[id] : id, /^(coil|inj)$/.test(id) ? 'replace' : a]; };
   const fixCost = (f) => { const [id, a] = fixOf(f), C = K.COMPONENTS[id], q = C && C.a.find((x) => x[0] === a); return q ? { eur: q[2], aw: q[3], id } : { eur: 280, aw: 16, id }; };
 

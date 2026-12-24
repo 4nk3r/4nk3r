@@ -53,5 +53,6 @@
     const [a, b] = v.mn, TP = v.kw * 9549 / v.rpmP, lader = v.boost || v.fuel === 'diesel'; if (n > v.rpmP) { const x = (n - v.rpmP) / Math.max(1, v.nk - v.rpmP); return v.kw * 9549 / n * (x < 1 ? 1 - (lader ? 0.03 : 0.07) * x * x : Math.max(0, 0.93 - (x - 1) * 1.5)); } if (n >= a && n <= b) return Math.min(v.nm, v.kw * 9549 / n);
     if (n > b) { const x = (n - b) / Math.max(1, v.rpmP - b); return lader ? Math.min(v.kw * 9549 / n, v.nm + (TP - v.nm) * x * x) : v.nm + (TP - v.nm) * x * x; } const y = Math.max(0, n) / a; return v.nm * (lader ? 0.5 + 0.5 * Math.min(1, Math.max(0, (n - 900) / (a - 900))) : 0.74 + 0.26 * (1 - (1 - y) ** 2)); };
   K.VEHICLES = V;
+  /** Lampentyp des Abblendlichts: H7 gibt es seit 1993 */ K.lampe = (v) => (v.y < 1993 || v.id === 'golf3' ? 'H4' : 'H7');
   K.DRIVE = { fwd: t('Frontantrieb', 'передний привод'), rwd: t('Heckantrieb', 'задний привод'), awd: t('Allradantrieb', 'полный привод') };
 })(globalThis);

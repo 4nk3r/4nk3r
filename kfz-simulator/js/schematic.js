@@ -82,7 +82,7 @@
       let s = ref() + bus(80, 'Kl. 30', 170) + bus(505, L('Karosseriemasse (31)', 'Масса кузова (31)'), 170) + P(200, 505, 'CHASSIS', L('Karosserie', 'Кузов'), 'b');
       for (const [x, f, l, gp] of [[330, 'F12', 'LPL', ''], [620, 'F13', 'LPR', 'gpLight']]) {
         s += w(`M${x} 80V505`) + P(x, 108, f + ':a', '') + fuse(x, 148, f, c) + P(x, 188, f + ':b', '') + (c.V.bcm ? box(x - 50, 212, 100, 34, 'BCM', '', L('Lichtausgang', 'выход света')) : box(x - 60, 212, 120, 34, L('Lichtschalter', 'Выключатель'), '')) + pin(c, x, 288, l, 1, 'Pin 1', false);
-        s += lamp(x, 338, l) + tx(x + 32, 336, l === 'LPL' ? L('H7 links', 'H7 левая') : L('H7 rechts', 'H7 правая'), 'cl') + tx(x + 32, 352, '55 W', 'cs') + pin(c, x, 388, l, 2, 'Pin 2', true) + P(x, 436, l + ':gp', gp ? '' : L('Massepunkt', 'Точка массы'));
+        s += lamp(x, 338, l) + tx(x + 32, 336, l === 'LPL' ? K.lampe(c.V) + L(' links', ' левая') : K.lampe(c.V) + L(' rechts', ' правая'), 'cl') + tx(x + 32, 352, '55 W', 'cs') + pin(c, x, 388, l, 2, 'Pin 2', true) + P(x, 436, l + ':gp', gp ? '' : L('Massepunkt', 'Точка массы'));
         if (gp) s += `<g class="cmp" data-comp="gpLight" tabindex="0" role="button"><rect x="${x + 18}" y="421" width="150" height="30" rx="3"/>${tx(x + 93, 441, L('Massepunkt rechts', 'Точка массы прав.'), 'cl', 'middle')}</g><g class="cmp" data-comp="plugLight" tabindex="0" role="button"><rect x="${x + 70}" y="272" width="120" height="30" rx="3"/>${tx(x + 130, 292, L('Zuleitung/Stecker', 'Провод/разъём'), 'cl', 'middle')}</g>`;
       } return s; } },
     fuel: { ok: (v) => v.pump === 'el', n: { de: 'Kraftstoffpumpe', ru: 'Топливный насос' }, h: 540, draw: (c) => {

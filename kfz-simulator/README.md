@@ -9,7 +9,7 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 
 ## Inhalt
 
-- 16 Fahrzeuge in der Werkstatt von 1986 bis 2022, 36 weitere nur zum Fahren: Vergaser, KE-Jetronic, Mono-Motronic, Saugrohreinspritzung (4 und 6 Zylinder), Direkteinspritzung bis 350 bar, Common-Rail-Diesel; Front-, Heck- und Allradantrieb; ohne Kat bis Euro 6d. Dazu ein 400-V-Elektrofahrzeug
+- 17 Fahrzeuge in der Werkstatt von 1971 bis 2022 (Vier-, Sechs- und Achtzylinder), 35 weitere nur zum Fahren: Vergaser, KE-Jetronic, Mono-Motronic, Saugrohreinspritzung (4 und 6 Zylinder), Direkteinspritzung bis 350 bar, Common-Rail-Diesel; Front-, Heck- und Allradantrieb; ohne Kat bis Euro 6d. Dazu ein 400-V-Elektrofahrzeug
 - 21 Werkstattaufträge mit 56 Fehlerursachen; die Ursache wechselt bei jedem Start
 - 17 Prüfmittel: Stroboskop, Endoskop, Injektor-Rücklaufmenge, Multimeter, Stromzange, 2-Kanal-Oszilloskop, Diagnosetester, Batterietester, Kraftstoffmanometer, Kompressionsprüfer, Druckverlusttester, Abgastester, Nebelmaschine, Infrarotthermometer, Rollenbremsprüfstand, Bremsenmaße, Bremsflüssigkeitstester
 - Messen am Bauteil: 32 Nahaufnahmen, gesteckt und getrennt. Prüfspitzen, Stromzange, Manometer, Sonden und Klemmen werden auf den tatsächlichen Kontakt gesetzt. Multimeter mit Drehschalter, Buchsen und Gerätesicherungen, Oszilloskop mit BNC-Anschluss und Teiler 1:1/10:1. Falsche Buchse, falscher Teiler, vertauschte Klemmen oder Zange um das ganze Bündel wirken sich aus wie am echten Gerät
