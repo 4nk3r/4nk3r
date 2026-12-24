@@ -71,8 +71,10 @@
   K.Sound = {
     ctx: null, on: true, vol: 0.6, next: 0, syn: null, car: null, key: 0,
     /** Muss aus einer Bedienung heraus aufgerufen werden, sonst verweigert der Browser die Wiedergabe */
-    unlock() { try { if (!this.ctx) { this.ctx = new (G.AudioContext || G.webkitAudioContext)(); this.gain = this.ctx.createGain(); this.gain.gain.value = this.on ? this.vol : 0; /* Begrenzer: viele laute Geräusche zusammen dürfen nicht übersteuern */ const q = this.ctx.createDynamicsCompressor(); q.threshold.value = -5; q.knee.value = 5; q.ratio.value = 6; q.attack.value = 0.02; q.release.value = 0.3; /* langsam, sonst verzerrt er den Tiefton des Motors */ this.gain.connect(q); q.connect(this.ctx.destination); } if (this.ctx.state === 'suspended') this.ctx.resume(); } catch { this.ctx = null; } return this.ctx; },
+    unlock() { try { if (!this.ctx) { this.ctx = new (G.AudioContext || G.webkitAudioContext)(); this.gain = this.ctx.createGain(); this.gain.gain.value = this.on ? this.vol : 0; /* Begrenzer: viele laute Geräusche zusammen dürfen nicht übersteuern */ const q = this.ctx.createDynamicsCompressor(); q.threshold.value = -5; q.knee.value = 5; q.ratio.value = 6; q.attack.value = 0.02; q.release.value = 0.3; /* langsam, sonst verzerrt er den Tiefton des Motors */ this.gain.connect(q); q.connect(this.ctx.destination); } if (this.ctx.state === 'suspended' && !this.hp) this.ctx.resume(); } catch { this.ctx = null; } return this.ctx; },
     set(on, vol) { this.on = on; this.vol = vol; if (this.gain) this.gain.gain.setTargetAtTime(on ? vol : 0, this.ctx.currentTime, 0.03); },
+    /** Pause: alles anhalten und an derselben Stelle weiterspielen */
+    halt(an) { const c = this.ctx; if (!c || this.hp === an) return; this.hp = an; if (an) c.suspend(); else c.resume(); },
     /** Motor leiser, solange der Sprecher redet */
     duck(q) { if (this.gain) this.gain.gain.setTargetAtTime(this.on ? this.vol * (q ? 0.12 : 1) : 0, this.ctx.currentTime, 0.08); },
     /** Einrücken des Anlassers, echte Aufnahme */
