@@ -1,6 +1,6 @@
 /* Nfz-Halle mit Grube */
 body.grube footer{display:none}
-.gr{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100dvh - var(--dock));min-height:420px}
+.nfzh{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100dvh - var(--dock));min-height:420px}
 .gr-v{position:relative;overflow:hidden;background:#20262b;color:#fff;user-select:none;-webkit-user-select:none}
 .gr-c{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none;cursor:grab}
 .gr-l{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center}.gr-l[hidden]{display:none}
@@ -16,5 +16,5 @@ body.grube footer{display:none}
 .gr-d{margin-top:10px}.gr-d summary{cursor:pointer;padding:6px 0}#gr-li{display:grid;gap:5px}#gr-li button{justify-content:flex-start;text-align:left}
 #gr-t table{width:100%;border-collapse:collapse;font-size:14px}#gr-t th{text-align:left;font-weight:600}#gr-t td,#gr-t th{padding:5px 8px 5px 0;border-bottom:1px solid var(--ln);vertical-align:top}#gr-t td:nth-child(2){font-variant-numeric:tabular-nums}
 .gr-ro{display:grid;gap:8px;margin:16px 0}.gr-ro div{display:grid;grid-template-columns:130px 1fr 80px;gap:10px;align-items:center}.gr-ro i{height:16px;border-radius:3px;background:linear-gradient(90deg,var(--blue) var(--w),var(--ln) 0)}.gr-ro b{text-align:right}
-@media(max-width:900px){.gr{grid-template-columns:1fr;height:auto}.gr-v{height:min(62dvh,560px);position:sticky;top:0;z-index:3}.gr-a{overflow:visible}.gr-s{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gr-s button{flex:none}}
-@media(max-height:480px) and (min-width:700px){.gr{grid-template-columns:minmax(0,1fr) 330px;height:calc(100dvh - var(--dock));min-height:0}.gr-v{height:auto;position:relative}.gr-a{overflow:auto;padding:10px 12px}}
+@media(max-width:900px){.nfzh{grid-template-columns:1fr;height:auto}.gr-v{height:min(62dvh,560px);position:sticky;top:0;z-index:3}.gr-a{overflow:visible}.gr-s{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gr-s button{flex:none}}
+@media(max-height:480px) and (min-width:700px){.nfzh{grid-template-columns:minmax(0,1fr) 330px;height:calc(100dvh - var(--dock));min-height:0}.gr-v{height:auto;position:relative}.gr-a{overflow:auto;padding:10px 12px}}
