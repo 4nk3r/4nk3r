@@ -166,7 +166,6 @@ für Bastler oder Alltag | для умельца или на каждый ден
   const ws = P.wagenSichern; P.wagenSichern = function (v) { const s = this.s; if (!s.markt) return ws.call(this, v); s.bring ||= []; const w = s.cars.find((c) => c.id === s.wag); if (!w || w.st === 'sale') s.wag = (s.cars.find((c) => (c.zul || (c.kk ?? -1) >= s.day) && c.st !== 'sale') || s.cars.find((c) => c.st !== 'sale'))?.id; return this.wagen; };
   const zc = P.zulCan; P.zulCan = function (c) { if (c.brief === 0) { if (c.briefDa && this.s.day >= c.briefDa) { delete c.brief; delete c.briefDa; } else return c.briefDa ? t(`Neue ZB II in ${c.briefDa - this.s.day} Tagen.`, `Новый ZB II через ${c.briefDa - this.s.day} дн.`) : t('Zulassungsbescheinigung Teil II fehlt.', 'Нет ZB II.'); } return zc.call(this, c); };
   const ar = P.arbeit; P.arbeit = function (c, b) { const q = ar.call(this, c, b); return this.gewaehr(c, b.id) ? { eur: 0, aw: 1, fremd: 1, gw: 1 } : q; };
-  const te = P.technik; P.technik = function (c, id) { const g = this.gewaehr(c, id), e = te.call(this, c, id); if (!e && g) c.gwL = c.gwL.filter((x) => x !== id); return e; };
   const nd = P.nextDay; P.nextDay = function () { nd.call(this); this.marktTag(); };
   const le = P.letzter; P.letzter = function (c) { return this.s.markt && !c.leih ? false : le.call(this, c); }; /* wer den letzten Wagen verkauft, sucht im Kleinmarkt einen neuen */
   /** Name eines Mangels aus seiner Kennung */

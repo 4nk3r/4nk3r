@@ -77,16 +77,24 @@
   const HEAVY = ['head', 'pistons', 'cat', 'DPF'], MINOR = ['light', 'start'], DIAG = [0, 12, 18, 25], fixOf = (f) => { const F = K.FAULTS[f], [id, a] = F.fix.split(':'); return [/^(coil|inj)$/.test(id) ? { coil: 'C1', inj: 'INJ1' }[id] : id, /^(coil|inj)$/.test(id) ? 'replace' : a]; };
   const fixCost = (f) => { const [id, a] = fixOf(f), C = K.COMPONENTS[id], q = C && C.a.find((x) => x[0] === a); return q ? { eur: q[2], aw: q[3], id } : { eur: 280, aw: 16, id }; };
 
+  /* ---------- Kalender: Tag 0 ist das heutige Datum, danach zählt jeder Arbeitstag. Gesetzliche Feiertage in Hessen nach § 1 HFeiertagsG ---------- */
+  const iso = (d) => d.toISOString().slice(0, 10), ZWEI = (x) => String(x).padStart(2, '0'), HEUTE = { iso: () => { const d = new Date(); return `${d.getFullYear()}-${ZWEI(d.getMonth() + 1)}-${ZWEI(d.getDate())}`; } }, FT = {}, KAL = {};
+  /** Ostersonntag nach Gauß in der Fassung von Lichtenberg, als Tag im März */
+  const ostern = (y) => { const a = y % 19, k = Math.floor(y / 100), m = 15 + Math.floor((3 * k + 3) / 4) - Math.floor((8 * k + 13) / 25), s = 2 - Math.floor((3 * k + 3) / 4), d = (19 * a + m) % 30, r = Math.floor((d + Math.floor(a / 11)) / 29), og = 21 + d - r, sz = 7 - ((y + Math.floor(y / 4) + s) % 7), oe = 7 - ((og - sz) % 7); return og + oe; };
+  const feiertage = (y) => (FT[y] ||= new Set([...['01-01', '05-01', '10-03', '12-25', '12-26'].map((q) => `${y}-${q}`), ...[-2, 1, 39, 50, 60].map((n) => iso(new Date(Date.UTC(y, 2, ostern(y) + n))))])), arbeitstag = (d) => d.getUTCDay() % 6 !== 0 && !feiertage(d.getUTCFullYear()).has(iso(d));
+  /** n Arbeitstage nach (oder vor) dem Datum a */
+  function kalender(a, n) { const q = (KAL[a] ||= { v: [a], z: [a] }), L = n < 0 ? q.z : q.v, r = n < 0 ? -1 : 1; n = Math.abs(Math.round(n)); while (L.length <= n) { const d = new Date(L.at(-1) + 'T00:00:00Z'); do d.setUTCDate(d.getUTCDate() + r); while (!arbeitstag(d)); L.push(iso(d)); } return L[n]; }
+
   class Kar {
-    constructor(s) { this.s = s || Kar.fresh(''); this.s.best ||= []; this.s.teile ||= []; this.s.kb ||= []; this.s.bring ||= []; }
-    static fresh(name, seed = Math.floor(Math.random() * 1e9)) { return { v: 1, name, seed, day: 0, aw: 0, eur: 1800, xp: 0, rank: 0, ruf: 3, rn: 0, site: 0, own: { dmm: [{}] }, emp: true, q: [], ex: {}, retry: {}, loan: null, staff: [], rate: 65, offers: [], cars: [], cur: null, id: 1, led: [], m: { in: 0, out: 0 }, hist: [], yr: 0, stat: { n: 0, ok: 0, best: 0, sold: 0, seen: [] }, ach: [], ev: null, evDay: 3, news: [], rent: null }; }
+    constructor(s) { this.s = s || Kar.fresh(''); this.s.best ||= []; this.s.teile ||= []; this.s.kb ||= []; this.s.bring ||= []; /* Ankerpunkt des Kalenders. Alte Spielstände: heute ist heute */ this.s.kal ||= [HEUTE.iso(), this.s.day]; }
+    static fresh(name, seed = Math.floor(Math.random() * 1e9)) { return { v: 1, name, seed, kal: [HEUTE.iso(), 0], day: 0, aw: 0, eur: 1800, xp: 0, rank: 0, ruf: 3, rn: 0, site: 0, own: { dmm: [{}] }, emp: true, q: [], ex: {}, retry: {}, loan: null, staff: [], rate: 65, offers: [], cars: [], cur: null, id: 1, led: [], m: { in: 0, out: 0 }, hist: [], yr: 0, stat: { n: 0, ok: 0, best: 0, sold: 0, seen: [] }, ach: [], ev: null, evDay: 3, news: [], rent: null }; }
     rnd() { const s = this.s; s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0; return s.seed / 4294967296; }
     pick(a) { return a[Math.floor(this.rnd() * a.length)]; }
     get site() { return SITES[this.s.site]; }
     get rank() { return RANKS[this.s.rank]; }
     get cap() { return this.s.emp ? 30 : 80; }
-    /** Datum: 21 Arbeitstage je Monat, Beginn 1. September */
-    date(d = this.s.day) { const m = Math.floor(d / MON); return { m: (8 + m) % 12, y: Math.floor((8 + m) / 12) + 1, d: d % MON + 1 }; }
+    /** Datum des Spieltags d: Monat m ab 0, Jahr y, Tag d, Wochentag w ab Sonntag */
+    date(d = this.s.day) { const [a, d0] = this.s.kal, q = kalender(a, d - d0), [y, m, t0] = q.split('-').map(Number); return { m: m - 1, y, d: t0, w: new Date(q + 'T00:00:00Z').getUTCDay() }; }
     n(id) { return (this.s.own[id] || []).filter((x) => !x.def).length; }
     has(id) { if (['iso', 'hv'].includes(id)) id = 'hvset'; return this.n(id) > 0 || this.s.rent === id || !GI[id]; }
     staff(k) { return this.s.staff.filter((x) => x === k).length; }
@@ -171,13 +179,13 @@
       const s = this.s; s.day++; s.rent = s.cur ? s.rent : null; if (s.emp && this.rank.pay) this.book(t('Vom Lohn für die Werkstatt', 'Из зарплаты на мастерскую'), Math.round(this.wage() / MON * 100) / 100, 'lohn'); else if (!this.rank.pay) s.emp = false;
       if (s.staff.length) { const y = this.yield(this.handAw), e = Math.round(y.eur); if (e) { this.book(t('Umsatz Team', 'Выручка команды'), e, 'srv'); s.yr += e; } s.last = { aw: Math.round(y.aw), cap: this.handAw, eur: e }; }
       s.offers = s.offers.filter((o) => o.until > s.day); this.liefern(); this.karoFill(); for (const c of s.cars) if (c.st === 'sale' && this.rnd() < c.p) this.sold(c); s.cars = s.cars.filter((c) => c.st !== 'gone');
-      s.ruf += (3 - s.ruf) * 0.0015; if (s.day % MON === 0) this.month(); this.fill(); if (!s.ev && s.day >= s.evDay && this.rnd() < 0.2) { const E = EVENTS.filter((e) => e.id !== s.evLast && (!e.ok || e.ok(this))); if (E.length) { s.ev = this.pick(E).id; s.evLast = s.ev; s.evDay = s.day + 7; } } this.check();
+      s.ruf += (3 - s.ruf) * 0.0015; if (this.date().m !== this.date(s.day - 1).m) this.month(); this.fill(); if (!s.ev && s.day >= s.evDay && this.rnd() < 0.2) { const E = EVENTS.filter((e) => e.id !== s.evLast && (!e.ok || e.ok(this))); if (E.length) { s.ev = this.pick(E).id; s.evLast = s.ev; s.evDay = s.day + 7; } } this.check();
     }
     month() {
-      const s = this.s; for (const [n, e, k] of this.fixed()) if (e) this.book(n, -Math.round(e * 100) / 100, k || 'fix'); if (s.loan) { const z = s.loan.rest * s.loan.z / 1200; s.loan.rest = Math.max(0, Math.round((s.loan.rest + z - s.loan.r) * 100) / 100); if (s.loan.rest < 1) { s.loan = null; this.say(t('Kredit vollständig getilgt.', 'Кредит полностью погашен.')); } }
+      const s = this.s, seit = s.day - (s.lm ?? Math.floor(s.day / MON) * MON), f = seit > 0 && seit < 15 ? seit / MON : 1, vor = this.date(s.day - 1); s.lm = s.day; /* angebrochener Monat: anteilig */ for (const [n, e, k] of this.fixed()) if (e) this.book(n, -Math.round(e * f * 100) / 100, k || 'fix'); if (s.loan) { const z = s.loan.rest * s.loan.z / 1200; s.loan.rest = Math.max(0, Math.round((s.loan.rest + z - s.loan.r) * 100) / 100); if (s.loan.rest < 1) { s.loan = null; this.say(t('Kredit vollständig getilgt.', 'Кредит полностью погашен.')); } }
       for (const [k, v] of Object.entries(s.own)) for (const x of v) if (!x.def && k !== 'web' && k !== 'sofa' && k !== 'dmm' && this.rnd() < (x.u ? 0.05 : 0.008)) { x.def = 1; this.say(t(`Defekt: ${GI[k].n.de}. Reparatur ${this.fixPrice(k)} €.`, `Поломка: ${GI[k].n.ru}. Ремонт ${this.fixPrice(k)} €.`), 1); }
       const g0 = s.m.op || 0; /* Investitionen, Kredite, Lohn und Privates zählen nicht zum Betriebsergebnis */ if (g0 > 0 && !s.emp) this.book(t('Rücklage Steuern und Vorsorge', 'Резерв: налоги и страхование'), -Math.round(g0 * 0.27), 'priv');
-      s.hist.push({ m: Math.floor(s.day / MON), in: Math.round(s.m.in), out: Math.round(s.m.out), eur: Math.round(s.eur) }); if (s.hist.length > 24) s.hist.shift(); s.m = { in: 0, out: 0 }; if (this.date().m === 0) s.yr = 0; if (s.eur < -this.site.dispo) this.broke();
+      s.hist.push({ mj: [vor.m, vor.y], in: Math.round(s.m.in), out: Math.round(s.m.out), eur: Math.round(s.eur) }); if (s.hist.length > 24) s.hist.shift(); s.m = { in: 0, out: 0 }; if (this.date().m === 0) s.yr = 0; if (s.eur < -this.site.dispo) this.broke();
     }
     broke() { const s = this.s; this.say(t('Zahlungsunfähig: Betrieb aufgelöst, Neubeginn in der Garage. Rang und Erfahrung bleiben.', 'Неплатёжеспособность: предприятие закрыто, новый старт в гараже. Звание и опыт сохранены.'), 1); Object.assign(s, { eur: 1200, site: 0, own: { dmm: [{}] }, staff: [], loan: null, cars: [], offers: [], cur: null, best: [], teile: [], kb: [], emp: s.rank < 7, rate: 65, ruf: Math.min(s.ruf, 3), rent: null, bust: (s.bust || 0) + 1 }); if (s.rank >= 7) { s.rank = 6; s.emp = true; } this.fill(); }
 
@@ -287,5 +295,5 @@
       { n: t('Selbst reparieren', 'Починить самому'), go: (k) => { eur(k, t('Einbruchschaden', 'Ущерб от взлома'), -430); k.spend(20); return t('430 € Material und zweieinhalb Stunden Arbeit pro Tür und Schloss.', '430 € на материалы и потраченное время.'); } }] },
   ];
 
-  Object.assign(K, { Kar, KAR: { RANKS, EXAMS, SITES, GEAR, GI, QUAL, STAFF, LOANS, VALUE, ACH, EVENTS, MON, AG, HEAVY, MINOR, fixOf, fixCost } });
+  Object.assign(K, { Kar, KAR: { RANKS, EXAMS, SITES, GEAR, GI, QUAL, STAFF, LOANS, VALUE, ACH, EVENTS, MON, HEUTE, feiertage, AG, HEAVY, MINOR, fixOf, fixCost } });
 })(globalThis);

@@ -1,4 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), path = require('node:path'); globalThis.KFZ = globalThis.KFZ || {}; for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'zustand', 'car', 'faults', 'ev', 'karriere', 'fuhrpark', 'blech', 'leute', 'reden', 'markt', 'geschichte', 'service', 'handgriff']) require(path.join(__dirname, '../js', f + '.js'));
+globalThis.KFZ.KAR.HEUTE.iso = () => process.env.KFZ_HEUTE || '2026-09-01'; /* fester Tag, damit Jahreszeiten im Test nicht wandern */
 const K = globalThis.KFZ, V = (id) => K.VEHICLES[id]; /** Folge: [Teil, Werkzeug, Wert] oder Knopf */
 const lauf = (p, L) => { for (const x of L) { const r = Array.isArray(x) ? p.tu(...x) : p.taste(x); assert.ok(r.ok, `${p.art} ${JSON.stringify(x)}: ${r.m.de}`); } return p; };
 const fertig = (p) => { assert.strictEqual(p.sperre(), null, JSON.stringify(p.sperre())); assert.ok(p.karte().every((k) => k.ok), p.karte().filter((k) => !k.ok).map((k) => k.n.de).join()); return p.bilanz(); }, raus = (id, w) => [[id, w], [id, w]];

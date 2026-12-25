@@ -1,5 +1,6 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), J = path.join(__dirname, '../js/');
 globalThis.KFZ = globalThis.KFZ || {}; for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'nfz', 'car', 'faults', 'ev', 'modelle', 'karriere', 'spr', 'blech', 'blechsim']) require(J + f + '.js'); const K = globalThis.KFZ, X = K.BLECH;
+globalThis.KFZ.KAR.HEUTE.iso = () => process.env.KFZ_HEUTE || '2026-09-01'; /* fester Tag, damit Jahreszeiten im Test nicht wandern */
 const zufall = (s) => () => (s = s * 16807 % 2147483647) / 2147483647;
 const pkw = () => Object.getOwnPropertyNames(K.VEHICLES).map((id) => K.VEHICLES[id]).filter((v) => v.kl !== 'lkw' && X.profil(v.id));
 

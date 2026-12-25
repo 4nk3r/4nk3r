@@ -1,5 +1,6 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), J = path.join(__dirname, '../js/');
 globalThis.KFZ = globalThis.KFZ || {}; for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'nfz', 'car', 'faults', 'modelle', 'karriere', 'blech', 'stadt_plan', 'fahrwerk']) require(J + f + '.js'); const K = globalThis.KFZ, C = K.CITY;
+globalThis.KFZ.KAR.HEUTE.iso = () => process.env.KFZ_HEUTE || '2026-09-01'; /* fester Tag, damit Jahreszeiten im Test nicht wandern */
 const fz = (id, v) => { const F = new K.Fahrwerk(K.VEHICLES[id], K.FREMDE[id] || K.MODELLE[id]); F.v = v; return F; };
 test('Stoß zweier Fahrzeuge: Impuls bleibt erhalten, gegen eine Wand ist der Schlag härter', () => {
   const m = 1400, F = fz('m3', 10), o = { vx: 0, vz: 0, m }, vor = F.m * 10; /* Fahrt nach -z, Hindernis davor: Normale +z */ const vn = F.stoss(0, 1, 0, -2, { h: 0 }, o); assert.ok(Math.abs(vn - 10) < 0.01); assert.ok(Math.abs(F.m * F.v + m * -o.dz - vor) < vor * 0.01, `${F.v} ${o.dz}`); assert.ok(o.dz < -3 && F.v > 1);
