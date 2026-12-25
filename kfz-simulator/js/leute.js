@@ -74,7 +74,7 @@ Ich brauche das Geld für eine neue Küche. | Нужны деньги на но�
 Ich mache den Lkw-Schein und fahre dann groß. | Учусь на права категории C, буду водить фуру.
 Mein Hund wird im Auto seekrank. | Собаку в ней укачивает.
 Der Arzt hat gesagt, ich soll mehr laufen. | Врач велел больше ходить пешком.
-Wir trennen uns. Also ich und das Auto. | Мы расстаёмся. Я и машина, а не то, что вы подумали.
+Wir trennen uns. Also ich und das Auto. | Мы расстаёмся. Я и машина.
 Ich habe beim Skat verloren. | [Проиграл/Проиграла] в карты.
 Ich steige auf Elektro um. | Пересаживаюсь на электромобиль.
 Meine Frau sagt: das Auto oder sie. | Дома поставили условие: или машина, или семья.
@@ -368,7 +368,7 @@ In zehn Minuten ist er weg, ich sag es nur. | Через десять минут
 Haben Sie das Geld dabei? Ganz sicher? | Деньги с собой? Точно?
 #nein
 Dann verkaufe ich ihn um drei. | Тогда продам тому, кто придёт в три.
-Nein. Tick, tack. | Нет. Время идёт.
+Nein. Tick, tack. | Нет. Тик-так.
 #ja
 Abgemacht, zählen Sie, schnell. | Договорились, считайте, быстрее.
 #tschau

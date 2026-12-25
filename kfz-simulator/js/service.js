@@ -32,7 +32,7 @@ Morgens macht er nur noch klack. | По утрам только щёлкает.
 Der Pannendienst hat gesagt: Batterie. Dann ist er schnell weggefahren. | В аварийной службе сказали: аккумулятор. И быстро уехали.
 Ich brauche jeden Morgen den Nachbarn mit dem Kabel. Er grüßt nicht mehr. | Каждое утро прошу соседа прикурить. Он перестал здороваться.`) },
     wisch: { n: t('Wischerblätter erneuern', 'Замена щёток стеклоочистителя'), aw: 1, teile: (V) => (V.y > 2004 ? 34 : 22), geht: () => true, platz: 'wisch', m: (m) => [1, 0.8, 0.8, 0.7, 0.5, 0.4, 0.4, 0.5, 1, 1.5, 1.5, 1.2][m], w: Z(`
-Die Wischer verteilen den Regen nur gerecht. | Дворники не вытирают, а только размазывают дождь по стеклу.
+Die Wischer verteilen den Regen nur gerecht. | Дворники просто честно распределяют дождь по стеклу.
 Es rubbelt und schmiert. Bei Nacht sehe ich nichts mehr. | Дёргаются и мажут. Ночью ничего не видно.`) },
     lampe: { n: t('Scheinwerferlampe erneuern', 'Замена лампы фары'), aw: 2, teile: (V) => (V.y > 1994 ? 14 : 9), geht: (V) => V.y < 2017, platz: 'lampe', m: (m) => [1.4, 1.1, 0.8, 0.5, 0.4, 0.3, 0.3, 0.4, 0.8, 1.5, 1.8, 1.6][m], w: Z(`
 Alle geben mir Lichthupe. Ich dachte erst, die sind nett. | Все моргают мне дальним. Сначала казалось, что это из вежливости.

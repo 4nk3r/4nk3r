@@ -1332,7 +1332,7 @@ Da bin ich schon in Stuttgart. | Я к тому времени уже в Шту�
 ~Können Sie mich zurückrufen? Nein? Dann fasse ich mich kurz. | Можете мне перезвонить? Нет? Тогда буду [краток/кратка].
 ~Guten Tag. Sie sind Nummer sieben auf meiner Liste. | Добрый день. Вы седьмая мастерская в моём списке.
 ~Ich rufe an, weil Hinfahren Sprit kostet. | Звоню, потому что ехать к вам стоит бензина.
-Guten Tag. Gibt es bei Ihnen Mengenrabatt für ein Auto? | Добрый день. Есть скидка, если машина всего одна?
+Guten Tag. Gibt es bei Ihnen Mengenrabatt für ein Auto? | Добрый день. У вас есть скидка за опт из одной машины?
 Mein Schwager würde es für eine Kiste Bier machen. Er hat nur keine Zeit. | Свояк сделал бы за ящик пива. Только ему некогда.
 @Hallo. Ist das Anschauen gratis? Dann schauen Sie mal. | Здравствуйте. Посмотреть бесплатно? Тогда посмотрите.
 Ich habe die Teile schon mal im Netz verglichen, nur zur Information. | Детали я уже сравнил[/а] в интернете, просто к сведению.
@@ -1349,7 +1349,7 @@ So viel hat ja das halbe Auto gekostet. | Столько стоила полов
 Warten kostet mich Busfahrkarten. Nein. | Пока жду, трачусь на автобус. Нет.
 Bis dahin steigt der Preis bestimmt. Lieber nicht. | К тому времени цена вырастет. Лучше не надо.`, miss: `
 #gr
-~Guten Tag. Wird dieses Gespräch aufgezeichnet? Von mir schon. Im Kopf. | Добрый день. Разговор записывается? Я на всякий случай всё запоминаю.
+~Guten Tag. Wird dieses Gespräch aufgezeichnet? Von mir schon. Im Kopf. | Добрый день. Разговор записывается? Мной — да. В уме.
 ~Mit wem spreche ich? Bitte buchstabieren. | С кем я говорю? По буквам, пожалуйста.
 ~Ich habe gestern schon angerufen, um zu hören, ob Sie echt sind. | Вчера я уже звонил[/а] проверить, настоящие ли вы.
 @Guten Tag. Ich fotografiere das Auto kurz von allen Seiten, nur für mich. | Добрый день. Сфотографирую машину со всех сторон, просто для себя.
