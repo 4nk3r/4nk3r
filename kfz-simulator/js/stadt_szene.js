@@ -70,7 +70,7 @@ export function hilfe() { if (!M?.fahrt) return false; buchen(M.n); const n = M.
 /* ---------- je Rechenschritt ---------- */
 export function takt(dt, t) {
   if (!M) return; const G = H.G(); if (G.steh) { for (const [i, f] of M.fig.entries()) { const u = f.userData, r = M.redet > t && (M.sprecher === 't') === (u.p === Y.TANTE) ? 1 : 0, q = t + i * 700; if (!u.sitz) { u.k.rotation.z = Math.sin(q / 900) * 0.015 + r * Math.sin(q / 130) * 0.025; u.k.rotation.y = Math.sin(q / 1700) * 0.1; } u.kopf.rotation.y = Math.sin(q / 1300) * 0.2; u.kopf.rotation.x = r * Math.sin(q / 110) * 0.05; } return; }
-  if (!M.fahrt) return; M.m += G.v * dt; M.sperr = Math.max(0, M.sperr - dt); const F = Y.FAHRT, sag = (n, d = 7) => { sprechblase(T(Y.VATER.n), T(n.x)); M.sperr = d; }; if (M.sperr) return; const k = G.v * 3.6;
-  if (G.hitT > 1) return sag(M.n === 3 ? F.knall : F.tonne, 10); if (G.F.ax * Math.sign(G.F.v || 1) < -6 && G.v > 3) return sag(M.n === 3 ? F.hart : F.leer, 9); if (k > (G.lim || 50) + 20) return sag(F.schnell, 11); const z = F[M.n][M.i]; if (z && M.m > z[0]) { M.i++; sag(z[1], 8); }
+  if (!M.fahrt) return; M.m += G.v * dt; M.sperr = Math.max(0, M.sperr - dt); const F = Y.FAHRT, sag = (n, d = 7) => { sprechblase(T(Y.VATER.n), T(n.x)); M.sperr = d; }; if (M.sperr) return; const k = G.v * 3.6, z1 = (w) => { const n = M.wort?.[w] || 0; (M.wort ||= {})[w] = n + 1; return F[w][n % F[w].length]; };
+  if (G.hitT > 1) return sag(z1(M.n === 3 ? 'knall' : 'tonne'), 10); if (G.F.ax * Math.sign(G.F.v || 1) < -6 && G.v > 3) return sag(z1(M.n === 3 ? 'hart' : 'leer'), 9); if (k > (G.lim || 50) + 20) return sag(z1('schnell'), 11); const z = F[M.n][M.i]; if (z && M.m > z[0]) { M.i++; sag(z[1], 8); }
 }
 export function kamera(cam, dt) { const G = H.G(); if (!M || !G.steh) return 0; const b = M.blick === 'tante' ? (M.n === 6 ? BLICK.person : BLICK.person) : BLICK[M.blick] || BLICK.person; return orbit(cam, dt, b, M, !!M.dia); }

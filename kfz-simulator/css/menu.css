@@ -76,7 +76,9 @@ dialog .row .ib{min-width:58px;min-height:54px;border-radius:16px}dialog .row .i
 .kg-s{width:84%;margin:0}
 .rdp .ib:not(.mitz),.rdp .ib{width:min(34%,190px)!important;height:auto;min-height:84px;border-radius:18px;color:#fff!important}.rdp .brk.ib{--ib:#a31515;background:linear-gradient(to top,transparent calc(var(--f,0)*100% - 3px),#ffffffd9 0 calc(var(--f,0)*100%),transparent 0),linear-gradient(to top,#ffffff52 calc(var(--f,0)*100%),transparent 0),#a31515!important}.rdp .acc.ib{--ib:#16693a;background:linear-gradient(to top,transparent calc(var(--f,0)*100% - 3px),#ffffffd9 0 calc(var(--f,0)*100%),transparent 0),linear-gradient(to top,#ffffff52 calc(var(--f,0)*100%),transparent 0),#16693a!important}.rdp .ib:active{transform:none;filter:brightness(1.2)}
 body.stadt #toast{top:14px;bottom:auto;left:calc(var(--rail) + 84px);right:210px;margin:auto;width:fit-content;max-width:520px;translate:none;transform:none}
-@media(max-width:560px){body.stadt #toast{left:80px;right:150px;font-size:14px;padding:9px 12px}}
+/* schmal: Meldung unter die Navigationsanzeige, neben die G-Anzeige; Sprechblase weicht aus */
+@media(max-width:1099px){body.stadt #toast{top:calc(max(var(--nu,0px),56px) + 10px);left:calc(var(--rail) + 100px)}body.stadt:has(#toast.on) #st-sp{top:calc(max(var(--nu,0px),56px) + 86px)}}
+@media(max-width:700px) and (orientation:portrait){body.stadt #toast{top:max(118px,calc(var(--nu,0px) + 8px));left:96px;right:76px;font-size:14px;padding:9px 12px}body.stadt:has(#toast.on) #st-sp{top:auto}}
 .mh-p .cph small{z-index:1}.rdp .ib:not(.mitz),.rdp .ib{width:100%!important;max-width:240px}.rdp .acc.ib{justify-self:end}
 #toast{left:calc(var(--rail) + 16px)}
 
@@ -93,7 +95,7 @@ body.stadt #toast{top:14px;bottom:auto;left:calc(var(--rail) + 84px);right:210px
 /* Start */
 .wort .rb::after{position:absolute;top:calc(100% + 5px);left:50%;translate:-50% 0;color:#fff}.wort .mh-a{gap:26px;margin-bottom:20px}.wort #jd .rb::after{color:var(--ink)}.wort #jd .rb{margin-bottom:14px}
 .wort .jx{margin-bottom:34px}.wort .jx::after{content:attr(aria-label);position:absolute;top:calc(100% + 5px);left:50%;translate:-50% 0;width:104px;white-space:normal;color:var(--ink);font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.wort .jt9{gap:14px 24px;padding-left:10px}
-.wort .ms button{height:92px;display:flex;flex-direction:column;gap:3px}.wort .ms button::after{content:attr(data-cap)}.wort .ms img{height:auto;flex:1;min-height:0}
+.wort .ms button{height:96px;display:flex;flex-direction:column;gap:3px;align-items:center}.wort .ms button::after{content:attr(data-cap);white-space:normal;max-width:100%;overflow-wrap:break-word}.wort .ms img{height:auto;flex:1;min-height:0}
 /* Arbeitsplatz */
 .wort .jobhead .ib.mitz{gap:2px;position:relative}.wort .ib.mitz>span[id]{position:absolute;top:3px;right:5px;font-size:10px}
 .wort #key{gap:12px;padding-bottom:15px}.wort #key .ib{position:relative;width:52px!important;height:52px!important;min-width:0!important;padding:0!important}.wort #key .ib[data-k="2"]{width:62px!important;height:62px!important}.wort #key .ib .ic{width:26px!important;height:26px!important}.wort #key .ib[data-k="2"] .ic{width:34px!important;height:34px!important}.wort #key .ib::after{position:absolute;top:calc(100% + 4px);left:50%;translate:-50% 0;color:#dfe8f1}.wort #key .ib[data-k="2"]::after{top:calc(100% + 1px)}

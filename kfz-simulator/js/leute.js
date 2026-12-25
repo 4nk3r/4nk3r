@@ -431,7 +431,7 @@ Auge im Lüftungsgitter | глаз в решётке обдува
 zweites Kennzeichen, das nur nachts da ist | второй номер, видный только ночью
 Sender in der Fußmatte | передатчик в коврике
 #_wer
-die Radkappen-Lobby | лоббисты колпаков
+die Leute von der Radkappen-Lobby | лоббисты колпаков
 die Tauben | голуби
 die von der Wetterstation | люди с метеостанции
 die Teppichhersteller | производители ковров
@@ -838,10 +838,12 @@ Letzter Preis steht hinter der Scheibe. Vorletzter auch. | Последняя ц
   /** Mitarbeitende eines Platzes */
   function haendler(p, l, s = l) { const P0 = PLATZ[p], q = person(5000 + p * 40 + (l % 3)), r = hash(s % 1e6 + 7, p + 90); return { ...q, art: 'haendler', gew: P0.id, platz: p, firma: P0.n, alter: 30 + Math.round(hash(q.i, 4) * 28), ehr: r < P0.h ? 2 : r < P0.h + (1 - P0.h) * 0.5 ? 1 : 0, beruf: 0 }; }
   const geschl = (s, w) => s.replace(/\[([^\]/]*)\/([^\]]*)\]/g, (_, m, f) => (w ? f : m));
+  /** Platzhalter füllen: erst Angaben zum Wagen (x), dann Wörter des Charakters; Geschlecht einsetzen, Satzanfang groß */
+  function zeile(p, l, x) { const A = ART[p.art], f = (s, q) => geschl(s.replace(/\{(\w+)\}/g, (_, k) => { const M = A['_' + k]; return M ? M[Math.floor(hash(p.s, k.charCodeAt(0) + k.length * 7) * M.length)][q] : x?.[k]?.[q] ?? x?.[k] ?? ''; }), p.w).replace(/(^|[.!?] )([a-zа-яäöü])/g, (m, a, b) => a + b.toUpperCase()); return { de: f(l.de, 'de'), ru: f(l.ru, 'ru') }; }
   /** Zeile aus dem Vorrat des Charakters, n zählt weiter, damit sich nichts sofort wiederholt */
-  function sag(p, was, n = 0) {
-    const A = ART[p.art], L = A[was]; if (!L) return null; const l = L[(Math.floor(hash(p.s, was.length * 31 + was.charCodeAt(0)) * L.length) + n) % L.length], f = (s, q) => geschl(s.replace(/\{(\w+)\}/g, (_, k) => { const M = A['_' + k]; return M ? M[Math.floor(hash(p.s, k.charCodeAt(0) + k.length * 7) * M.length)][q] : ''; }), p.w).replace(/(^|[.!?] )([a-zа-яäöü])/g, (m, a, b) => a + b.toUpperCase()); return { de: f(l.de, 'de'), ru: f(l.ru, 'ru') };
-  }
+  function sag(p, was, n = 0) { const L = ART[p.art][was]; return L ? zeile(p, L[(Math.floor(hash(p.s, was.length * 31 + was.charCodeAt(0)) * L.length) + n) % L.length]) : null; }
+  /** Wer duzt oder ihrzt, sagt kein „Sie“ */
+  const ohneSie = (L) => L.filter((q) => !/\b(Sie|Ihnen|Ihre?[nrms]?)\b/.test(q.de) && !/(^|[^а-яё])(вы|вас|вам|вами|ваш[а-я]*)(?![а-яё])/i.test(q.ru));
   const feld = (L) => (p, i) => { const l = L[i]; return { de: geschl(l.de, p.w), ru: geschl(l.ru, p.w) }; };
-  K.Leute = { person, haendler, sag, ART, PLATZ, FREAK, NORMAL, hash, beruf: (p) => (p.gew ? { de: 'Verkauf', ru: 'продавец' } : feld(BERUF)(p, p.beruf)), grund: (p) => (p.gew ? { de: 'Das ist unser Geschäft.', ru: 'Это наш бизнес.' } : feld(GRUND)(p, p.grund)), marotte: (p, n = 0) => feld(MAROTTE)(p, n % 2 ? p.mar2 : p.mar), spruch: (p) => feld(SPRUCH)(p, p.spr), ALLE: { BERUF, GRUND, MAROTTE, SPRUCH } };
+  K.Leute = { person, haendler, sag, zeile, ohneSie, ART, PLATZ, FREAK, NORMAL, hash, beruf: (p) => (p.gew ? { de: 'Verkauf', ru: 'продавец' } : feld(BERUF)(p, p.beruf)), grund: (p) => (p.gew ? { de: 'Das ist unser Geschäft.', ru: 'Это наш бизнес.' } : feld(GRUND)(p, p.grund)), marotte: (p, n = 0) => feld(MAROTTE)(p, n % 2 ? p.mar2 : p.mar), spruch: (p) => feld(SPRUCH)(p, p.spr), ALLE: { BERUF, GRUND, MAROTTE, SPRUCH } };
 })(globalThis);

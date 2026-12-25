@@ -50,12 +50,12 @@ Kalt ruckelt er ein bisschen. Im Forum steht: Zündkerzen. | На холодну
   const TYP = {
     nett: { pg: 1.12, top: 5, gd: 5, gr: Z(`
 Guten Tag! Ich hoffe, ich störe nicht. | Добрый день! Надеюсь, не помешаю.
-Hallo, schön, dass jemand da ist. | Здравствуйте, хорошо, что кто-то есть.`), ja: Z(`
+@Hallo, schön, dass jemand da ist. | Здравствуйте, хорошо, что кто-то есть.`), ja: Z(`
 Wunderbar, so machen wir das. | Прекрасно, так и сделаем.`), nein: Z(`
 Das ist mir leider zu viel. Trotzdem danke. | Для меня это дороговато. Всё равно спасибо.`), tag: Z(`
 So lange kann ich leider nicht warten. | Столько я ждать, к сожалению, не могу.`) },
     eilig: { pg: 1.25, top: 4.7, gd: 1, gr: Z(`
-Kurz und schnell, ich stehe im Halteverbot. | Коротко и быстро, я на месте, где нельзя стоять.
+@Kurz und schnell, ich stehe im Halteverbot. | Коротко и быстро, я на месте, где нельзя стоять.
 Haben Sie zwei Minuten? Ich habe nur eine. | Есть две минуты? У меня только одна.`), ja: Z(`
 Gut. Rufen Sie an, wenn er fertig ist. | Хорошо. Позвоните, когда будет готово.`), nein: Z(`
 Nein. Dafür fahre ich zur Kette. | Нет. За такие деньги поеду в сетевой сервис.`), tag: Z(`
@@ -84,6 +84,8 @@ Vielleicht ist es auch nichts. Aber es macht mir Angst. | Может, это и 
 Ja, bitte. Ist das gefährlich? Nein? Gut. | Да, пожалуйста. Это опасно? Нет? Хорошо.`), nein: Z(`
 Oh. Das muss ich erst zu Hause besprechen. | Ой. Мне надо сначала обсудить дома.`), tag: Z(`
 Kann ich so lange überhaupt fahren? Dann lieber woanders. | А можно столько ездить? Тогда лучше в другом месте.`) } };
+  /* weitere Sätze aus reden.js */ for (const [k, S] of Object.entries(U.KUNDE.typ)) for (const [q, L] of Object.entries(S)) TYP[k][q].push(...L); for (const [k, L] of Object.entries(U.KUNDE.werk)) ART[k].w.push(...L);
+  /** Sätze mit @ gelten nur am Tor, mit ~ nur am Telefon */ const ortOk = (c) => (l) => l.de[0] !== (c.art === 'tor' ? '~' : '@'), rein = (l) => (/^[@~]/.test(l.de) ? t(l.de.slice(1), l.ru) : l);
   const TYPEN = Object.keys(TYP), geschl = (x, w) => t(x.de, x.ru.replace(/\[([^\]/]*)\/([^\]]*)\]/g, (_, m, f) => (w ? f : m)));
 
   /* ---------- Fragen: Antwort hängt von den Tatsachen f ab ---------- */
@@ -100,6 +102,26 @@ Kann ich so lange überhaupt fahren? Dann lieber woanders. | А можно ст�
     luft: { genau: () => t('Er hustet, wenn ich Gas gebe.', 'Покашливает, когда нажимаю газ.'), alt: () => t('Laut Heft: nie.', 'По книжке: никогда.'), dabei: () => t('Nur Staub.', 'Только пыль.') },
     kerz: { genau: () => t('Kalt schüttelt er sich, warm ist alles gut.', 'На холодную трясётся, на горячую всё хорошо.'), alt: (f) => t(`Ungefähr vor ${f.tkm}.000 Kilometern.`, `Примерно ${f.tkm}.000 километров назад.`), dabei: () => t('Den Ausdruck aus dem Forum.', 'Распечатка с форума.') } };
   ANT.bremsh = ANT.bremsv;
+  const EILT = [Z(`
+Heute. Morgen früh muss ich los. | Сегодня. Завтра утром мне ехать.
+Am liebsten sofort, ich brauche ihn heute noch. | Лучше сейчас, машина нужна сегодня.
+Heute. Ich habe keinen zweiten. | Сегодня. Второй у меня нет.
+Bis heute Abend, sonst laufe ich. | До вечера, иначе пойду пешком.`), Z(`
+Ein, zwei Tage kann ich warten. | День-два могу подождать.
+Morgen, spätestens übermorgen. | Завтра, самое позднее послезавтра.
+So lange nehme ich das Fahrrad. Aber nicht ewig. | Пока поезжу на велосипеде. Но не вечно.`), Z(`
+Es eilt nicht. Diese Woche wäre gut. | Не срочно. Хорошо бы на этой неделе.
+Machen Sie es, wenn es passt. Nur nicht erst nächsten Monat. | Делайте, когда удобно. Только не в следующем месяце.
+Ich habe Zeit, ich arbeite zu Hause. | Время есть, я работаю дома.`)], ENDE = [Z(`
+Schade. | Жаль.
+Dann eben nicht. | Ну нет так нет.
+@Und dafür bin ich hergekommen? | И ради этого я сюда ехал[/а]?
+Na gut, es gibt ja noch andere. | Ладно, есть и другие.
+Hm. Trotzdem einen schönen Tag. | Хм. Всё равно хорошего дня.`), Z(`
+Danke für die ehrliche Auskunft. | Спасибо за честный ответ.
+Gut, dass Sie es gleich sagen. | Хорошо, что вы сразу сказали.
+Das weiß ich zu schätzen. Dann frage ich dort. | Ценю. Тогда спрошу там.
+Ehrlich. Kommt selten vor. | Честно. Редкость.`)];
 
   Object.defineProperty(P, 'an', { get() { return (this.s.an ||= { q: [], n: 0, A: [], id: 1, verp: 0 }); }, configurable: true });
   Object.assign(P, {
@@ -131,24 +153,24 @@ Kann ich so lange überhaupt fahren? Dann lieber woanders. | А можно ст�
 
     /* ---------- Gespräch ---------- */
     gespraech(c, rueck) { const p = U.person(c.i), T0 = { c, p, V: K.VEHICLES[c.veh], log: [], gef: [], ende: 0, sag: (x, h) => T0.log.push({ v: 1, x: geschl(x, p.w), h }) }; if (rueck && H(c.id, 77) < 0.35) { T0.sag(t('Ach, Sie. Ich war schon woanders. Danke für den Rückruf.', 'А, это вы. Я уже в другом сервисе. Спасибо, что перезвонили.')); T0.ende = 1; this.an.q = this.an.q.filter((q) => q !== c); return T0; }
-      const g = TYP[c.typ].gr; T0.sag(g[c.id % g.length]); if (c.w === 'diag') { const j = K.JOBS.find((q) => q.id === c.o.job); const tx = typeof j.txt === 'function' ? j.txt(T0.V || K.VEHICLES.golf8) : j.txt; T0.sag(t(tx.de.replace(/[„“]/g, ''), tx.ru.replace(/[«»„“]/g, ''))); } else { const w = ART[c.w].w; T0.sag(w[(c.id >> 1) % w.length]); } return T0; },
+      const satz = (w, L) => T0.sag(rein(this.stapel('k.' + w, L, ortOk(c)))); satz(c.typ, TYP[c.typ].gr); if (c.w === 'diag') { const j = K.JOBS.find((q) => q.id === c.o.job); const tx = typeof j.txt === 'function' ? j.txt(T0.V || K.VEHICLES.golf8) : j.txt; T0.sag(t(tx.de.replace(/[„“]/g, ''), tx.ru.replace(/[«»„“]/g, ''))); } else { satz(c.w, ART[c.w].w); } return T0; },
     fragen: (T0) => (T0.c.w === 'diag' ? ['eilt', 'plausch'] : ['genau', 'alt', 'dabei', 'eilt', 'plausch']),
     /** Frage stellen. Liefert die Antwort; dabei klärt, ob das Felgenschloss dabei ist */
-    frageK(T0, q) { const c = T0.c; T0.log.push({ v: 0, x: FRAGE[q].n }); if (!T0.gef.includes(q)) T0.gef.push(q); if (q === 'eilt') T0.sag(c.f.eilt < 1 ? t('Heute. Morgen früh muss ich los.', 'Сегодня. Завтра утром мне ехать.') : c.f.eilt < 3 ? t('Ein, zwei Tage kann ich warten.', 'День-два могу подождать.') : t('Es eilt nicht. Diese Woche wäre gut.', 'Не срочно. Хорошо бы на этой неделе.')); else if (q === 'plausch') T0.sag(U.marotte(T0.p, T0.log.length)); else T0.sag((ANT[c.w][q] || ANT[c.w].genau)(c.f)); if (q === 'dabei' && c.f.schloss) c.f.nuss = 1; },
+    frageK(T0, q) { const c = T0.c; T0.log.push({ v: 0, x: FRAGE[q].n }); if (!T0.gef.includes(q)) T0.gef.push(q); if (q === 'eilt') { const e = c.f.eilt < 1 ? 0 : c.f.eilt < 3 ? 1 : 2; T0.sag(this.stapel('k.eilt' + e, EILT[e])); } else if (q === 'plausch') T0.sag(U.marotte(T0.p, T0.log.length)); else T0.sag((ANT[c.w][q] || ANT[c.w].genau)(c.f)); if (q === 'dabei' && c.f.schloss) c.f.nuss = 1; },
     /** Richtpreis netto: Teile plus Arbeit */
     richt(c) { const a = ART[c.w], V = K.VEHICLES[c.veh]; return { teile: a.teile(V), aw: a.aw, eur: round(a.teile(V) + a.aw * this.s.rate / 10) }; },
     /** Was spricht dagegen? rolle: gesetzlich, g: Gerät fehlt, platz: Hof voll */
     huerden(c) { const L = []; if (c.w === 'diag') { const j = K.JOBS.find((q) => q.id === c.o.job); if (!this.rolle && !['light', 'start'].includes(j.id)) L.push({ id: 'rolle' }); const v = j.hv ? null : K.VEHICLES[c.o.veh]; if (!this.solvable(c.o.fault, undefined, v)) L.push({ id: 'g', g: this.lacks({ ...j, faults: [c.o.fault] }, v) }); return L; } const a = ART[c.w]; if (a.rolle && !this.rolle) L.push({ id: 'rolle' }); if (a.g && !this.n(a.g)) L.push({ id: 'g', g: [a.g] }); if (c.w === 'bremsh' && K.VEHICLES[c.veh].y > 2011 && !this.n('obd')) L.push({ id: 'g', g: ['obd'] }); return L; },
     /** Angebot: tag Tage bis zum Termin, f Preisfaktor. Liefert true, wenn angenommen */
     angebotK(T0, tag, f = 1) {
-      const c = T0.c, s = this.s, ty = TYP[c.typ], x = (L) => L[c.id % L.length], aus = () => { T0.ende = 1; this.an.q = this.an.q.filter((q) => q !== c); this.spend(1); };
-      if (c.w === 'diag') { T0.log.push({ v: 0, x: tag ? t(`Bringen Sie ihn ${tag > 1 ? 'in ' + tag + ' Tagen' : 'morgen'}.`, `Привозите ${tag > 1 ? 'через ' + tag + ' дня' : 'завтра'}.`) : t('Ich sehe ihn mir heute an.', 'Посмотрю сегодня.') }); if (tag > c.f.eilt) { T0.sag(x(ty.tag)); aus(); return false; } T0.sag(x(ty.ja)); const o = c.o; o.until = s.day + tag + 4; o.i = c.i; if (c.art === 'tor') o.geholt = 1; o.zus = 1; if (this.huerden(c).some((h) => h.id === 'rolle')) o.schwarz = 1; s.offers.push(o); this.anLock(); aus(); return true; }
-      const R = this.richt(c), preis = r5(R.eur * f); T0.log.push({ v: 0, x: t(`${tag > 1 ? `In ${tag} Tagen` : tag ? 'Morgen' : 'Heute'}, zusammen ${preis} €.`, `${tag > 1 ? `Через ${tag} дня` : tag ? 'Завтра' : 'Сегодня'}, всего ${preis} €.`) }); if (tag > c.f.eilt) { T0.sag(x(ty.tag)); if ((T0.nt = (T0.nt || 0) + 1) > 1) aus(); return false; }
-      const lim = ty.pg * (0.94 + 0.05 * (s.ruf - 3)) + 0.14 * H(c.id, 5) - (T0.np || 0) * 0.09; if (f > lim) { T0.sag(x(ty.nein)); if ((T0.np = (T0.np || 0) + 1) > 1 || f > lim * 1.25) aus(); return false; }
-      T0.sag(x(ty.ja)); this.an.A.push({ id: c.id, i: c.i, w: c.w, veh: c.veh, km: c.km, f: c.f, typ: c.typ, preis, tag: s.day + tag, st: tag || c.art === 'tel' && s.aw > this.cap * 0.7 ? 'termin' : c.art === 'tel' ? 'faehrt' : 'da', an: s.aw + 2, ...(ART[c.w].rolle && !this.rolle ? { schwarz: 1 } : {}) }); if (this.an.A.at(-1).st === 'termin' && !tag) this.an.A.at(-1).tag = s.day + 1; aus(); return true;
+      const c = T0.c, s = this.s, ty = TYP[c.typ], x = (L, w) => rein(this.stapel(`k.${c.typ}.${w}`, L, ortOk(c))), aus = () => { T0.ende = 1; this.an.q = this.an.q.filter((q) => q !== c); this.spend(1); };
+      if (c.w === 'diag') { T0.log.push({ v: 0, x: tag ? t(`Bringen Sie ihn ${tag > 1 ? 'in ' + tag + ' Tagen' : 'morgen'}.`, `Привозите ${tag > 1 ? 'через ' + tag + ' дня' : 'завтра'}.`) : t('Ich sehe ihn mir heute an.', 'Посмотрю сегодня.') }); if (tag > c.f.eilt) { T0.sag(x(ty.tag, 'tag')); aus(); return false; } T0.sag(x(ty.ja, 'ja')); const o = c.o; o.until = s.day + tag + 4; o.i = c.i; if (c.art === 'tor') o.geholt = 1; o.zus = 1; if (this.huerden(c).some((h) => h.id === 'rolle')) o.schwarz = 1; s.offers.push(o); this.anLock(); aus(); return true; }
+      const R = this.richt(c), preis = r5(R.eur * f); T0.log.push({ v: 0, x: t(`${tag > 1 ? `In ${tag} Tagen` : tag ? 'Morgen' : 'Heute'}, zusammen ${preis} €.`, `${tag > 1 ? `Через ${tag} дня` : tag ? 'Завтра' : 'Сегодня'}, всего ${preis} €.`) }); if (tag > c.f.eilt) { T0.sag(x(ty.tag, 'tag')); if ((T0.nt = (T0.nt || 0) + 1) > 1) aus(); return false; }
+      const lim = ty.pg * (0.94 + 0.05 * (s.ruf - 3)) + 0.14 * H(c.id, 5) - (T0.np || 0) * 0.09; if (f > lim) { T0.sag(x(ty.nein, 'nein')); if ((T0.np = (T0.np || 0) + 1) > 1 || f > lim * 1.25) aus(); return false; }
+      T0.sag(x(ty.ja, 'ja')); this.an.A.push({ id: c.id, i: c.i, w: c.w, veh: c.veh, km: c.km, f: c.f, typ: c.typ, preis, tag: s.day + tag, st: tag || c.art === 'tel' && s.aw > this.cap * 0.7 ? 'termin' : c.art === 'tel' ? 'faehrt' : 'da', an: s.aw + 2, ...(ART[c.w].rolle && !this.rolle ? { schwarz: 1 } : {}) }); if (this.an.A.at(-1).st === 'termin' && !tag) this.an.A.at(-1).tag = s.day + 1; aus(); return true;
     },
     /** Ablehnen. art: nein, kollege (an eine andere Werkstatt verweisen), darf (gesetzlicher Grund) */
-    absage(T0, art) { const c = T0.c, s = this.s; T0.log.push({ v: 0, x: { nein: t('Das übernehme ich nicht.', 'Я за это не возьмусь.'), kollege: t('Das kann ich hier nicht. Der Kollege in der Schillerstraße hat das Gerät dafür.', 'Здесь я это не сделаю. У коллеги на Schillerstraße есть нужное оборудование.'), darf: t('Bremsen und größere Reparaturen darf ich ohne Meisterbetrieb nicht machen. Gehen Sie damit bitte zu einem Betrieb mit Eintragung.', 'Тормоза и крупный ремонт без мастера мне делать нельзя. Обратитесь в мастерскую с допуском.') }[art] }); T0.sag(art === 'nein' ? t('Schade.', 'Жаль.') : t('Danke für die ehrliche Auskunft.', 'Спасибо за честный ответ.')); /* Ehrlichkeit spricht sich herum, macht aber keinen Spitzenruf */ s.ruf = clamp(s.ruf + (art === 'nein' ? -0.01 : this.huerden(c).length && s.ruf < 3.6 ? 0.008 : 0), 1, 5); T0.ende = 1; this.an.q = this.an.q.filter((q) => q !== c); this.spend(1); },
+    absage(T0, art) { const c = T0.c, s = this.s; T0.log.push({ v: 0, x: { nein: t('Das übernehme ich nicht.', 'Я за это не возьмусь.'), kollege: t('Das kann ich hier nicht. Der Kollege in der Schillerstraße hat das Gerät dafür.', 'Здесь я это не сделаю. У коллеги на Schillerstraße есть нужное оборудование.'), darf: t('Bremsen und größere Reparaturen darf ich ohne Meisterbetrieb nicht machen. Gehen Sie damit bitte zu einem Betrieb mit Eintragung.', 'Тормоза и крупный ремонт без мастера мне делать нельзя. Обратитесь в мастерскую с допуском.') }[art] }); T0.sag(rein(this.stapel('k.' + (art === 'nein' ? 'aus' : 'rat'), ENDE[art === 'nein' ? 0 : 1], ortOk(c)))); /* Ehrlichkeit spricht sich herum, macht aber keinen Spitzenruf */ s.ruf = clamp(s.ruf + (art === 'nein' ? -0.01 : this.huerden(c).length && s.ruf < 3.6 ? 0.008 : 0), 1, 5); T0.ende = 1; this.an.q = this.an.q.filter((q) => q !== c); this.spend(1); },
 
     /* ---------- Abrechnung einer einfachen Arbeit ---------- */
     svTeile(o, sch) { const a = ART[o.w], V = K.VEHICLES[o.veh]; return round((a.teile(V) + (sch ? a.scheiben?.(V) || 0 : 0)) * this.buyF); },
