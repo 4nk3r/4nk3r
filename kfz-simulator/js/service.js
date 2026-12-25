@@ -12,9 +12,9 @@
     rad: { n: t('Räder wechseln', 'Сезонная смена колёс'), aw: 8, teile: () => 6, geht: () => true, m: (m) => [0.2, 0.3, 1.6, 2.6, 0.8, 0.3, 0.2, 0.3, 0.8, 3, 2.4, 0.8][m], w: Z(`
 Es wird Zeit für die anderen Räder. Die liegen noch bei mir. | Пора менять колёса. Второй комплект у меня.
 Mein Nachbar hat schon umgesteckt. Jetzt muss ich auch. | Сосед уже переобулся. Теперь и мне надо.
-Ich wollte es selbst machen, aber mein Wagenheber ist ein Buch. | Хотелось сделать самостоятельно, но вместо домкрата у меня книга.`) },
+Ich wollte es selbst machen, aber mein Wagenheber ist ein Buch. | Хотел[/а] сделать сам[/а], но домкрата нет, а на стопку книг машину не поставишь.`) },
     reifen: { n: t('Neue Reifen montieren und wuchten', 'Новые шины: монтаж и балансировка'), aw: 16, teile: (V) => r5((190 + V.kw * 1.6) * kl(V)), g: 'reifen', geht: () => true, platz: 'rad', m: (m) => [0.3, 0.5, 1.2, 1.2, 0.7, 0.5, 0.4, 0.5, 0.9, 1.4, 1.1, 0.5][m], w: Z(`
-Der TÜV sagt, meine Reifen sind Slicks. | На техосмотре сказали, что у меня слики.
+Der TÜV sagt, meine Reifen sind Slicks. | На техосмотре сказали, что шины уже совсем лысые.
 Ich brauche vier neue Reifen. Schwarze, wenn es geht. | Нужны четыре новые шины. Желательно чёрные.`) },
     bremsv: { n: t('Bremsen vorn erneuern', 'Замена передних тормозов'), aw: 14, teile: (V) => r5((58 + V.kw * 0.35) * kl(V)), scheiben: (V) => r5((92 + V.kw * 0.7) * kl(V)), rolle: 1, geht: () => true, platz: 'brems', m: () => 1, w: Z(`
 Vorne schleift es beim Bremsen. Wie Kreide, nur lauter. | Спереди скрежещет при торможении. Как мел, только громче.
@@ -24,21 +24,21 @@ Da leuchtet so ein Kreis mit Strichen links und rechts. | Горит какой-
 Hinten reibt etwas, sobald ich bremse. | Сзади что-то трёт, как только торможу.
 Meine Tochter sagt, hinten sind die Bremsen runter. Sie ist zwölf, aber sie hat recht. | Дочь говорит, сзади стёрлись тормоза. Ей двенадцать, но она права.`) },
     oel: { n: t('Öl und Filter wechseln', 'Замена масла и фильтра'), aw: 6, teile: (V) => r5((X.MENGE(V).oel * 11 + 14) * (V.kw > 170 ? 1.3 : 1)), g: 'oel', geht: (V) => V.fuel !== 'el', platz: 'oel', m: () => 1.8, w: Z(`
-Im Display steht Service. Was will er von mir? | На экране написано Service. Чего она от меня хочет?
+Im Display steht Service. Was will er von mir? | На экране загорелось «Service». Чего машина от меня хочет?
 Er braucht neues Öl. Das alte sieht aus wie Lakritze. | Нужно новое масло. Старое похоже на лакрицу.
 Letzter Ölwechsel? Da hatte ich noch einen anderen Partner. | Последняя замена масла? Это было ещё до развода.`) },
     batt: { n: t('Batterie erneuern', 'Замена аккумулятора'), aw: 4, teile: (V) => r5((V.y > 2009 ? 165 : 92) * (V.kw > 170 ? 1.25 : 1)), geht: (V) => V.fuel !== 'el', platz: 'batt', m: (m) => [2.4, 2, 1.2, 0.7, 0.5, 0.5, 0.6, 0.5, 0.7, 1.1, 1.7, 2.2][m], w: Z(`
 Morgens macht er nur noch klack. | По утрам только щёлкает.
-Der Pannendienst hat gesagt: Batterie. Dann ist er schnell weggefahren. | С аварийной службы сказали: аккумулятор. И быстро уехали.
+Der Pannendienst hat gesagt: Batterie. Dann ist er schnell weggefahren. | В аварийной службе сказали: аккумулятор. И быстро уехали.
 Ich brauche jeden Morgen den Nachbarn mit dem Kabel. Er grüßt nicht mehr. | Каждое утро прошу соседа прикурить. Он перестал здороваться.`) },
     wisch: { n: t('Wischerblätter erneuern', 'Замена щёток стеклоочистителя'), aw: 1, teile: (V) => (V.y > 2004 ? 34 : 22), geht: () => true, platz: 'wisch', m: (m) => [1, 0.8, 0.8, 0.7, 0.5, 0.4, 0.4, 0.5, 1, 1.5, 1.5, 1.2][m], w: Z(`
-Die Wischer verteilen den Regen nur gerecht. | Дворники просто честно распределяют дождь по стеклу.
+Die Wischer verteilen den Regen nur gerecht. | Дворники не вытирают, а только размазывают дождь по стеклу.
 Es rubbelt und schmiert. Bei Nacht sehe ich nichts mehr. | Дёргаются и мажут. Ночью ничего не видно.`) },
     lampe: { n: t('Scheinwerferlampe erneuern', 'Замена лампы фары'), aw: 2, teile: (V) => (V.y > 1994 ? 14 : 9), geht: (V) => V.y < 2017, platz: 'lampe', m: (m) => [1.4, 1.1, 0.8, 0.5, 0.4, 0.3, 0.3, 0.4, 0.8, 1.5, 1.8, 1.6][m], w: Z(`
 Alle geben mir Lichthupe. Ich dachte erst, die sind nett. | Все моргают мне дальним. Сначала казалось, что это из вежливости.
-Ein Auge ist zu. Also am Auto. | Один глаз не горит. То есть у машины.`) },
+Ein Auge ist zu. Also am Auto. | Одна фара ослепла. У машины, конечно.`) },
     luft: { n: t('Luftfilter erneuern', 'Замена воздушного фильтра'), aw: 2, teile: (V) => r5(18 * kl(V)), geht: (V) => V.fuel !== 'el', platz: 'luft', m: () => 0.7, w: Z(`
-Im Serviceheft steht Luftfilter. Ich dachte, Luft ist kostenlos. | В сервисной книжке стоит воздушный фильтр. Казалось, воздух бесплатный.
+Im Serviceheft steht Luftfilter. Ich dachte, Luft ist kostenlos. | В сервисной книжке написано: воздушный фильтр. А я [думал/думала], воздух бесплатный.
 Er zieht nicht mehr so richtig und war lange auf Feldwegen. | Машина хуже тянет, долго ездила по грунтовкам.`) },
     kerz: { n: t('Zündkerzen erneuern', 'Замена свечей зажигания'), aw: 6, teile: (V) => r5(V.cyl * (V.y > 2005 ? 14 : 6)), geht: (V) => benz(V), platz: 'kerz', m: () => 0.9, w: Z(`
 Laut Heft sind die Zündkerzen dran. Brennen die von selbst ab? | По книжке пора менять свечи. Они сами догорают?
@@ -55,13 +55,13 @@ Wunderbar, so machen wir das. | Прекрасно, так и сделаем.`),
 Das ist mir leider zu viel. Trotzdem danke. | Для меня это дороговато. Всё равно спасибо.`), tag: Z(`
 So lange kann ich leider nicht warten. | Столько я ждать, к сожалению, не могу.`) },
     eilig: { pg: 1.25, top: 4.7, gd: 1, gr: Z(`
-@Kurz und schnell, ich stehe im Halteverbot. | Коротко и быстро, я на месте, где нельзя стоять.
-Haben Sie zwei Minuten? Ich habe nur eine. | Есть две минуты? У меня только одна.`), ja: Z(`
+@Kurz und schnell, ich stehe im Halteverbot. | Коротко и быстро, машина стоит под запрещающим знаком.
+Haben Sie zwei Minuten? Ich habe nur eine. | Найдётся две минуты? У меня только одна.`), ja: Z(`
 Gut. Rufen Sie an, wenn er fertig ist. | Хорошо. Позвоните, когда будет готово.`), nein: Z(`
 Nein. Dafür fahre ich zur Kette. | Нет. За такие деньги поеду в сетевой сервис.`), tag: Z(`
 Zu spät. Ich brauche ihn früher. | Слишком поздно. Мне нужно раньше.`) },
     geizig: { pg: 0.88, top: 4.3, gd: 6, gr: Z(`
-Was kostet bei Ihnen die Frage, was es kostet? | Сколько у вас стоит вопрос, сколько это стоит?
+Was kostet bei Ihnen die Frage, was es kostet? | Сколько у вас стоит спросить, сколько это стоит?
 Ich habe im Internet gesehen, dass es billiger geht. | В интернете пишут, что можно дешевле.`), ja: Z(`
 Na gut. Aber die alten Teile will ich zurück. | Ну ладно. Но старые детали верните мне.`), nein: Z(`
 Für das Geld mache ich es selbst. Mit einem Video. | За эти деньги сделаю сам[/а]. По видео.`), tag: Z(`
@@ -69,38 +69,38 @@ Bis dahin ist mein Gutschein abgelaufen. | К тому времени у мен�
     miss: { pg: 0.97, top: 4.4, gd: 4, gr: Z(`
 Meine letzte Werkstatt hat mir ein Teil verkauft, das es gar nicht gibt. | В прошлом сервисе мне продали деталь, которой не существует.
 Ich sage gleich dazu: Ich prüfe jede Rechnung. | Сразу говорю: я проверяю каждый счёт.`), ja: Z(`
-Einverstanden. Schriftlich, bitte. | Согласие есть. Но, пожалуйста, письменно.`), nein: Z(`
+Einverstanden. Schriftlich, bitte. | Соглас[ен/на]. Но письменно, пожалуйста.`), nein: Z(`
 Das dachte ich mir. Auf Wiedersehen. | Так и знал[/а]. До свидания.`), tag: Z(`
 So lange? Da stimmt doch etwas nicht. | Так долго? Тут что-то не то.`) },
     besser: { pg: 1.0, top: 4.2, gd: 4, gr: Z(`
 Ich weiß schon, was es ist. Sie müssen es nur noch machen. | Я уже знаю, в чём дело. Вам осталось только сделать.
 Ich habe das studiert. Also Videos. | Я это изучал[/а]. По видео.`), ja: Z(`
 Genau so hätte ich es auch gemacht. | Именно так я бы и сделал[/а].`), nein: Z(`
-Im Forum kostet das die Hälfte. | На форуме это стоит вдвое дешевле.`), tag: Z(`
+Im Forum kostet das die Hälfte. | На форуме пишут, что это стоит вдвое дешевле.`), tag: Z(`
 Das dauert doch nur zehn Minuten! | Это же дело десяти минут!`) },
     unsicher: { pg: 1.08, top: 5, gd: 5, gr: Z(`
 Entschuldigung, ich kenne mich gar nicht aus. | Извините, я совсем не разбираюсь.
-Vielleicht ist es auch nichts. Aber es macht mir Angst. | Может, это и ничего. Но мне страшно.`), ja: Z(`
+Vielleicht ist es auch nichts. Aber es macht mir Angst. | Может, ничего серьёзного. Но мне страшно.`), ja: Z(`
 Ja, bitte. Ist das gefährlich? Nein? Gut. | Да, пожалуйста. Это опасно? Нет? Хорошо.`), nein: Z(`
 Oh. Das muss ich erst zu Hause besprechen. | Ой. Мне надо сначала обсудить дома.`), tag: Z(`
-Kann ich so lange überhaupt fahren? Dann lieber woanders. | А можно столько ездить? Тогда лучше в другом месте.`) } };
+Kann ich so lange überhaupt fahren? Dann lieber woanders. | А можно столько ездить с поломкой? Тогда лучше в другом месте.`) } };
   /* weitere Sätze aus reden.js */ for (const [k, S] of Object.entries(U.KUNDE.typ)) for (const [q, L] of Object.entries(S)) TYP[k][q].push(...L); for (const [k, L] of Object.entries(U.KUNDE.werk)) ART[k].w.push(...L);
   /** Sätze mit @ gelten nur am Tor, mit ~ nur am Telefon */ const ortOk = (c) => (l) => l.de[0] !== (c.art === 'tor' ? '~' : '@'), rein = (l) => (/^[@~]/.test(l.de) ? t(l.de.slice(1), l.ru) : l);
   const TYPEN = Object.keys(TYP), geschl = (x, w) => t(x.de, x.ru.replace(/\[([^\]/]*)\/([^\]]*)\]/g, (_, m, f) => (w ? f : m)));
 
   /* ---------- Fragen: Antwort hängt von den Tatsachen f ab ---------- */
   const FRAGE = {
-    genau: { n: t('Was genau fällt Ihnen auf?', 'Что именно вы заметили?') }, alt: { n: t('Wann wurde das zuletzt gemacht?', 'Когда это делали в последний раз?') }, dabei: { n: t('Was bringen Sie mit?', 'Что у вас с собой?') }, eilt: { n: t('Bis wann brauchen Sie ihn?', 'К какому сроку нужна машина?') }, plausch: { n: t('Und sonst?', 'А в остальном как?') } };
+    genau: { n: t('Was genau fällt Ihnen auf?', 'Что именно вы заметили?') }, alt: { n: t('Wann wurde das zuletzt gemacht?', 'Когда это делали в последний раз?') }, dabei: { n: t('Was bringen Sie mit?', 'Что у вас с собой?') }, eilt: { n: t('Bis wann brauchen Sie ihn?', 'К какому сроку нужна машина?') }, plausch: { n: t('Und sonst?', 'А вообще как дела?') } };
   const ANT = {
     rad: { genau: (f) => (f.schloss ? t('Eine Schraube je Rad sieht anders aus, so ein Sternchen.', 'На каждом колесе один болт какой-то другой, звёздочкой.') : t('Nichts. Er fährt ganz normal.', 'Ничего. Едет нормально.')), alt: (f) => t(`Die Räder habe ich seit ${f.dot}.`, `Этот комплект у меня с ${f.dot} года.`), dabei: (f) => (f.schloss ? t('Die Räder. Und jetzt, wo Sie fragen: im Handschuhfach liegt eine komische Nuss. Ich lege sie auf den Sitz.', 'Колёса. И раз вы спросили: в бардачке лежит какая-то странная головка. Положу её на сиденье.') : t('Alle vier Räder liegen im Kofferraum.', 'Все четыре колеса в багажнике.')) },
-    reifen: { genau: () => t('Bei Regen rutscht er wie auf Seife.', 'В дождь скользит как по мылу.'), alt: () => t('Die waren schon drauf, als ich ihn gekauft habe.', 'Они уже стояли, когда машина ко мне попала.'), dabei: () => t('Nur mich und die EC-Karte.', 'Только я и карта.') },
-    bremsv: { genau: (f) => (f.sch ? t('Das Lenkrad zittert, wenn ich von der Autobahn abfahre.', 'Руль дрожит, когда съезжаю с автобана.') : t('Es kratzt nur beim Bremsen. Sonst ist Ruhe.', 'Скребёт только при торможении. Иначе тихо.')), alt: (f) => t(`Vor ungefähr ${f.tkm}.000 Kilometern.`, `Примерно ${f.tkm}.000 километров назад.`), dabei: () => t('Nichts. Teile haben Sie doch, oder?', 'Ничего. Детали же у вас есть?') },
-    oel: { genau: (f) => (f.wenig ? t('Eine gelbe Kanne leuchtet manchmal in Kurven.', 'В поворотах иногда загорается жёлтая маслёнка.') : t('Nur die Anzeige.', 'Только надпись на экране.')), alt: (f) => t(`Laut Zettel vor ${f.tkm}.000 Kilometern.`, `По бирке ${f.tkm}.000 километров назад.`), dabei: () => t('Das Serviceheft. Kaffeeflecken sind mit dabei.', 'Сервисная книжка. С пятнами от кофе.') },
-    batt: { genau: () => t('Es klackt, dann wird das Licht dunkel.', 'Щёлкает, и свет тускнеет.'), alt: () => t('Ich glaube, das ist noch die erste.', 'Кажется, она ещё родная.'), dabei: () => t('Den Radio-Code habe ich irgendwo.', 'Где-то у меня есть код от магнитолы.') },
+    reifen: { genau: () => t('Bei Regen rutscht er wie auf Seife.', 'В дождь скользит как по мылу.'), alt: () => t('Die waren schon drauf, als ich ihn gekauft habe.', 'Они уже стояли, когда машина ко мне попала.'), dabei: () => t('Nur mich und die EC-Karte.', 'Только себя и банковскую карту.') },
+    bremsv: { genau: (f) => (f.sch ? t('Das Lenkrad zittert, wenn ich von der Autobahn abfahre.', 'Руль дрожит, когда съезжаю с автобана.') : t('Es kratzt nur beim Bremsen. Sonst ist Ruhe.', 'Скребёт только при торможении. Иначе тихо.')), alt: (f) => t(`Vor ungefähr ${f.tkm}.000 Kilometern.`, `Примерно ${f.tkm} 000 километров назад.`), dabei: () => t('Nichts. Teile haben Sie doch, oder?', 'Ничего. Детали же у вас есть?') },
+    oel: { genau: (f) => (f.wenig ? t('Eine gelbe Kanne leuchtet manchmal in Kurven.', 'В поворотах иногда загорается жёлтая маслёнка.') : t('Nur die Anzeige.', 'Только надпись на экране.')), alt: (f) => t(`Laut Zettel vor ${f.tkm}.000 Kilometern.`, `По бирке ${f.tkm} 000 километров назад.`), dabei: () => t('Das Serviceheft. Kaffeeflecken sind mit dabei.', 'Сервисная книжка. С пятнами от кофе.') },
+    batt: { genau: () => t('Es klackt, dann wird das Licht dunkel.', 'Щёлкает, и свет тускнеет.'), alt: () => t('Ich glaube, das ist noch die erste.', 'Кажется, аккумулятор ещё родной.'), dabei: () => t('Den Radio-Code habe ich irgendwo.', 'Где-то у меня есть код от магнитолы.') },
     wisch: { genau: () => t('Auf der Fahrerseite bleibt genau vor meinem Auge ein Streifen.', 'На стороне водителя остаётся полоса прямо перед глазами.'), alt: () => t('Gemacht? Kann man die wechseln?', 'Делали? А их разве меняют?'), dabei: () => t('Einen Schirm.', 'Зонтик.') },
     lampe: { genau: (f) => (f.links ? t('Links vorn ist es dunkel. Also von mir aus gesehen.', 'Слева спереди темно. Если смотреть с моего места.') : t('Rechts vorn geht nichts mehr.', 'Справа спереди не горит.')), alt: () => t('Die andere Seite war im Frühjahr dran.', 'Другую сторону меняли весной.'), dabei: () => t('Eine Lampe von der Tankstelle. Passt die?', 'Лампа с заправки. Подойдёт?') },
     luft: { genau: () => t('Er hustet, wenn ich Gas gebe.', 'Покашливает, когда нажимаю газ.'), alt: () => t('Laut Heft: nie.', 'По книжке: никогда.'), dabei: () => t('Nur Staub.', 'Только пыль.') },
-    kerz: { genau: () => t('Kalt schüttelt er sich, warm ist alles gut.', 'На холодную трясётся, на горячую всё хорошо.'), alt: (f) => t(`Ungefähr vor ${f.tkm}.000 Kilometern.`, `Примерно ${f.tkm}.000 километров назад.`), dabei: () => t('Den Ausdruck aus dem Forum.', 'Распечатка с форума.') } };
+    kerz: { genau: () => t('Kalt schüttelt er sich, warm ist alles gut.', 'На холодную трясётся, на горячую всё хорошо.'), alt: (f) => t(`Ungefähr vor ${f.tkm}.000 Kilometern.`, `Примерно ${f.tkm} 000 километров назад.`), dabei: () => t('Den Ausdruck aus dem Forum.', 'Распечатка с форума.') } };
   ANT.bremsh = ANT.bremsv;
   const EILT = [Z(`
 Heute. Morgen früh muss ich los. | Сегодня. Завтра утром мне ехать.
@@ -120,7 +120,7 @@ Na gut, es gibt ja noch andere. | Ладно, есть и другие.
 Hm. Trotzdem einen schönen Tag. | Хм. Всё равно хорошего дня.`), Z(`
 Danke für die ehrliche Auskunft. | Спасибо за честный ответ.
 Gut, dass Sie es gleich sagen. | Хорошо, что вы сразу сказали.
-Das weiß ich zu schätzen. Dann frage ich dort. | Ценю. Тогда спрошу там.
+Das weiß ich zu schätzen. Dann frage ich dort. | Спасибо, это ценно. Тогда спрошу там.
 Ehrlich. Kommt selten vor. | Честно. Редкость.`)];
 
   Object.defineProperty(P, 'an', { get() { return (this.s.an ||= { q: [], n: 0, A: [], id: 1, verp: 0 }); }, configurable: true });

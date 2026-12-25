@@ -24,24 +24,24 @@ Da ist er, der {wagen}. Erstzulassung {bj}, seitdem steht er immer mit der Schna
 Guten Tag. Reifendruck heute früh gemessen, viermal, steht hier. | Добрый день. Давление в шинах измерено утром, четырежды, вот запись.
 Bitte stellen Sie sich nicht auf den Rasen. So. Jetzt können wir. | Пожалуйста, не вставайте на газон. Так. Теперь можно.
 Meine Frau hat Kaffee gemacht. Den gibt es aber erst nach dem Unterboden. | Дома сварили кофе. Но он будет после осмотра днища.
-{kmst} Kilometer. Ich kenne die meisten davon persönlich. | {kmst} километров. Почти каждый я знаю лично.
+{kmst} Kilometer. Ich kenne die meisten davon persönlich. | {kmst} километров. Почти каждый я помню лично.
 Den Lappen auf der Haube nehme ich selbst weg, vielen Dank. | Тряпку с капота я уберу сам[/а], благодарю.
 #pr
-Das steht in Spalte sechs. | Это в шестой графе.
+Das steht in Spalte sechs. | Это у меня в шестой графе.
 Eine berechtigte Frage. | Вопрос по существу.
 Ich setze dafür kurz die Lesebrille auf. | Для этого надену очки.
 #letzt
-Diese Frage überhöre ich. Einmal. | Этот вопрос я не слышу. Один раз.
-Was letzte Preis, was letzte Grammatik. | Какой последний цена, такой последний грамматика.
+Diese Frage überhöre ich. Einmal. | Будем считать, что этого вопроса не было. На первый раз.
+Was letzte Preis, was letzte Grammatik. | Какая последняя цена, вы ещё даже не поздоровались.
 Der Preis ist mit Schreibmaschine geschrieben. Da ändert man nichts mehr. | Цена напечатана на машинке. Там уже не исправишь.
 #nein
 Dafür habe ich allein in Politur mehr ausgegeben. | Я только на полироль потратил[/а] больше.
 Ich habe 1968 schon einmal schlecht verkauft. Das passiert nicht wieder. | Однажды, в 1968 году, я уже продешевил[/а]. Больше не повторится.
 #ja
-Handschlag. Aber einen ordentlichen. | По рукам. Но как следует.
+Handschlag. Aber einen ordentlichen. | По рукам. Только жмите как следует.
 In Ordnung. Ich hole den Stempel. | Хорошо. Несу печать.
 #tschau
-Und bitte warmfahren. Zehn Minuten. Ich höre das bis hierher. | И прогревайте на ходу. Десять минут. Я услышу отсюда.
+Und bitte warmfahren. Zehn Minuten. Ich höre das bis hierher. | И мотор прогревайте на ходу, без лишних оборотов. Десять минут. Я отсюда услышу.
 Auf Wiedersehen. Den Parkplatz lasse ich noch eine Woche frei, falls er zurückwill. | До свидания. Место ещё неделю не занимаю, вдруг она захочет назад.
 #fa
 An dieser Kreuzung habe ich 1983 den Vorfahrtfehler eines Beamten dokumentiert. | На этом перекрёстке в 1983 году я задокументировал[/а] нарушение одного чиновника.
@@ -51,41 +51,41 @@ Spiegel, Schulterblick, Blinker. In dieser Reihenfolge. | Зеркало, взг
 Ja noch da sorry tippe mit einer Hand | Да ещё есть извините пишу одной рукой
 Ist noch da! Antworte später genauer, hier brennen gerade die Fischstäbchen. | Ещё есть! Подробнее отвечу позже, у нас горят рыбные палочки.
 hhhhhjk. Entschuldigung, das war der Kleine. Ja, noch zu haben. | ыыыылдж. Извините, это малыш. Да, продаётся.
-Ja! Ist er noch! Können Sie heute? Morgen haben wir Laternenumzug. | Да! Ещё есть! Сегодня можете? Завтра у нас шествие с фонариками.
-Noch da. Die Kindersitze sind schon draußen, die Krümel nicht. | Ещё здесь. Кресла уже вынули, крошки нет.
+Ja! Ist er noch! Können Sie heute? Morgen haben wir Laternenumzug. | Да! Ещё есть! Сегодня можете? Завтра у нас детский праздник.
+Noch da. Die Kindersitze sind schon draußen, die Krümel nicht. | Ещё здесь. Детские кресла уже вынули, а крошки ещё нет.
 Ja, er steht noch in der Einfahrt, hinter dem Bobbycar. | Да, стоит на въезде, за детской машинкой.
 #tm
 Zwischen Turnen und Zahnarzt, also 15:40 bis 15:52 Uhr. | Между гимнастикой и зубным, то есть с 15:40 до 15:52.
 Kommen Sie einfach, irgendwer ist immer zu Hause. Leider. | Просто приезжайте, дома всегда кто-то есть. К сожалению.
 Ja, bitte. Nicht klingeln, klopfen! Mittagsschlaf. | Да, пожалуйста. Не звоните, стучите! Тихий час.
-Passt. Wenn ein Kind aufmacht, lassen Sie sich nichts verkaufen. | Подходит. Если откроет ребёнок, ничего у него не покупайте.
+Passt. Wenn ein Kind aufmacht, lassen Sie sich nichts verkaufen. | Договорились. Если откроет ребёнок, ничего у него не покупайте.
 #gr
 Sind Sie der Klavierlehrer? Ach, das Auto! Kommen Sie, kommen Sie. | Вы учитель музыки? А, машина! Проходите, проходите.
 Achtung, Roller! So. Hallo. Da steht der {wagen}. | Осторожно, самокат! Так. Здравствуйте. Вот {wagen}.
 Ich habe ihn gesaugt. Fast überall. Unter den Sitz bitte nicht schauen. | Я пропылесосил[/а]. Почти везде. Под сиденье не заглядывайте.
 Oh gut, ein erwachsener Mensch. Reden Sie einfach, ich höre zu. | О, взрослый человек. Говорите что угодно, я слушаю.
 Moment, ich habe hier noch einen Schuh. Nicht meiner. Guten Tag! | Минуту, у меня тут ботинок. Не мой. Добрый день!
-Wir haben noch elf Minuten Fernsehen. Also elf Minuten Ruhe. | У нас ещё одиннадцать минут мультика. То есть одиннадцать минут тишины.
+Wir haben noch elf Minuten Fernsehen. Also elf Minuten Ruhe. | Мультик идёт ещё одиннадцать минут. То есть у нас одиннадцать минут тишины.
 Schnell, bevor die da drinnen merken, dass ich draußen bin. | Быстрее, пока внутри не заметили, что я снаружи.
 #pr
 Nein, es gibt jetzt kein Eis! Nicht Sie. | Нет, мороженого сейчас не будет! Это не вам.
 Sekunde, ich zähle nur durch. Drei. Alle da. | Секунду, пересчитаю. Трое. Все на месте.
 Ich habe seit 2019 nicht geschlafen, aber: | Я не сплю с 2019 года, но:
 #letzt
-Zahlen kann ich gerade nicht, ich zähle Kinder. | Цифры сейчас не могу, я считаю детей.
-Haben Sie auch so kurze Sätze von Ihren Kindern gelernt? | Вы тоже научились так говорить у своих детей?
+Zahlen kann ich gerade nicht, ich zähle Kinder. | Мне не до цен, я детей пересчитываю.
+Haben Sie auch so kurze Sätze von Ihren Kindern gelernt? | Такими короткими фразами вы у своих детей научились говорить?
 Mama, wer ist das? Niemand, Schatz, der will nur handeln. | «Кто там?» Никто, солнышко, просто торгуются.
 #nein
 Wissen Sie, was Winterschuhe kosten? Mal drei? | Знаете, сколько стоят зимние ботинки? На троих?
 Nein, und ich habe das Neinsagen heute schon sehr geübt. | Нет, и говорить «нет» я сегодня уже натренировал[ся/ась].
 #ja
 Verkauft! Darf ich mich kurz hinsetzen? | Продано! Можно я на минуту присяду?
-Gut. Unterschreiben Sie da, wo kein Buntstift ist. | Хорошо. Подпишите там, где нет карандаша.
+Gut. Unterschreiben Sie da, wo kein Buntstift ist. | Хорошо. Подпишите там, где дети ещё не разрисовали.
 #tschau
 Tschüss! Falls es im Lüfter rasselt: Das ist eine Perle. | Пока! Если в печке гремит, это бусинка.
 Winkt mal alle! Ja, ihr auch. Auch du, Leon. | Помашите все! Да, вы тоже. И ты, Леон.
 #fa
-Wir haben hier mal wegen einer Socke angehalten. Es war ein sehr langer Tag. | Здесь мы однажды остановились из-за носка. День был очень долгий.
+Wir haben hier mal wegen einer Socke angehalten. Es war ein sehr langer Tag. | Однажды мы целый час искали тут потерянный носок. День был очень долгий.
 Darf ich das Lied anmachen? Nein, das andere. Ich kenne nur noch Kinderlieder. | Можно включу песню? Нет, другую. Я помню только детские.`);
   mehr('student', `
 #da
@@ -94,11 +94,11 @@ Yes, noch da. Also gestern Abend war er noch da. | Да, тут. То есть �
 Ey ja, sorry, hab gepennt. Ist noch zu haben. | О, да, прости, проспал[/а]. Ещё продаю.
 Klar! Bist die erste Person, die schreibt. Also heute. | Конечно! Ты первый, кто написал. Ну, сегодня.
 Steht noch da, wo der Tank leer war. | Стоит там, где кончился бензин.
-Ja, Mann. Meine WG will ihn als Schrank behalten, aber ich verkaufe. | Ага. Соседи хотят оставить как шкаф, но я продаю.
+Ja, Mann. Meine WG will ihn als Schrank behalten, aber ich verkaufe. | Ага. Соседи по квартире хотят оставить её вместо шкафа, но я продаю.
 #tm
 Komm rum, ich bin eh wach. Ab 14 Uhr. | Заезжай, я всё равно не сплю. После двух дня.
 Safe. Klingel geht nicht, einfach rufen. | Без проблем. Звонок не работает, просто крикни.
-Passt, ich hab nur Vorlesung, also passt es. | Подходит, у меня только лекция, так что подходит.
+Passt, ich hab nur Vorlesung, also passt es. | Давай. У меня в это время только лекция, так что я [свободен/свободна].
 Jo, komm vorbei. Wenn du Kaffee mitbringst, zeig ich dir auch den Kofferraum. | Заезжай. Принесёшь кофе — покажу и багажник.
 #gr
 Ah, du bist das! Dachte schon, der Vermieter. | А, это ты! А то мне показалось, хозяин квартиры.
@@ -107,26 +107,26 @@ Hi! Warte, ich räum kurz mein Bett aus dem Kofferraum. | Привет! Пого
 Servus. Ich hab extra den Pizzakarton rausgenommen. | Салют. Ради тебя я даже коробку от пиццы убрал[/а].
 Cool, dass du da bist. Hast du zufällig Starthilfekabel dabei? Nur so. | Круто, что ты тут. У тебя случайно нет проводов прикурить? Просто так.
 Na? {kmst} Kilometer, und ich war nur bei der Hälfte dabei. | Ну что? {kmst} километров, из них при мне половина.
-Willkommen im Audimax. Setz dich, wo Platz ist. | Добро пожаловать в аудиторию. Садись, где свободно.
+Willkommen im Audimax. Setz dich, wo Platz ist. | Добро пожаловать. Садись, если найдёшь свободное место.
 #pr
 Puh. | Уф.
 Das kam in der Prüfung nicht dran. | Этого на экзамене не было.
 Ich google das kurz. Okay, kein Netz. | Сейчас загуглю. Ладно, сети нет.
 #letzt
-Bruder, das ist mein Mietanteil. | Братан, это моя доля аренды.
-Ich nehm auch Mensakarten. Mit Guthaben. | Могу взять карточкой в столовку. С деньгами.
+Bruder, das ist mein Mietanteil. | Братан, мне этим за квартиру платить.
+Ich nehm auch Mensakarten. Mit Guthaben. | Могу взять талонами в столовую.
 Letzter Preis steht noch in Klärung mit meiner Bank. | Последняя цена на согласовании с моим банком.
 #nein
 Digger, davon kann ich nicht mal zwei Wochen Nudeln kaufen. | Чувак, на это даже макарон на две недели не купишь.
 Nee, lass mal. Ich hab Bafög, aber auch Stolz. | Не, давай без этого. Стипендия у меня есть, но и гордость тоже.
 #ja
-Deal. Ich geh heute einkaufen. Mit Käse! | Договорились. Сегодня иду в магазин. За сыром!
+Deal. Ich geh heute einkaufen. Mit Käse! | Договорились. Сегодня куплю нормальной еды. Даже сыр!
 Passt. Hast du einen Stift? Ich hab nur einen Eyeliner. | Идёт. Ручка есть? У меня только карандаш для глаз.
 #tschau
 Hau rein. Und falls du meinen Studienausweis findest: her damit. | Давай. Если найдёшь мой студенческий — верни.
 Tschau, Dicker. Also er. Nicht du. | Пока, толстая. Это я машине. Не тебе.
 #fa
-Hier rechts wohnt meine Ex. Bitte zügig. | Тут справа живёт моё прошлое. Побыстрее, пожалуйста.
+Hier rechts wohnt meine Ex. Bitte zügig. | Тут справа живёт моя бывшая любовь. Побыстрее, пожалуйста.
 Wenn er ausgeht, einfach rollen lassen und so tun, als wäre es Absicht. | Если заглохнет, кати дальше и делай вид, что так задумано.`);
   mehr('sachlich', `
 #da
@@ -140,7 +140,7 @@ Verfügbar. Ich antworte werktags innerhalb einer Stunde. | В продаже. �
 Gern. Eine Hebebühne kann ich auf Wunsch organisieren. | С удовольствием. Могу договориться о подъёмнике.
 Termin bestätigt. Der Motor bleibt bis dahin kalt, damit Sie den Kaltstart hören. | Встреча подтверждена. Мотор до вашего приезда не завожу, послушаете холодный пуск.
 In Ordnung. Rechnen Sie mit 45 Minuten. | Хорошо. Рассчитывайте на 45 минут.
-Passt mir. Die Adresse schicke ich Ihnen jetzt. | Мне подходит. Адрес отправляю сейчас.
+Passt mir. Die Adresse schicke ich Ihnen jetzt. | Мне удобно. Адрес сейчас отправлю.
 #gr
 Guten Tag, gut hergefunden? Der Wagen steht offen, sehen Sie sich in Ruhe um. | Добрый день, легко нашли? Машина открыта, осматривайте спокойно.
 Hallo. Zum Einstieg: Baujahr {bj}, {kmst} Kilometer, alles Weitere auf Nachfrage. | Здравствуйте. Для начала: {bj} год, {kmst} километров, остальное по вопросам.
@@ -155,16 +155,16 @@ Stand heute: | На сегодня:
 Dazu habe ich eine Rechnung. | На это есть счёт.
 #letzt
 Verhandelt wird am Fahrzeug, nicht im Chat. | Торг у машины, не в чате.
-Nennen Sie eine Zahl und einen Grund. | Назовите цифру и основание.
+Nennen Sie eine Zahl und einen Grund. | Назовите сумму и обоснуйте её.
 Ein Richtwert steht in der Anzeige. Bitte dort beginnen. | Ориентир в объявлении. Начните с него.
 #nein
 Ihre Mängel sind im Preis schon enthalten. | Эти недостатки уже учтены в цене.
-Da kommen wir nicht zusammen. Haben Sie ein zweites Argument? | Так не сойдёмся. Есть второй аргумент?
+Da kommen wir nicht zusammen. Haben Sie ein zweites Argument? | Так не сойдёмся. Есть ещё аргументы?
 #ja
 Akzeptiert. Den Vertrag habe ich vorbereitet. | Принято. Договор готов.
 Gut, das ist für beide Seiten fair. | Хорошо, это честно для обеих сторон.
 #tschau
-Alles Gute. Bei Fragen zur Historie erreichen Sie mich. | Всего доброго. По истории машины можете звонить.
+Alles Gute. Bei Fragen zur Historie erreichen Sie mich. | Всего доброго. Будут вопросы по истории машины, звоните.
 Danke für das sachliche Gespräch. | Спасибо за деловой разговор.
 #fa
 Schalten Sie einmal vom dritten in den zweiten. Da kratzt es, wenn die Synchronringe verschlissen sind. | Включите с третьей вторую. Если изношены синхронизаторы, будет скрежет.
@@ -181,19 +181,19 @@ Anscheinend. | Видимо.
 Bin da. | Буду на месте.
 Klingeln. | Позвоните в дверь.
 Kommen Sie halt. | Ну приезжайте.
-Hof hinten. | Двор сзади.
+Hof hinten. | Заезжайте во двор.
 #gr
 Tür ist offen. | Дверь открыта.
 Sie also. | Вы, значит.
 Der da. Nicht der andere. | Вот эта. Не та.
 Tach. | Здрасьте.
 Regnet gleich. | Сейчас дождь пойдёт.
-{wagen}. Wie im Text. | {wagen}. Как в тексте.
+{wagen}. Wie im Text. | {wagen}. Как в объявлении.
 Machen Sie mal. | Ну давайте.
 #pr
 Joa. | Ну.
-Weiß man nicht. Doch: | Не поймёшь. А, нет:
-Fragen Sie den TÜV. | Спросите у техосмотра.
+Weiß man nicht. Doch: | Сложно сказать. Хотя:
+Fragen Sie den TÜV. | Спросите на техосмотре.
 #letzt
 Lesen können Sie? | Читать умеете?
 Nö. | Не-а.
@@ -202,7 +202,7 @@ Steht da. | Там написано.
 Dann nicht. | Ну и не надо.
 Zu wenig. | Мало.
 #ja
-Von mir aus. | По мне, так можно.
+Von mir aus. | Ну, можно.
 Is gut. | Добро.
 #tschau
 Tschüss. | Пока.
@@ -259,7 +259,7 @@ Hallo, hallo! Haben Sie gut hergefunden? Hier steht das gute Stück. | Здра�
 Ich habe ihm gesagt, dass heute jemand Nettes kommt. | Я ей сказал[/а], что сегодня придёт хороший человек.
 Kommen Sie, kommen Sie. Das Tor klemmt, das hat aber Charakter. | Проходите, проходите. Ворота заедают, но это у них характер.
 Sie erinnern mich an jemanden. Egal, an jemanden Liebes. Guten Tag! | Вы мне кого-то напоминаете. Неважно, кого-то хорошего. Добрый день!
-Ach, da werde ich doch gleich ein bisschen wehmütig. Der {wagen} und ich, seit Jahren. | Ох, что-то взгрустнулось. {wagen} и я, столько лет.
+Ach, da werde ich doch gleich ein bisschen wehmütig. Der {wagen} und ich, seit Jahren. | Ох, что-то взгрустнулось. Столько лет мы вместе: {wagen} и я.
 Grüß Gott, oder wie man hier sagt. Fühlen Sie sich wie zu Hause. | Здравствуйте, гость дорогой. Чувствуйте себя как дома.
 Setzen Sie sich erst mal rein. Er mag das. | Сначала посидите в ней. Ей это нравится.
 #pr
@@ -281,15 +281,15 @@ Gute Fahrt! Er steht nachts gern unter einem Baum. | Доброго пути! П
 Passen Sie auf sich auf. Und auf ihn. Aber auf sich zuerst. | Берегите себя. И её. Но сначала себя.
 #fa
 Schauen Sie, der Kirschbaum! Den habe ich als Kind gepflanzt. Oder dieser da. | Смотрите, вишня! Я её в детстве посадил[/а]. Или вон ту.
-Nehmen Sie ruhig den längeren Weg. Es ist ja der letzte. | Поезжайте длинной дорогой. Она ведь последняя.`);
+Nehmen Sie ruhig den längeren Weg. Es ist ja der letzte. | Поезжайте длинной дорогой. Это ведь моя последняя поездка на ней.`);
   mehr('blender', `
 #da
 Mein Freund, noch ist er da. Noch! | Друг мой, пока ещё здесь. Пока!
 Ja, aber der Preis steigt stündlich. Kleiner Scherz. Oder? | Да, но цена растёт каждый час. Шутка. Или нет?
 Für Sie immer. Sie haben Geschmack, das merke ich am Hallo. | Для вас всегда. У вас есть вкус, это видно по «здравствуйте».
 Er steht hier und glänzt. Ein {wagen}, wie ihn das Werk nie wieder hinbekommen hat. | Стоит и сияет. {wagen}, какую завод повторить уже не смог.
-Glückwunsch! Sie sind auf der Shortlist. | Поздравляю! Вы в коротком списке.
-Noch frei, aber zwei Sammler aus München rufen an. Einer davon weint. | Свободна, но звонят два коллекционера из Мюнхена. Один плачет.
+Glückwunsch! Sie sind auf der Shortlist. | Поздравляю! Вы среди избранных покупателей.
+Noch frei, aber zwei Sammler aus München rufen an. Einer davon weint. | Ещё продаётся, но звонят два коллекционера из Мюнхена. Один плачет.
 #tm
 Kommen Sie heute. Bringen Sie Bargeld und eine Sonnenbrille mit. | Приезжайте сегодня. Возьмите наличные и тёмные очки.
 Der rote Teppich ist in der Reinigung, aber kommen Sie trotzdem. | Красная дорожка в химчистке, но всё равно приезжайте.
@@ -333,52 +333,52 @@ Noch. Ich habe die Finger schon auf Löschen. | Пока да. Палец уже
 Ja, bis 18 Uhr. Danach nicht mehr. | Да, до шести. Потом уже нет.
 #tm
 Halbe Stunde. Ich warte nicht. | Полчаса. Ждать не буду.
-Gut, vor dem um drei. Nicht danach. | Хорошо, до того, кто в три. Не после.
+Gut, vor dem um drei. Nicht danach. | Хорошо, но до трёх. В три придёт другой покупатель.
 Kommen Sie, und bringen Sie das Geld gleich mit. | Приезжайте и сразу с деньгами.
 Sofort oder gar nicht. Also sofort. | Сейчас или никогда. То есть сейчас.
 #gr
-Sie sind zu spät. Oder zu früh. Egal, los. | Вы опоздали. Или рано. Неважно, поехали.
+Sie sind zu spät. Oder zu früh. Egal, los. | Вы опоздали. Или рано пришли. Неважно, давайте быстрее.
 Fünf Minuten, dann muss ich wissen, was Sache ist. | Пять минут, потом мне нужен ответ.
 Der {wagen}, vier Räder, Motor, fertig. Nehmen Sie ihn? | {wagen}, четыре колеса, мотор, всё. Берёте?
 Haben Sie den da drüben gesehen? Der wartet nur, dass Sie gehen. | Видите вон того? Он ждёт, когда вы уйдёте.
 Nicht so viel gucken, das sieht man doch alles. | Не разглядывайте так, и так всё видно.
-Kommen Sie vom Handel? Nein? Gut. Dann zack, zack. | Вы перекупщик? Нет? Хорошо. Тогда раз-два.
+Kommen Sie vom Handel? Nein? Gut. Dann zack, zack. | Вы перекупщик? Нет? Хорошо. Тогда живее.
 Telefon klingelt schon wieder. Sehen Sie? Alle wollen ihn. | Опять телефон. Видите? Все хотят.
 #pr
 Kurz, die Uhr läuft: | Коротко, время идёт:
 Wieder so eine Frage. | Опять эти вопросы.
-Zum letzten Mal: | В последний раз:
+Zum letzten Mal: | Повторять не буду:
 #letzt
 Fragen kostet Zeit. Zeit kostet extra. | Вопросы — это время. Время за отдельную плату.
-Kommen, zahlen, mitnehmen. Das ist der letzte Preis. | Приехать, заплатить, забрать. Вот последняя цена.
+Kommen, zahlen, mitnehmen. Das ist der letzte Preis. | Приехали, заплатили, забрали. Вот и вся последняя цена.
 Der Nächste fragt so etwas nicht. | Следующий такого не спросит.
 #nein
-Schade um Ihre Anfahrt. | Жаль вашей дороги сюда.
+Schade um Ihre Anfahrt. | Зря только приехали.
 Noch so eine Zahl und ich mache das Tor zu. | Ещё одна такая цифра, и я закрываю ворота.
 #ja
 Na endlich. Hier, hier und hier unterschreiben. | Наконец-то. Подпись тут, тут и тут.
 Gut, gut, gut. Geld, Schlüssel, tschüss. | Хорошо, хорошо, хорошо. Деньги, ключ, пока.
 #tschau
 Weg da, die Einfahrt wird gebraucht. | Освободите въезд, он нужен.
-Ich sage dem um drei ab. Falls es ihn gibt. | Отменю того, что в три. Если он существует.
+Ich sage dem um drei ab. Falls es ihn gibt. | Отменю покупателя, который придёт в три. Если он вообще существует.
 #fa
-Abkürzung! Hier! Zu spät. | Срезать! Тут! Поздно.
-Reicht das nicht langsam? Autos fahren halt. | Может, хватит? Машины ездят, это нормально.`);
+Abkürzung! Hier! Zu spät. | Срежем тут! Сюда! А, поздно.
+Reicht das nicht langsam? Autos fahren halt. | Может, хватит кататься? Едет же, что вам ещё надо.`);
   mehr('ahnungslos', `
 #da
 Ich glaube schon, ich gucke mal aus dem Fenster. Ja. | Вроде да, посмотрю в окно. Да.
 Äh, ja? Er hat nichts anderes gesagt. | Э-э, да? Он ничего другого не говорил.
 Welcher Wagen? Ach der. Ja. | Какая машина? А, эта. Да.
-Hallo, hier ist nicht der Besitzer. Aber ja. | Здравствуйте, это не владелец. Но да.
+Hallo, hier ist nicht der Besitzer. Aber ja. | Здравствуйте, я не владелец. Но да, продаётся.
 Ja, der steht noch da. Ist das gut oder schlecht? | Да, ещё стоит. Это хорошо или плохо?
 Auf dem Zettel steht: „Immer ja sagen.“ Also ja. | На бумажке написано: «Всегда говорить да». Значит, да.
 #tm
 Darf man das einfach so? Dann ja. | А так можно? Тогда да.
 Kommen Sie, ich finde bis dahin den Schlüssel. Hoffe ich. | Приезжайте, к тому времени найду ключ. Надеюсь.
 Ich frage ihn. Er geht nicht ran. Also ja. | Спрошу его. Не берёт трубку. Значит, да.
-Klar, ich bin die Person mit dem ratlosen Gesicht. | Конечно, я тот человек с растерянным лицом.
+Klar, ich bin die Person mit dem ratlosen Gesicht. | Конечно. Узнаете меня по растерянному лицу.
 #gr
-Sind Sie vom Amt? Nein? Dann ist es dieser hier. | Вы из ведомства? Нет? Тогда вот эта.
+Sind Sie vom Amt? Nein? Dann ist es dieser hier. | Вы из полиции? Нет? Тогда вот эта.
 Guten Tag. Das ist vorne. Glaube ich. | Добрый день. Это перёд. Кажется.
 Hallo! Ich habe den Zettel mit den Antworten dabei. | Здравствуйте! Бумажка с ответами у меня.
 Also das ist ein, Moment, {wagen}. Steht hinten drauf. | Так, это, секунду, {wagen}. Сзади написано.
@@ -388,22 +388,22 @@ Schön, dass Sie da sind. Wissen Sie, wie die Haube aufgeht? | Хорошо, ч�
 #pr
 Zeile vier, glaube ich: | Кажется, строка четыре:
 Oh, da ist ein Kaffeefleck drauf. Ungefähr: | Ой, тут пятно от кофе. Примерно:
-Dafür habe ich einen Telefonjoker, aber der schläft. | Для этого у меня есть звонок другу, но он спит.
+Dafür habe ich einen Telefonjoker, aber der schläft. | Тут бы позвонить другу, но он спит.
 #letzt
 Ich darf Zahlen nur vorlesen, nicht ändern. | Мне можно только читать цифры, не менять.
 Den letzten? Er hat mir nur den ersten gesagt. | Последнюю? Он назвал мне только первую.
-Da muss ich ihn anrufen. Tut, tut, tut. Nein. | Надо ему позвонить. Ту, ту, ту. Нет.
+Da muss ich ihn anrufen. Tut, tut, tut. Nein. | Надо позвонить хозяину. Гудки, гудки. Не берёт.
 #nein
 Ich glaube, da bekomme ich Ärger. | Кажется, мне за это влетит.
 Rot unterstrichen steht hier: Nein. | Тут красным подчёркнуто: «Нет».
 #ja
-Er hat gerade eine Daumen-hoch geschickt. Oder eine Faust. Also ja. | Он прислал большой палец. Или кулак. Значит, да.
-Klingt nach viel Geld. Einverstanden! | Звучит как много денег. Договорились!
+Er hat gerade eine Daumen-hoch geschickt. Oder eine Faust. Also ja. | Хозяин прислал большой палец вверх. Или кулак. Значит, да.
+Klingt nach viel Geld. Einverstanden! | Ого, это много денег. Договорились!
 #tschau
 Tschüss! Vergessen Sie das Auto nicht. | До свидания! Машину не забудьте.
 War ich gut? Das war mein erstes Mal. | Нормально получилось? Это у меня впервые.
 #fa
-Der Pfeil da ist grün. Grün ist doch immer gut. | Та стрелка зелёная. Зелёный ведь всегда хорошо.
+Der Pfeil da ist grün. Grün ist doch immer gut. | Та стрелка зелёная. Зелёный — это ведь всегда хорошо?
 Wofür ist das dritte Pedal? | А третья педаль зачем?`);
   mehr('schwoerer', `
 #an
@@ -419,7 +419,7 @@ Interessant, dass Sie das genau jetzt fragen. Ja, er ist da. | Интересн�
 Noch da. {wer} waren schon zweimal hier. | Ещё здесь. {wer} уже дважды приходили.
 #tm
 Kommen Sie zu Fuß durch den Regen. Regen löscht Spuren. | Идите пешком под дождём. Дождь смывает следы.
-Einverstanden. Erkennungszeichen: Sie tragen eine Banane. | Согласен[/на]. Опознавательный знак: у вас в руке банан.
+Einverstanden. Erkennungszeichen: Sie tragen eine Banane. | Соглас[ен/на]. Опознавательный знак: у вас в руке банан.
 Gut. Falls ich Sie nicht grüße, bin ich es. | Хорошо. Если я не поздороваюсь, значит, это я.
 Biegen Sie vorher zweimal falsch ab. | По дороге дважды сверните не туда.
 #gr
@@ -431,22 +431,22 @@ Haben Sie heute schon eine Straßenlaterne tagsüber brennen sehen? Eben. | Ви
 Den Kilometerstand haben {wer} freigegeben. Ich sage nur: {kmst}. | Пробег одобрили {wer}. Скажу только: {kmst}.
 Drehen Sie sich langsam um. Gut. Kein Reißverschluss am Rücken. | Медленно повернитесь. Хорошо. Молнии на спине нет.
 #pr
-Wer hat Ihnen diese Frage gegeben? | Кто дал вам этот вопрос?
+Wer hat Ihnen diese Frage gegeben? | Кто велел вам это спросить?
 Ich sage es, aber ich bewege dabei die Lippen nicht. | Скажу, но не шевеля губами.
-Es gibt eine Akte dazu. Darin steht: | На это есть папка. Там сказано:
+Es gibt eine Akte dazu. Darin steht: | На этот счёт есть секретная папка. Там сказано:
 #letzt
 Genau diesen Satz sagen {wer} auch immer. | Именно так всегда говорят {wer}.
 Aha. Sie sind also einer von denen. | Ага. Значит, вы из этих.
 Der letzte Preis liegt in einem Schließfach. | Последняя цена лежит в ячейке на вокзале.
 #nein
-Sie blinzeln im Takt. Nein. | Вы моргаете в такт. Нет.
+Sie blinzeln im Takt. Nein. | Вы моргаете азбукой Морзе. Нет.
 So viel zahlen {wer} allein für Schweigen. | Столько {wer} платят за одно только молчание.
 #ja
 Gut. Der Vertrag ist mit Zitronensaft geschrieben. | Хорошо. Договор написан лимонным соком.
-Einverstanden. Sprechen Sie das nie laut aus. | Согласен[/на]. Никогда не произносите это вслух.
+Einverstanden. Sprechen Sie das nie laut aus. | Соглас[ен/на]. Никогда не произносите это вслух.
 #tschau
 Gehen Sie rückwärts, dann sieht es aus, als kämen Sie. | Уходите спиной вперёд, будет похоже, что вы пришли.
-Wir hören uns. Alle hören uns. | Услышимся. Нас все слышат.
+Wir hören uns. Alle hören uns. | До связи. Нас всё равно все слушают.
 #fa
 Der Zebrastreifen ist ein Strichcode. Fahren Sie nicht zu langsam drüber. | Зебра — это штрихкод. Не проезжайте её слишком медленно.
 Hinter uns ist seit zwei Minuten niemand. Das ist doch verdächtig. | За нами две минуты никого. Подозрительно же.`);
@@ -460,7 +460,7 @@ Er ist da. Sind Sie es auch? | Она здесь. А вы?
 Ich habe Ihre Nachricht gespürt, bevor sie kam. Ja. | Я почувствовал[/а] ваше сообщение ещё до того, как оно пришло. Да.
 Alles ist noch da, nichts geht je verloren. Der Wagen auch nicht. | Всё ещё здесь, ничто не исчезает. Машина тоже.
 Das Pendel sagt ja. Ich habe auch in die Garage geschaut. | Маятник говорит да. В гараж я тоже заглянул[/а].
-Noch hier. Er wartet auf jemanden mit Sternzeichen Waage. | Ещё здесь. Ждёт кого-то со знаком Весы.
+Noch hier. Er wartet auf jemanden mit Sternzeichen Waage. | Ещё здесь. Ждёт кого-то, кто по гороскопу Весы.
 Ja, Lichtwesen, er ist noch da. | Да, светлое существо, она ещё здесь.
 #tm
 Kommen Sie, wenn die Sonne über dem Carport steht. | Приезжайте, когда солнце встанет над навесом.
@@ -469,11 +469,11 @@ Der Kosmos hat Mittwoch frei. Ich auch. | У космоса среда своб�
 Ja. Ich räuchere ihn noch schnell aus. | Да. Я только успею окурить её шалфеем.
 #gr
 Willkommen. Stellen Sie sich dem {wagen} bitte kurz vor. | Добро пожаловать. Представьтесь, пожалуйста, {wagen}.
-Ihre Aura ist heute metallic. Das passt. | Ваша аура сегодня металлик. Подходит.
+Ihre Aura ist heute metallic. Das passt. | Ваша аура сегодня цвета «металлик». К машине подходит.
 Leise, er meditiert. Seit Dienstag. Er springt dann auch nicht an. | Тише, она медитирует. Со вторника. И тогда не заводится.
 Ich habe die Reifen nach den Himmelsrichtungen benannt. Das ist Nordwest. | Я назвал[/а] колёса по сторонам света. Это Северо-Запад.
 Legen Sie die Hand aufs Dach. Spüren Sie {kmst} Kilometer Erinnerung? | Положите руку на крышу. Чувствуете {kmst} километров воспоминаний?
-Kommen Sie herein, das Räucherstäbchen brennt noch. Das andere war der Kabelbaum. | Проходите, благовония ещё горят. А то другое была проводка.
+Kommen Sie herein, das Räucherstäbchen brennt noch. Das andere war der Kabelbaum. | Проходите, это благовония горят. Хотя нет, кажется, проводка.
 Sie sind eine alte Seele. Das merkt man an den Schuhen. | Вы старая душа. По ботинкам видно.
 #pr
 Lassen Sie die Antwort zu uns kommen. Da ist sie: | Пусть ответ придёт сам. Вот он:
@@ -482,16 +482,16 @@ Die Frage ist gelb. Die Antwort ist blau: | Вопрос жёлтый. Отве�
 #letzt
 Preise sind nur Energie mit Komma. | Цены — это лишь энергия с запятой.
 Fragen Sie das Ihr inneres Sparschwein. | Спросите об этом свою внутреннюю копилку.
-Oh, da hat sich gerade etwas verschlossen. | Ой, сейчас что-то закрылось.
+Oh, da hat sich gerade etwas verschlossen. | Ой, у меня только что закрылась чакра.
 #nein
 Der {stein} ist gerade matt geworden. | {stein} только что потускнел.
-Das würde sein Karma verbeulen. | Это помнёт ей карму.
+Das würde sein Karma verbeulen. | От такой цены у неё помнётся карма.
 #ja
 Ja. Ich habe gerade eine Gänsehaut. Sie auch? | Да. У меня мурашки. У вас тоже?
 Es fließt. Unterschreiben wir im Uhrzeigersinn. | Поток пошёл. Подписываем по часовой стрелке.
 #tschau
 Bedanken Sie sich bei jeder Tankstelle. | Благодарите каждую заправку.
-Gehen Sie in Licht. Und in Abblendlicht. | Идите в свете. И в ближнем свете тоже.
+Gehen Sie in Licht. Und in Abblendlicht. | Да пребудет с вами свет. Ближний, дальний и аварийный.
 #fa
 Schalten Sie mit dem Herzen, nicht mit der Hand. Doch, mit der Hand. | Переключайте сердцем, а не рукой. А нет, рукой.
 In dieser Kurve lade ich mich immer auf. | В этом повороте я всегда заряжаюсь.`);
@@ -499,41 +499,41 @@ In dieser Kurve lade ich mich immer auf. | В этом повороте я вс�
 #an
 Tiefer, breiter, lauter. Ein {wagen} für echte Männer, Frauen und Ohrenärzte. | Ниже, шире, громче. {wagen} для настоящих мужчин, женщин и лоров.
 Umbau zu 80 % fertig. Seit vier Jahren. | Тюнинг готов на 80 %. Уже четыре года.
-Alles legal, bis auf das Meiste. | Всё законно, кроме большинства.
+Alles legal, bis auf das Meiste. | Всё законно. Кроме почти всего.
 #da
-Jo, steht noch da, Bro. Konnte noch keiner über die Ausfahrt. | Йо, стоит, бро. Никто пока с выезда не смог съехать.
+Jo, steht noch da, Bro. Konnte noch keiner über die Ausfahrt. | Йо, стоит, бро. Она такая низкая, что со двора не выехать.
 Ja man, noch da. Aber kein Tausch gegen Roller! | Да, тут. Но на скутер не меняю!
 Klar, Digga. Hört man das nicht bis zu dir? | Конечно, братан. До тебя разве не слышно?
 Noch da. Hab nur kurz die Felgen im Bett. | Тут. Просто диски пока у меня в кровати.
-Bruder ja. Bist du dezent oder willst du auffallen? | Братан, да. Тебе скромно или чтоб заметили?
+Bruder ja. Bist du dezent oder willst du auffallen? | Братан, да. Тебе чтоб незаметно или чтоб все оборачивались?
 Er lebt! Also er steht noch zum Verkauf. | Она жива! То есть ещё продаётся.
 #tm
 Komm zum Hof, hör einfach auf den Bass. | Приезжай во двор, иди на бас.
 Safe, Bro. Aber park nicht so nah, der Lack ist frisch. | Идёт, бро. Только не паркуйся близко, краска свежая.
 Komm nach acht, dann sieht man die Unterbodenbeleuchtung. | Приезжай после восьми, видно будет подсветку днища.
-Passt. Bring Ohrstöpsel mit, ist besser. | Подходит. Беруши возьми, пригодятся.
+Passt. Bring Ohrstöpsel mit, ist besser. | Договорились. Беруши возьми, пригодятся.
 #gr
 Yo! Bleib da stehen, ich mach kurz die Haube auf. Mit Musik. | Йо! Стой там, сейчас открою капот. Под музыку.
 Was geht! {bj}er {wagen}, eine Legende. Das sag nicht nur ich. Doch, nur ich. | Здаров! {wagen}, {bj} год, легенда. Не только я так говорю. Нет, только я.
 Nicht aufs Schwellerblech treten, das ist Spachtel. | На порог не наступай, это шпаклёвка.
 Guck dir den Spalt an. Da passt kein Finger rein. Hab's probiert. Pflaster? | Глянь, какой зазор. Палец не влезет. Проверено. Пластырь есть?
-Digga, du kommst genau richtig, der Endtopf ist gerade abgefallen. Also hör mal! | Братан, ты вовремя, банка только что отвалилась. Послушай!
+Digga, du kommst genau richtig, der Endtopf ist gerade abgefallen. Also hör mal! | Братан, ты вовремя, глушитель только что отвалился. Послушай!
 Willkommen beim Projekt. Kostenpunkt bis heute: frag nicht. | Добро пожаловать в проект. Сколько вложено: не спрашивай.
 Ey, nice, dass du da bist. Hast du 'nen Wagenheber? Meiner ist drunter. | О, круто, что пришёл. Домкрат есть? Мой под ней.
 #pr
 Bruder, hör zu: | Братан, слушай:
-Safe, pass auf: | Верняк, смотри:
-Da hat der TÜV auch gefragt. | Техосмотр тоже спрашивал.
+Safe, pass auf: | Короче, смотри:
+Da hat der TÜV auch gefragt. | На техосмотре тоже спрашивали.
 #letzt
 Bro, die Folie allein war teurer als dein Fahrrad. | Бро, одна плёнка дороже твоего велика.
 Letzte Preis fragt man nicht, letzte Preis fühlt man. | Последнюю цену не спрашивают, её чувствуют.
-Ich geb dir gleich letzte Warnung, haha. | Сейчас будет последнее предупреждение, хаха.
+Ich geb dir gleich letzte Warnung, haha. | Сейчас будет не цена, а последнее предупреждение, хаха.
 #nein
-Nee, Bro. Da lacht ja die Domstrebe. | Не, бро. Даже распорка смеётся.
+Nee, Bro. Da lacht ja die Domstrebe. | Не, бро. Даже спойлер ржёт.
 Junge, für den Preis kriegst du den Aufkleber. Den kleinen. | Слушай, за эту цену получишь наклейку. Маленькую.
 #ja
 Ehrenmove! Pack die Hand hier drauf. | Уважаю! Давай пять.
-Okay, nimm ihn. Aber wehe, du machst ihn höher. | Ладно, бери. Но только попробуй её поднять.
+Okay, nimm ihn. Aber wehe, du machst ihn höher. | Ладно, бери. Но только попробуй поднять ей подвеску.
 #tschau
 Bordsteine immer schräg, Bruder. Immer schräg. | Бордюры только наискосок, братан. Только наискосок.
 Schick Video, wenn du ihn anlässt! | Скинь видео, когда заведёшь!
@@ -556,31 +556,31 @@ Solange Sie fragen, bleibt er im Raum. In der Garage, genauer gesagt. | Пока
 Kommen Sie. Man muss den Dingen begegnen. | Приезжайте. С вещами нужно встречаться лично.
 Jeder Zeitpunkt ist der richtige, außer Dienstag, da ist Müllabfuhr. | Любой момент верный, кроме вторника, вывозят мусор.
 Der Weg ist das Ziel, aber die Hausnummer ist wichtig. | Путь и есть цель, но номер дома важен.
-Einverstanden. Bringen Sie Ihre Zweifel mit. | Согласен[/на]. Захватите свои сомнения.
+Einverstanden. Bringen Sie Ihre Zweifel mit. | Соглас[ен/на]. Захватите свои сомнения.
 #gr
 Sie sind gekommen. Sie hätten auch nicht kommen können. Beachtlich. | Вы пришли. А могли бы и не прийти. Примечательно.
 Dies ist der {wagen}. Oder das, was wir so nennen. | Это {wagen}. Или то, что мы так называем.
-Setzen wir uns kurz auf den Bordstein und fangen beim Rad an. Historisch. | Присядем на бордюр и начнём с колеса. Исторически.
+Setzen wir uns kurz auf den Bordstein und fangen beim Rad an. Historisch. | Присядем на бордюр и начнём с колеса. С его изобретения.
 Guten Tag. Der Rost und ich, wir haben Frieden geschlossen. | Добрый день. Мы с ржавчиной заключили мир.
 {kmst} Kilometer, und doch steht er wieder hier. | {kmst} километров, и всё же она снова здесь.
 Man steigt nie zweimal in dasselbe Auto. Der Sitz verstellt sich nämlich. | Нельзя дважды сесть в одну машину. Сиденье сдвигается.
 Bevor Sie fragen: Ich weiß es auch nicht. | Прежде чем вы спросите: я тоже не знаю.
 #pr
-Betrachten wir es andersherum. | Посмотрим на это наоборот.
-Schon das Wort „stimmt“ ist schwierig, jedoch: | Уже слово «верно» сложное, однако:
+Betrachten wir es andersherum. | Посмотрим на это с другой стороны.
+Schon das Wort „stimmt“ ist schwierig, jedoch: | Само слово «правда» — вещь сложная, однако:
 Der Weise schweigt, der Verkäufer sagt: | Мудрец молчит, а продавец говорит:
 #letzt
 Der letzte Preis ist der, den wir am Ende bereuen. | Последняя цена та, о которой мы в конце пожалеем.
 Sie fragen nach dem Preis, aber nicht nach dem Wert. Schade. | Вы спрашиваете о цене, но не о ценности. Жаль.
-Mit der Grammatik haben Sie auch die Welt vereinfacht. | Вместе с грамматикой вы упростили и мир.
+Mit der Grammatik haben Sie auch die Welt vereinfacht. | Вы упростили фразу, а вместе с ней и весь мир.
 #nein
 Diese Zahl ist möglich, aber nicht notwendig. | Эта цифра возможна, но не необходима.
 Ich erkenne Ihr Angebot an. Ich nehme es nur nicht an. | Я признаю ваше предложение. Просто не принимаю.
 #ja
-Wer loslässt, hat beide Hände frei. Einverstanden. | У отпустившего обе руки свободны. По рукам.
+Wer loslässt, hat beide Hände frei. Einverstanden. | Кто отпускает, у того свободны обе руки. По рукам.
 Ja. Der Zweifel kommt dann heute Abend. | Да. Сомнения придут вечером.
 #tschau
-Fahren Sie nicht weg. Fahren Sie hin. | Не уезжайте. Приезжайте куда-нибудь.
+Fahren Sie nicht weg. Fahren Sie hin. | Не уезжайте откуда-то. Езжайте куда-то.
 Nun haben Sie ein Auto. Oder es Sie. | Теперь у вас есть машина. Или вы у неё.
 #fa
 Der Rückspiegel zeigt uns, was war, und einen Lieferwagen. | Зеркало показывает нам прошлое и фургон.
@@ -594,13 +594,13 @@ Baujahr {bj}, ich war dabei. Zweimal. | Год выпуска {bj}, я прис�
 Heute ja. Morgen haben Sie ihn schon. | Сегодня да. Завтра она уже у вас.
 Wann ist „noch“? Aber ja, in diesem Jahr ist er da. | Когда это «ещё»? Но да, в этом году она здесь.
 Das haben Sie mich {jahr} auch gefragt. Ja. | В {jahr} году вы меня тоже об этом спрашивали. Да.
-Er ist da, war da und wird da gewesen sein. | Она здесь, была здесь и будет здесь побывавшей.
-Ich antworte Ihnen aus dem Mittwoch. Ja. | Отвечаю вам из среды. Да.
+Er ist da, war da und wird da gewesen sein. | Она была здесь, есть здесь и будет здесь.
+Ich antworte Ihnen aus dem Mittwoch. Ja. | Отвечаю вам из следующей среды. Да.
 Noch da! Puh, dann bin ich im richtigen Jahrzehnt. | Ещё здесь! Уф, значит, десятилетие правильное.
 #tm
 Kommen Sie gestern, da habe ich Zeit. Sonst heute. | Приезжайте вчера, у меня есть время. Или сегодня.
-Wir sehen uns um drei. Sie werden vier sagen. | Увидимся в три. Вы скажете в четыре.
-Abgemacht. Ich fahre kurz vor und warte. | Договорились. Я проскочу вперёд и подожду.
+Wir sehen uns um drei. Sie werden vier sagen. | Увидимся в три. Хотя вы опоздаете на час.
+Abgemacht. Ich fahre kurz vor und warte. | Договорились. Я перенесусь вперёд и подожду вас там.
 Einverstanden. Ziehen Sie das blaue Hemd an, wie immer. | Хорошо. Наденьте синюю рубашку, как всегда.
 #gr
 Ah, der entscheidende Moment! In den Büchern steht er falsch. | А, решающий момент! В учебниках он описан неверно.
@@ -623,7 +623,7 @@ In allen Zeitlinien sage ich hier nein. | Во всех временных ли�
 Ihr Enkel wird mir recht geben. | Ваши внуки со мной согласятся.
 #ja
 Na endlich, ich kenne den Satz schon auswendig: Einverstanden! | Наконец-то, эту фразу я знаю наизусть: по рукам!
-Ja. Damit ist {jahr} gerettet. | Да. Этим {jahr} год спасён.
+Ja. Damit ist {jahr} gerettet. | Да. Теперь {jahr} год спасён.
 #tschau
 Wir treffen uns wieder. Sie haben dann meinen Regenschirm. | Мы ещё встретимся. У вас будет мой зонт.
 Falls Sie mich morgen sehen: Nicht ansprechen, da kenne ich Sie noch nicht. | Увидите меня завтра — не заговаривайте, я вас ещё не знаю.
@@ -646,10 +646,10 @@ Ja, aber {name} schläft auf der Motorhaube. Vor vier geht nichts. | Да, но 
 {name} hat nach dem Mittagessen Zeit. | {name} принимает после обеда.
 Kommen Sie, aber bitte kein Parfüm. | Приезжайте, но без духов, пожалуйста.
 Gern. Leckerli helfen, das ist keine Bestechung. | С радостью. Лакомство поможет, это не взятка.
-Passt. Wenn {name} die Tür nicht freigibt, klopfen Sie noch mal. | Подходит. Если {name} не пускает, постучите ещё раз.
+Passt. Wenn {name} die Tür nicht freigibt, klopfen Sie noch mal. | Договорились. Если {name} не пускает, постучите ещё раз.
 #gr
 Bleiben Sie kurz stehen. {name} umrundet Sie einmal. Gut, bestanden. | Постойте минуту. {name} обойдёт вас вокруг. Хорошо, проверка пройдена.
-Nicht den Wagen zuerst begrüßen! {name} ist sonst drei Tage beleidigt. | Не здоровайтесь сначала с машиной! {name} обижается на три дня.
+Nicht den Wagen zuerst begrüßen! {name} ist sonst drei Tage beleidigt. | Сначала поздоровайтесь со мной и зверем, потом с машиной! А то {name} обидится на три дня.
 Guten Tag. Die Pfotenabdrücke auf dem {wagen} sind Unterschriften. | Добрый день. Следы лап на {wagen} — это подписи.
 Ah, Sie. {name} hat Sie sich größer vorgestellt. | А, это вы. {name} ожидает кого-то повыше.
 {name} spricht, ich übersetze. Fangen Sie an. | Говорит {name}, я перевожу. Начинайте.
@@ -658,22 +658,22 @@ Hallo! Setzen Sie sich, aber nicht dahin. Und nicht dahin. | Здравству�
 #pr
 {name} hebt die linke Pfote, das heißt: | {name} поднимает левую лапу, это значит:
 Fragen Sie bitte etwas langsamer, {name} denkt mit. | Спрашивайте помедленнее, {name} думает.
-Ohren nach vorn, also ehrlich: | Уши вперёд, значит, честно:
+Ohren nach vorn, also ehrlich: | Уши торчком, значит, говорю честно:
 #letzt
-{name} hat gerade den Raum verlassen. | {name} покидает комнату.
-Den letzten Preis kennt nur {name}. Fragen Sie mit einer Bürste in der Hand. | Последнюю цену знает только {name}. Спрашивайте с щёткой в руке.
+{name} hat gerade den Raum verlassen. | {name} слышит это и выходит из комнаты.
+Den letzten Preis kennt nur {name}. Fragen Sie mit einer Bürste in der Hand. | Последнюю цену знает только {name}. Возьмите щётку, почешите и спросите.
 {name} knurrt nicht. Das bin ich. | Это не {name} рычит. Это я.
 #nein
-Schwanz unten. Das ist ein Nein. | Хвост опущен. Это нет.
-{name} hat auf Ihr Angebot gesetzt. Wörtlich. | {name} садится на ваше предложение. Буквально.
+Schwanz unten. Das ist ein Nein. | {name} опускает хвост. Это значит «нет».
+{name} hat auf Ihr Angebot gesetzt. Wörtlich. | {name} сидит на листке с вашей ценой. Это отказ.
 #ja
-{name} legt die Pfote drauf. Das ist rechtsgültig. | {name} кладёт лапу. Это имеет силу.
+{name} legt die Pfote drauf. Das ist rechtsgültig. | {name} ставит отпечаток лапы. Это как подпись.
 Ja! {name} hat Sie adoptiert. Der Wagen gehört dazu. | Да! {name} вас усыновляет. Машина прилагается.
 #tschau
-{name} winkt. Nein, da war eine Fliege. | {name} машет. А нет, это была муха.
-Hören Sie es miauen, ist {name} mitgefahren. Bitte melden. | Если кто-то подаёт голос сзади, {name} едет с вами. Сообщите.
+{name} winkt. Nein, da war eine Fliege. | {name} машет вам лапой. А нет, просто отгоняет муху.
+Hören Sie es miauen, ist {name} mitgefahren. Bitte melden. | Если услышите сзади голос, значит, {name} едет с вами. Позвоните мне.
 #fa
-Bitte alle 500 Meter kurz loben. Nicht mich. | Каждые 500 метров хвалите. Не меня.
+Bitte alle 500 Meter kurz loben. Nicht mich. | {name} любит, когда хвалят. Каждые 500 метров, пожалуйста.
 {name} hasst diesen Briefkasten. Schneller vorbei. | {name} ненавидит этот почтовый ящик. Проезжайте быстрее.`);
   mehr('prepper', `
 #an
@@ -689,9 +689,9 @@ Ja. Tarnnetz ist nur für die Vögel. | Да. Маскировочная сет�
 Steht bereit. Antworten Sie, solange es Strom gibt. | Готова. Отвечайте, пока есть электричество.
 #tm
 Kommen Sie bei Tageslicht. Nachts sind die Glöckchen gespannt. | Приезжайте засветло. Ночью натянуты колокольчики.
-Treffpunkt Garage. Bei Alarm: Ausweichpunkt Bäckerei. | Место встречи гараж. При тревоге: запасная точка, пекарня.
+Treffpunkt Garage. Bei Alarm: Ausweichpunkt Bäckerei. | Место встречи — гараж. При тревоге — пекарня.
 Genehmigt. Eine Person, kein Rucksack. | Разрешаю. Один человек, без рюкзака.
-Ja. Bringen Sie Wasser mit, das zählt als Eintritt. | Да. Возьмите воду, это за вход.
+Ja. Bringen Sie Wasser mit, das zählt als Eintritt. | Да. Возьмите воду, это плата за вход.
 #gr
 Halt. Schuhe zeigen. Damit laufen Sie keine drei Tage. Na gut. | Стоять. Покажите обувь. В такой и трёх дней не пройти. Ну ладно.
 Sie kommen ohne Helm? Mutig. Da steht der {wagen}. | Без каски? Смело. Вот {wagen}.
@@ -699,24 +699,24 @@ Schön. Sie sind Nummer drei auf meiner Liste der Überlebenden. | Хорошо.
 Zehn Liter Kanister rechts, Beil links, Auto Mitte. Willkommen. | Канистра справа, топор слева, машина посередине. Добро пожаловать.
 Hören Sie den Wind? Ich auch nicht. Genau das ist es. | Слышите ветер? Я тоже нет. Вот именно.
 Willkommen auf der sicheren Seite vom Gartenzaun. | Добро пожаловать на безопасную сторону забора.
-Der Wagen kann alles: fahren, schlafen, Dosen wärmen. Auf dem Krümmer. | Машина умеет всё: ехать, служить спальней, греть консервы. На коллекторе.
+Der Wagen kann alles: fahren, schlafen, Dosen wärmen. Auf dem Krümmer. | Машина умеет всё: ехать, служить спальней, греть консервы. На горячем моторе.
 #pr
 Lagebericht: | Доклад по обстановке:
 Dafür habe ich eine laminierte Karte. | На это у меня заламинированная карточка.
 Vor dem Stromausfall noch schnell: | Быстро, пока не отключили свет:
 #letzt
-Handeln ist gut, Tauschhandel ist besser. Haben Sie Batterien? | Торг хорошо, бартер лучше. Батарейки есть?
+Handeln ist gut, Tauschhandel ist besser. Haben Sie Batterien? | Торг — хорошо, обмен — лучше. Батарейки есть?
 Unter Beschuss verhandle ich nicht. | Под обстрелом переговоров не веду.
 Letzter Preis ist mein Codewort. Jetzt muss ich es ändern. | «Последняя цена» — мой пароль. Теперь придётся менять.
 #nein
-Dafür gibt es bei mir eine halbe Kerze. | За это у меня дают полсвечи.
+Dafür gibt es bei mir eine halbe Kerze. | За такие деньги могу дать полсвечи.
 Abgelehnt. Vorräte schonen. | Отклонено. Бережём запасы.
 #ja
-Einverstanden. Der Klappspaten geht mit. | Согласие. Сапёрная лопатка в комплекте.
+Einverstanden. Der Klappspaten geht mit. | Соглас[ен/на]. Сапёрная лопатка в комплекте.
 Genehmigt. Quittung in doppelter Ausführung, eine wird vergraben. | Разрешаю. Квитанция в двух экземплярах, один закапываем.
 #tschau
 Halb voll ist leer! Immer tanken! | Полбака — это пусто! Всегда заправляйтесь!
-Wenn die Sirene geht: Das ist samstags nur die Probe. | Если завоет сирена: по субботам это проверка.
+Wenn die Sirene geht: Das ist samstags nur die Probe. | Если в субботу завоет сирена, не бойтесь: это проверка.
 #fa
 Merken: Diese Brücke hält Panzer. Und Reisebusse. | Запомните: этот мост держит танк. И туристический автобус.
 Hier könnte man sich eingraben. Nur so ein Gedanke. | Тут можно окопаться. Просто мысль.`);
@@ -736,14 +736,14 @@ Er ist noch frei, er ist noch mein, doch morgen könnt er deiner sein. | Она 
 So komm herbei, so komm geschwind, bevor ein andrer ihn gewinnt. | Спеши сюда, спеши скорей, пока открыта эта дверь.
 Komm, wann du magst, ich bin zu Haus, bei Regen auch, ich geh nicht raus. | В любое время жду тебя, хоть в свете дня, хоть в шум дождя.
 Am Tor, da klingle nur nicht lang, sonst fängt der Hund mit Singen an. | Ты долго в двери не звони, собака любит петь, пойми.
-Ich freu mich sehr auf dein Gesicht, vergiss nur deinen Ausweis nicht. | Я буду рад[/а], ты приходи, и паспорт свой не позабудь в пути.
+Ich freu mich sehr auf dein Gesicht, vergiss nur deinen Ausweis nicht. | Я встрече рад[/а], счастливый путь, и паспорт взять не позабудь.
 #gr
 Da bist du ja, da steht er auch, mit altem Blech und rundem Bauch. | Вот ты пришёл, вот и она, стоит, немного смущена.
 Sei leis, er schläft noch, sei galant und streich ihm sanft den Kotflügelrand. | Потише, спит ещё она, погладь крыло, не нарушай сна.
-Der Himmel grau, der Asphalt nass, doch dieser {wagen} macht dir Spaß. | Асфальт сырой и небо в хмари, но с ней ты будешь точно в паре.
-Hereinspaziert, nur frisch, nur munter, der Preis, mein Freund, geht schwer herunter. | Входи смелей, не будь суров, про цену только мало слов.
-Die Hand zum Gruß, der Wind weht lau, gestatten: Dichter. Himmelblau. | Рука для встречи, ветер тих, перед тобою тот, кто пишет стих.
-Er lief im Schnee, er lief im Mai, und manchmal lief auch Öl dabei. | Бежала в снег, бежала в май, и масло капало, считай.
+Der Himmel grau, der Asphalt nass, doch dieser {wagen} macht dir Spaß. | Асфальт сырой, и дождь с утра, но ехать с ней — восторг, ура!
+Hereinspaziert, nur frisch, nur munter, der Preis, mein Freund, geht schwer herunter. | Входи смелей, гляди вокруг, но цену не сбивай, мой друг.
+Die Hand zum Gruß, der Wind weht lau, gestatten: Dichter. Himmelblau. | Дай руку, друг, и будь знаком: перед тобой поэт с ключом.
+Er lief im Schnee, er lief im Mai, und manchmal lief auch Öl dabei. | Возила в снег, возила в май, и масло ела, так и знай.
 Wie schön, ein Gast, ein Käufer gar, das reimt sich fast auf Januar. | Как славно, гость, а может быть, ты даже хочешь и купить.
 #pr
 Die Antwort ist nicht lang, nicht kurz, und dies ist auch kein Wassersturz: | Ответ не длинен и не мал, его никто не рифмовал:
@@ -754,11 +754,11 @@ Was letzte Preis? O welche Qual, die Frage hör ich hundertmal. | Последн
 Der Preis, er steht, er steht so fest wie Tauben in dem Taubennest. | Цена стоит, стоит она, как на холме стоит сосна.
 Drei Worte nur, und keins gebeugt, das hat die Muse nicht erzeugt. | Всего три слова, и смотри: сбежала муза до зари.
 #nein
-Mein Herz sagt nein, mein Konto auch, mir knurrt dabei sogar der Bauch. | И сердце «нет», и кошелёк, тебе, увы, и невдомёк.
-Zu wenig ist es, viel zu wenig, ich bin doch Dichter und kein König. | Так мало, что слеза видна, иная всё-таки цена.
+Mein Herz sagt nein, mein Konto auch, mir knurrt dabei sogar der Bauch. | Твердит мне «нет» и кошелёк, и сердце, и душа, дружок.
+Zu wenig ist es, viel zu wenig, ich bin doch Dichter und kein König. | Так мало, что слеза видна: я ведь поэт, а не казна.
 #ja
-So schlag denn ein, dann ist er dein, und mög der Himmel heiter sein. | Да будет так, и по рукам, машина достаётся вам.
-Ein Reim, ein Wort, ein Schlüsselbund, wir schließen ab, die Sach ist rund. | Одно лишь слово, связка ключей, отныне владейте ею смелей.
+So schlag denn ein, dann ist er dein, und mög der Himmel heiter sein. | Да будет так, бери, владей, и пусть дорога без дождей.
+Ein Reim, ein Wort, ein Schlüsselbund, wir schließen ab, die Sach ist rund. | Сошлись, дружище, по рукам, ключи тебе сейчас отдам.
 #tschau
 Leb wohl, mein Blech, leb wohl, mein Glück, und bring mir ja das Radio zurück. | Прощай, железо, в добрый час, и вспоминай порой о нас.
 Die Straße ruft, der Abend sinkt, pass auf, dass dir kein Blitzer winkt. | Дорога ждёт, темнеет высь, на камеру не попадись.
@@ -769,7 +769,7 @@ Ein Kreisverkehr, der dreht sich rund, wir drehen mit, das ist gesund. | По к
 #an
 Objekt {wagen}. Zustand: vertraulich. | Объект {wagen}. Состояние: секретно.
 Fahrzeug war offiziell nie in {ort}. | Машина официально никогда не была в {ort}.
-Nur ernst gemeinte Tarnidentitäten. | Только серьёзные легенды прикрытия.
+Nur ernst gemeinte Tarnidentitäten. | Шпионам без легенды не звонить.
 #da
 Verstanden. Objekt ist vor Ort. Ende. | Принято. Объект на месте. Конец связи.
 Kommt darauf an, wer fragt. Für Sie: ja. | Смотря кто спрашивает. Для вас: да.
@@ -780,35 +780,35 @@ Ich habe Ihr Profil überprüft. Sie mögen Käsekuchen. Er ist noch da. | Ва�
 #tm
 Parkbank gegenüber, Zeitung von gestern, Seite vier. Oder einfach klingeln. | Скамейка напротив, вчерашняя газета, страница четыре. Или просто позвоните.
 Genehmigt. Kommen Sie allein oder in Begleitung eines Busfahrers. | Разрешаю. Приходите один или в сопровождении водителя автобуса.
-Koordinaten folgen. Es ist eine ganz normale Adresse. | Координаты следуют. Это совершенно обычный адрес.
-Einverstanden. Wir haben uns dann zufällig getroffen. | Договорились. Мы встретимся случайно.
+Koordinaten folgen. Es ist eine ganz normale Adresse. | Координаты вышлю. Это совершенно обычный адрес.
+Einverstanden. Wir haben uns dann zufällig getroffen. | Договорились. Сделаем вид, что встретились случайно.
 #gr
 Nicht umdrehen. Doch, umdrehen, da steht der {wagen}. | Не оборачивайтесь. А, нет, обернитесь, там {wagen}.
 Sie wurden auf drei Kameras gesehen. Eine davon ist meine Türklingel. | Вас засекли три камеры. Одна из них мой дверной звонок.
-Kein Name, bitte. Ich weiß ihn, Sie wissen ihn, das reicht. | Без имён, пожалуйста. Я его знаю, вы его знаете, достаточно.
+Kein Name, bitte. Ich weiß ihn, Sie wissen ihn, das reicht. | Без имён, пожалуйста. Я знаю ваше, вы тоже, этого достаточно.
 Gut getarnt. Fast hätte ich Sie für einen Käufer gehalten. | Хорошая маскировка. Вас почти можно принять за покупателя.
 Die Übergabe beginnt. Hosentaschen leer? Gut, meine auch. | Передача начинается. Карманы пусты? Хорошо, мои тоже.
 {kmst} Kilometer, davon achtzig geheim. | {kmst} километров, из них восемьдесят секретных.
-Der Milchmann ist keiner. Aber die Milch ist gut. Guten Tag. | Молочник не молочник. Но молоко хорошее. Добрый день.
+Der Milchmann ist keiner. Aber die Milch ist gut. Guten Tag. | Наш молочник на самом деле агент. Но молоко у него хорошее. Добрый день.
 #pr
 Freigabestufe zwei, das dürfen Sie hören: | Второй уровень допуска, это вам можно:
-Mein Anwalt nickt. | Мой адвокат кивает.
-Unter meinem Decknamen sage ich: | Под моим псевдонимом скажу:
+Mein Anwalt nickt. | Мой адвокат разрешил ответить.
+Unter meinem Decknamen sage ich: | Отвечу под псевдонимом:
 #letzt
-Diese Formulierung nutzt sonst nur die Gegenseite. | Такие формулировки обычно у противника.
+Diese Formulierung nutzt sonst nur die Gegenseite. | Так обычно выражается только противник.
 Der letzte Mann, der das fragte, wohnt jetzt in {ort}. | Последний, кто это спросил, теперь живёт в {ort}.
 Netter Versuch. Wird notiert. | Хорошая попытка. Записано.
 #nein
 Negativ. Ich wiederhole: negativ. | Отрицательно. Повторяю: отрицательно.
 Dafür bekommen Sie nur die Sonnenbrille. Leihweise. | За это могу дать очки. Напрокат.
 #ja
-Zugriff! Also: Einverstanden. | Захват! То есть: согласен[/на].
+Zugriff! Also: Einverstanden. | Захват! То есть: соглас[ен/на].
 Akte geschlossen. Der Wagen gehört Ihnen. | Дело закрыто. Машина ваша.
 #tschau
 Zählen Sie bis dreißig, dann fahren Sie los. Ich bin dann schon ein Busch. | Досчитайте до тридцати и поезжайте. Я уже буду кустом.
 Falls jemand fragt: Ich bin Zahnarzt. | Если кто спросит: я стоматолог.
 #fa
-Der Lieferwagen hinter uns liefert nichts. Seit Jahren. | Фургон за нами ничего не развозит. Уже годами.
+Der Lieferwagen hinter uns liefert nichts. Seit Jahren. | Фургон за нами ничего не развозит. Уже много лет.
 Fahren Sie unauffällig. Noch unauffälliger. Jetzt sind Sie zu unauffällig. | Ведите незаметно. Ещё незаметнее. Теперь слишком незаметно.`);
   mehr('coach', `
 #an
@@ -825,7 +825,7 @@ Verfügbar! Atme ein. Atme aus. Schreib weiter. | Продаётся! Вдох. 
 #tm
 Yes! Termine sind Träume mit Uhrzeit. | Да! Встреча — это мечта с точным временем.
 Komm als Interessent, geh als Legende. | Приходи покупателем, уходи легендой.
-Ich blocke dir einen Slot. Alle Slots sind frei. | Бронирую тебе слот. Все слоты свободны.
+Ich blocke dir einen Slot. Alle Slots sind frei. | Записываю тебя на встречу. Свободно любое время.
 Top! Zieh etwas an, worin du gewinnst. | Супер! Надень то, в чём побеждаешь.
 #gr
 Da ist sie, die neue Version von dir! Und da ist dein {wagen}. | Вот он, новый ты! А вот твоя {wagen}.
@@ -833,10 +833,10 @@ Bevor wir reden: drei Kniebeugen. Ich zähle. Nein? Auch eine Entscheidung. | П
 Schultern zurück, Kinn hoch. So kauft man ein Auto. | Плечи назад, подбородок выше. Вот так покупают машину.
 Weißt du, was dich von anderen unterscheidet? Du bist hier. Die sitzen auf dem Sofa. | Знаешь, чем ты отличаешься от других? Ты здесь. А они на диване.
 {kmst} Kilometer Lebenserfahrung stehen vor dir! | Перед тобой {kmst} километров жизненного опыта!
-Heute ist Tag eins. Gestern war auch Tag eins. Läuft bei mir. | Сегодня день первый. Вчера тоже был первый. У меня всё движется.
+Heute ist Tag eins. Gestern war auch Tag eins. Läuft bei mir. | Сегодня первый день новой жизни. Вчера тоже был первый. Процесс идёт.
 Umarmung oder Faust? Ich nehme beides. Willkommen! | Обнимемся или кулачок? Беру оба. Добро пожаловать!
 #pr
-Deine Frage zeigt Größe. | Твой вопрос показывает масштаб.
+Deine Frage zeigt Größe. | По вопросу видно: ты мыслишь масштабно.
 Drei Dinge dazu. Erstens: | Три момента. Первый:
 Nicht „kaputt“ denken, „im Prozess“ denken. | Думай не «сломано», а «в процессе».
 #letzt
@@ -845,10 +845,10 @@ Champions fragen nach dem ersten Schritt. | Чемпионы спрашиваю�
 Streich das Wort „letzte“ aus deinem Leben. | Вычеркни из жизни слово «последняя».
 #nein
 Das war ein Aufwärmangebot, oder? | Это была разминка, да?
-Nein ist nur ein Ja mit Rückenwind. Aber heute: nein. | Нет — это «да» с попутным ветром. Но сегодня: нет.
+Nein ist nur ein Ja mit Rückenwind. Aber heute: nein. | «Нет» — это просто «да», которое ещё не созрело. Но сегодня нет.
 #ja
 Boom! Schreib dir das heute ins Erfolgstagebuch. | Бум! Запиши это в дневник успеха.
-Gekauft! Und jetzt schrei: Ich habe geparkt! | Куплено! А теперь крикни: я умею парковаться!
+Gekauft! Und jetzt schrei: Ich habe geparkt! | Куплено! А теперь крикни: у меня получилось!
 #tschau
 Bleib hungrig. Aber iss nicht im Auto. | Оставайся голодным. Но в машине не ешь.
 Du schaffst das! Der Wagen vielleicht auch. | У тебя получится! У машины, может, тоже.
@@ -861,9 +861,9 @@ Kurz, Buchstaben kosten: {wagen}, fährt. | Кратко, буквы денег 
 Fotos nur drei, das reicht. | Фото всего три, хватит.
 Tankinhalt wird gesondert berechnet. | Бензин в баке считается отдельно.
 #da
-Ja. (Kurz, wegen Datenvolumen.) | Да. (Кратко, трафик.)
+Ja. (Kurz, wegen Datenvolumen.) | Да. (Кратко, экономлю трафик.)
 Noch da. Rückruf bitte auf Ihre Kosten. | Ещё здесь. Перезванивайте за свой счёт.
-Ja, aber antworten Sie schnell, sonst kostet die Anzeige noch einen Tag. | Да, но отвечайте быстрее, а то объявление стоит ещё день.
+Ja, aber antworten Sie schnell, sonst kostet die Anzeige noch einen Tag. | Да, но отвечайте быстрее, а то за объявление платить ещё за один день.
 Ist da. Ich bewege ihn nicht, das nutzt ihn ab. | Здесь. Я на ней не езжу, изнашивается.
 Ja. Sie hätten auch vorbeilaufen können, das wäre gratis. | Да. Могли бы и мимо пройти, это бесплатно.
 Noch zu haben. Zum vollen Preis, das ist ja klar. | Ещё продаётся. За полную цену, само собой.
@@ -886,7 +886,7 @@ Ich sage es einmal, wiederholen kostet: | Скажу один раз, повто
 Auskunft ohne Gewähr und ohne Kaffee: | Справка без гарантии и без кофе:
 #letzt
 Meinen letzten Preis nehme ich mit ins Grab. Ein günstiges. | Последнюю цену я унесу с собой в могилу. Недорогую.
-Sie wollen handeln? Ich auch. Zwanzig Euro rauf. | Хотите торговаться? Я тоже. Плюс двадцать евро.
+Sie wollen handeln? Ich auch. Zwanzig Euro rauf. | Хотите торговаться? Давайте. Плюс двадцать евро.
 Fragen nach Rabatt: fünfzig Cent Bearbeitung. | Вопрос о скидке: пятьдесят центов за обработку.
 #nein
 Mir wird schwindlig. Nein. | Мне дурно. Нет.
@@ -896,10 +896,10 @@ Gut, aber den Kugelschreiber geben Sie mir zurück. | Хорошо, но руч�
 Abgemacht. Das Wechselgeld habe ich leider nicht klein. | По рукам. Мелочи на сдачу, к сожалению, нет.
 #tschau
 Den Parkschein im Fenster können Sie noch bis 16 Uhr nutzen. | Талон на парковку под стеклом действует до 16 часов.
-Tür leise schließen. Das ist jetzt Ihr Gummi. | Дверь закрывайте тихо. Это теперь ваша резинка.
+Tür leise schließen. Das ist jetzt Ihr Gummi. | Дверь закрывайте тихо. Уплотнитель теперь ваш.
 #fa
 Nicht bremsen, die Beläge! Früher vom Gas! | Не тормозите, колодки! Раньше сбрасывайте газ!
-Hier gibt es kostenlose Papiertüten. Am Automaten. Nur so als Tipp. | Тут бесплатные бумажные пакеты. У автомата. Просто совет.`);
+Hier gibt es kostenlose Papiertüten. Am Automaten. Nur so als Tipp. | В этой булочной дают бесплатные пакеты. Это так, совет.`);
   mehr('influ', `
 #an
 Bekannt aus meinem Kanal! Ja, dem mit den elf Leuten. | Звезда моего канала! Да, того, где одиннадцать человек.
@@ -914,9 +914,9 @@ Hiii! Ja, noch zu haben, Storytime folgt. | Приветик! Да, продаю
 Noch da! Antwort Teil 2 kommt morgen. Nein, warte: ja, kannst kommen. | Ещё тут! Вторая часть ответа завтра. Не, погоди: да, можешь приезжать.
 #tm
 Mega! Komm zur goldenen Stunde, dann ist das Licht krass. | Супер! Приезжай на закате, свет будет огонь.
-Passt! Zieh nichts Kariertes an, das flimmert. | Подходит! Только не в клетку, рябит на видео.
-Ja, komm! Wir machen ein Collab. | Давай! Сделаем коллаб.
-Safe. Ich baue bis dahin das Stativ auf. | Точно. К тому времени поставлю штатив.
+Passt! Zieh nichts Kariertes an, das flimmert. | Идёт! Только не надевай клетчатое, на видео рябит.
+Ja, komm! Wir machen ein Collab. | Давай! Снимем совместное видео.
+Safe. Ich baue bis dahin das Stativ auf. | Идёт. К тому времени поставлю штатив.
 #gr
 Und da ist schon der Besuch, meine Damen und Herren und Bots! | А вот и гость, дамы и господа и боты!
 Kurz der Haftungshinweis: Du bist jetzt Content. | Маленькое предупреждение: теперь ты контент.
@@ -992,8 +992,8 @@ Der Zoll der Parkuhr ward schon mancher Ritter Untergang. | Дань парко�
 Haltet ein! Ein Fräulein mit Rollator quert den Weg. | Остановитесь! Дама с ходунками пересекает путь.`);
   mehr('haendler', `
 #gr
-Moin. Suchen Sie was Bestimmtes, oder suchen Sie einfach? | Приветствую. Ищете что-то конкретное или просто ищете?
-Guten Tag, willkommen auf dem Platz. Der {wagen}? Gutes Auge. | Добрый день, добро пожаловать на площадку. {wagen}? Хороший глаз.
+Moin. Suchen Sie was Bestimmtes, oder suchen Sie einfach? | Приветствую. Ищете что-то конкретное или просто смотрите?
+Guten Tag, willkommen auf dem Platz. Der {wagen}? Gutes Auge. | Добрый день, добро пожаловать на площадку. {wagen}? Отличный выбор.
 Den haben wir gestern erst aufbereitet. Der Duft ist noch frisch. | Вчера только навели блеск. Запах ещё свежий.
 Schlüssel hängt am Brett. Warten Sie, ich finde ihn. | Ключ на доске. Погодите, найду.
 Hallo! Fähnchen, Luftballons, Kaffeeautomat: Sie sind hier richtig. | Здравствуйте! Флажки, шарики, автомат с кофе: вы по адресу.
@@ -1008,24 +1008,24 @@ Das kann ich Ihnen schriftlich geben. | Могу дать это письмен�
 Wie es im Aushang steht: | Как написано на листке:
 Da haben Sie genau den Richtigen gefragt. | Вы спросили именно того, кого надо.
 #letzt
-Dann verdiene ich ja nur noch das Schild. | Тогда я заработаю только на табличку.
-Der Preis ist scharf kalkuliert. Schärfer schneidet man sich. | Цена рассчитана впритык. Дальше можно порезаться.
+Dann verdiene ich ja nur noch das Schild. | Тогда мне с продажи останется только ценник.
+Der Preis ist scharf kalkuliert. Schärfer schneidet man sich. | Цена срезана до предела. Дальше резать некуда.
 Sagen Sie das mal dem Finanzamt. | Скажите это налоговой.
 #nein
 So kann ich keine Fähnchen mehr kaufen. | Так мне даже на флажки не хватит.
 Geht nicht, da weint die Buchhaltung. | Не выйдет, бухгалтерия заплачет.
 Ich lege Ihnen einen Eiskratzer drauf, aber der Preis bleibt. | Добавлю скребок, но цена прежняя.
 #ja
-Abgemacht. Der Platz ist dann ja auch mal frei. | Договорились. Хоть место освободится.
-Gut, machen wir den Papierkram. Der dauert länger als das Auto. | Хорошо, займёмся бумагами. Они дольше, чем машина.
-Einverstanden, aber erzählen Sie es keinem auf dem Platz. | Согласие, но никому тут не рассказывайте.
+Abgemacht. Der Platz ist dann ja auch mal frei. | Договорились. Хоть место на площадке освободится.
+Gut, machen wir den Papierkram. Der dauert länger als das Auto. | Хорошо, займёмся бумагами. Это дольше, чем выбрать машину.
+Einverstanden, aber erzählen Sie es keinem auf dem Platz. | Договорились, только никому тут не рассказывайте.
 #tschau
 Gute Fahrt! Und wenn was ist: Montag bis Freitag. | Счастливо! Если что: с понедельника по пятницу.
 Die Rechnung liegt im Handschuhfach, der Kaffee ist leer. | Счёт в бардачке, кофе кончился.
 Schönen Tag noch. Der Nächste steht schon am Zaun. | Хорошего дня. Следующий уже у забора.
 #fa
 Hier vorne wenden alle. Der Asphalt ist schon ganz glatt. | Тут все разворачиваются. Асфальт уже гладкий.
-Wenn der so weiterläuft, kaufe ich ihn selbst. Nein. | Если так пойдёт, куплю её себе. Нет.`);
+Wenn der so weiterläuft, kaufe ich ihn selbst. Nein. | Если она и дальше так поедет, куплю её себе. Шучу.`);
 
   for (const a of ['student', 'tuner', 'coach', 'influ', 'ritter', 'dichter']) A[a].du = 1; /* siezen nicht: Allgemeines mit „Sie“ passt bei ihnen nicht */
 
@@ -1075,7 +1075,7 @@ Damit Sie nicht umsonst kommen: | Чтобы вы не ездили зря:
 Folgendes sollten Sie wissen: | Вам нужно знать вот что:
 Eine Sache, oder ein paar: | Кое-что есть:
 Steht auch in der Anzeige: | Это есть и в объявлении:
-Offen gesagt: | Если открыто:
+Offen gesagt: | Честно говоря:
 #ma
 Schauen Sie ihn sich lieber selbst an. | Лучше посмотрите сами.
 Das bespricht man besser am Auto. | Об этом лучше говорить у машины.
@@ -1088,22 +1088,22 @@ Bisher ist er immer angekommen. | До сих пор всегда доезжал
 Nichts Wildes. | Ничего серьёзного.
 Eigentlich nicht. | В общем, нет.
 Mir fällt gerade nichts ein. | Сейчас ничего не вспомню.
-Nur das Übliche. | Только обычное.
+Nur das Übliche. | Только обычные мелочи.
 Nein, passt alles so weit. | Нет, в целом всё нормально.
 #mlug
-Null Mängel. Steht da wie eine S-Klasse. | Ни одного. Стоит как S-класс.
+Null Mängel. Steht da wie eine S-Klasse. | Ни одного. Прямо S-класс.
 Mängel? In diesem Wagen? Sie machen Witze. | Недостатки? В этой машине? Вы шутите.
 Der Prüfer hat beim letzten Mal geklatscht. | Эксперт на техосмотре аплодировал.
 Absolut nichts. Sogar der Zigarettenanzünder geht. | Абсолютно ничего. Даже прикуриватель работает.
 Technisch besser als am ersten Tag. | Технически лучше, чем в первый день.
-Nein! Wer erzählt so etwas? | Нет! Кто такое говорит?
-Einziger Mangel: dass er bald weg ist. | Единственный недостаток: скоро её не будет.
+Nein! Wer erzählt so etwas? | Нет! Кто вам такое сказал?
+Einziger Mangel: dass er bald weg ist. | Единственный недостаток: её скоро купят.
 Alles tippitoppi, Ehrenwort. | Всё тип-топ, честное слово.
 #gut
-Na gut: {neu}. Aber nur weil Sie höflich gefragt haben. Haben Sie nicht. | Ну ладно: {neu}. Только потому, что вы вежливо спросили. Нет, не вежливо.
+Na gut: {neu}. Aber nur weil Sie höflich gefragt haben. Haben Sie nicht. | Ну ладно: {neu}. Только потому, что вы вежливо спросили. Хотя нет, не вежливо.
 {neu}. Und das bleibt unter uns. | {neu}. И это между нами.
-Weil heute die Sonne scheint: {neu}. Es regnet? Trotzdem. | Раз уж солнце светит: {neu}. Дождь? Всё равно.
-Ich komme Ihnen entgegen: {neu}. Näher komme ich nicht. | Иду навстречу: {neu}. Ближе не подойду.
+Weil heute die Sonne scheint: {neu}. Es regnet? Trotzdem. | Раз уж погода хорошая: {neu}. Льёт дождь? Неважно.
+Ich komme Ihnen entgegen: {neu}. Näher komme ich nicht. | Иду навстречу: {neu}. Дальше ни шагу.
 {neu}, wenn Sie nie wieder so fragen. | {neu}, если вы больше никогда так не спросите.
 #scda
 Ja mein Freund, Auto ist perfekt. 300 € Anzahlung, dann kommt Spedition. | Да мой друг, машина идеальна. 300 € предоплаты и приедет перевозчик.
@@ -1121,7 +1121,7 @@ Für Sie 100 € weniger, aber heute überweisen. | Для вас на 100 € �
 Preis ist schon halb. Bitte jetzt zahlen, Konto schließt um 18 Uhr. | Цена уже половина. Прошу платить сейчас, счёт закрывается в 18.
 Ja ja, letzte Preis gut, zuerst Anzahlung. | Да да, последняя цена хорошо, сначала предоплата.
 #scmangel
-Keine Mangel, Auto ist wie Brille im Etui. | Нет недостаток, машина как очки в футляре.
+Keine Mangel, Auto ist wie Brille im Etui. | Нет недостаток, машина как новый в коробка.
 Alles 100 % Original neu gebraucht. | Всё 100 % оригинал новое подержанное.
 Mechaniker hat geprüft, Zertifikat kommt nach Zahlung. | Механик проверил, сертификат будет после оплаты.
 #scdank
@@ -1134,13 +1134,13 @@ Unfallfrei. | Не битая.
 Nein, kein Unfall. Nur Parkrempler von anderen. | Нет, аварий не было. Только на парковке задевали другие.
 Der hatte nie etwas Größeres. | Ничего серьёзного с ней не было.
 Kein Unfall, solange ich ihn habe. | При мне аварий не было.
-Nein. Sie können die Spaltmaße nachmessen. | Нет. Можете измерить зазоры.
+Nein. Sie können die Spaltmaße nachmessen. | Нет. Можете проверить зазоры между дверями и крыльями.
 Der Lack ist noch der erste. | Краска ещё родная.
-Nie. Ich klopfe trotzdem auf Holz. | Никогда. Но по дереву постучу.
-Nicht einmal eine Laterne. | Даже фонарь не задет.
+Nie. Ich klopfe trotzdem auf Holz. | Ни разу, тьфу-тьфу-тьфу.
+Nicht einmal eine Laterne. | Ни одной аварии. Даже фонарный столб не задет.
 #technik
 Läuft einwandfrei. | Работает безупречно.
-Springt an, fährt, bremst. In dieser Reihenfolge. | Заводится, едет, тормозит. В таком порядке.
+Springt an, fährt, bremst. In dieser Reihenfolge. | Заводится, едет, тормозит. Именно в таком порядке.
 Technisch ist mir nichts aufgefallen. | По технике ничего не замечено.
 Der läuft wie ein Uhrwerk. | Работает как часы.
 Alles, was gehen soll, geht. | Всё, что должно работать, работает.
@@ -1149,33 +1149,33 @@ Ja. Kein Rucken, kein Rauch, keine Lampe. | Да. Ни рывков, ни дым
 Da gibt es nichts zu beanstanden. | Претензий к ней нет.
 #km
 {kmst} Kilometer, stimmt. | {kmst} километров, всё верно.
-Ja, {kmst}. Das passt zum Verschleiß. | Да, {kmst}. Износ соответствует.
-Echte {kmst}. | Настоящие {kmst}.
+Ja, {kmst}. Das passt zum Verschleiß. | Да, {kmst}. По износу видно, что его не скручивали.
+Echte {kmst}. | Пробег настоящий, {kmst}.
 {kmst}, und seit der Anzeige ist er kaum gefahren. | {kmst}, и с момента объявления почти не прибавилось.
 Was auf dem Tacho steht, ist er gelaufen: {kmst}. | Сколько на одометре, столько и прошла: {kmst}.
 Der Kilometerstand ist echt, {kmst}. | Пробег честный, {kmst}.
 #papiere
-Alles da: Teil I, Teil II, HU-Bericht. | Всё есть: ZB I, ZB II, отчёт HU.
-Fahrzeugschein, Fahrzeugbrief, HU-Bericht, liegt im Handschuhfach. | ZB I, ZB II и отчёт HU лежат в бардачке.
-Komplett. Beide Teile und der letzte Prüfbericht. | Полный комплект. Обе части и последний отчёт.
-Ja, alles in dieser Hülle. Teil II habe ich extra herausgesucht. | Да, всё в этой папке. ZB II специально [нашёл/нашла].
+Alles da: Teil I, Teil II, HU-Bericht. | Всё есть: свидетельство, паспорт машины, отчёт техосмотра.
+Fahrzeugschein, Fahrzeugbrief, HU-Bericht, liegt im Handschuhfach. | Свидетельство (ZB I), паспорт машины (ZB II) и отчёт техосмотра лежат в бардачке.
+Komplett. Beide Teile und der letzte Prüfbericht. | Полный комплект: оба документа и последний отчёт техосмотра.
+Ja, alles in dieser Hülle. Teil II habe ich extra herausgesucht. | Да, всё в этой папке. Паспорт машины я специально [нашёл/нашла].
 Papiere sind vollständig, sehen Sie selbst. | Документы в порядке, взгляните сами.
-Alle da. Bitte nicht mit dem Kaffee drüber. | Все здесь. Только не пролейте кофе.
+Alle da. Bitte nicht mit dem Kaffee drüber. | Все документы здесь. Только не пролейте на них кофе.
 #li
 Da gibt es etwas: | Кое-что есть:
 Ehrliche Antwort: | Честный ответ:
 Das müssen Sie wissen: | Это вам надо знать:
 Ja, und zwar: | Да, а именно:
-Ich zähle auf: | Перечисляю:
+Ich zähle auf: | Вот что есть:
 Schreiben Sie mit: | Записывайте:
-So sieht es aus: | Дело обстоит так:
+So sieht es aus: | Рассказываю как есть:
 #zug
 Na ja. Wenn Sie so direkt fragen: | Ну… Раз уж вы прямо спросили:
 Hm. Eine Kleinigkeit vielleicht: | Хм. Разве что мелочь:
 Das wollte ich noch erwähnen: | Об этом ещё хотелось сказать:
 Jetzt, wo Sie es sagen: | Теперь, когда вы сказали:
 Hm, da war doch was: | Хм, что-то ведь было:
-Nur der Ordnung halber: | Только порядка ради:
+Nur der Ordnung halber: | Скажу просто для порядка:
 #zug2
 Gut, Sie geben ja doch keine Ruhe: | Ладно, вы ведь не отстанете:
 Sie haben mich erwischt: | Поймали:
@@ -1184,7 +1184,7 @@ Es lässt sich wohl nicht vermeiden: | Видимо, никуда не деть�
 #schon
 Wie gesagt: | Как уже было сказано:
 Das hatten wir schon: | Это уже обсуждали:
-Zum zweiten Mal: | Во второй раз:
+Zum zweiten Mal: | Повторяю второй раз:
 Die Antwort ist dieselbe geblieben: | Ответ тот же:
 Gern noch einmal: | Можно и повторить:
 #aus
@@ -1226,7 +1226,7 @@ Darum ist der Preis ja so freundlich. | Потому и цена такая др
 #fund2
 Ja, genau das meinte ich. | Да, именно это я и имею в виду.
 Richtig, das ist im Preis berücksichtigt. | Верно, это учтено в цене.
-Gut gesehen. | Хороший глаз.
+Gut gesehen. | Глаз у вас намётанный.
 Davon habe ich auch ein Foto gemacht. | Это я тоже [сфотографировал/сфотографировала].
 Ja. Schön ist das nicht, aber ehrlich. | Да. Некрасиво, зато честно.
 #fahrt
@@ -1237,7 +1237,7 @@ Und, wie hat er sich benommen? | Ну, как она себя вела?
 Lassen Sie den Schlüssel ruhig stecken, wenn Sie ihn nehmen. | Если берёте, ключ можете не вынимать.
 Schön war es. Ich steige ungern aus. | Хорошо покатались. Даже выходить не хочется.
 Jetzt kennen Sie ihn. Also? | Теперь вы знакомы. Итак?
-Ihr Gesicht sagt etwas. Ich weiß nur nicht, was. | По лицу что-то видно. Только непонятно что.
+Ihr Gesicht sagt etwas. Ich weiß nur nicht, was. | По вашему лицу что-то видно. Только не пойму что.
 #kurz
 Schon fertig? Das war ja nur einmal um die Mülltonne. | Уже всё? Это был круг вокруг мусорного бака.
 Das war keine Probefahrt, das war Ausparken. | Это не поездка, это выезд с парковки.
@@ -1261,26 +1261,26 @@ Das war mein Auto! Noch! | Это моя машина! Пока ещё!
 Das zahlen Sie! Alles! | Вы за это заплатите! За всё!
 Ich habe Zeugen! Mich! | У меня есть свидетель! Я!
 Haben Sie den Führerschein gewonnen? | Вы права в лотерею выиграли?
-Das war kein Parkplatz! Das war ein Hindernis! | Это не парковка! Это препятствие!
+Das war kein Parkplatz! Das war ein Hindernis! | Там не парковка! Туда нельзя!
 Anhalten! Ich will das Blech sehen! | Стойте! Дайте взглянуть на кузов!
 Der stand da schon immer! | Оно тут всегда стояло!
 #brems
 Uff! Mein Frühstück! | Уф! Мой завтрак!
 Die Bremse geht. Meine Halswirbel nicht mehr. | Тормоза работают. Шея уже нет.
 Sanft! Es ist kein Fahrstuhl! | Мягче! Это не лифт!
-Danke, jetzt kenne ich das Armaturenbrett. | Спасибо, теперь я знаю панель вблизи.
+Danke, jetzt kenne ich das Armaturenbrett. | Спасибо, я чуть не [поцеловал/поцеловала] панель.
 Gut, der Gurt hält auch. | Хорошо, ремень тоже держит.
-War da eine Ameise? | Там был муравей?
+War da eine Ameise? | Вы что, муравья пропускали?
 #schnell
 Langsam! Wir sind nicht auf der Flucht! | Помедленнее! Мы ни от кого не убегаем!
 Ich bete gerade. | Я уже молюсь.
 Der Blitzer da hinten kennt mich schon! | Радар там меня уже знает!
-Das Schild da eben war keine Empfehlung! | Тот знак был не рекомендацией!
+Das Schild da eben war keine Empfehlung! | Знак ограничения — это не рекомендация!
 Runter vom Gas, das Knöllchen kommt zu mir! | Сбавьте, штраф-то придёт мне!
 Ich wollte heute noch zum Essen zu Hause sein! | К ужину хотелось бы вернуться домой!
 #kurve
-Mein Kopf klebt an der Scheibe! | Я щекой на стекле!
-Das war mehr Kurve als Straße! | Тут поворота было больше, чем дороги!
+Mein Kopf klebt an der Scheibe! | Меня размазало по стеклу!
+Das war mehr Kurve als Straße! | Мы этот поворот прошли или пролетели?!
 Ich sitze jetzt auf Ihrem Schoß, Entschuldigung! | Я почти у вас на коленях, извините!
 Links, rechts, mir ist schlecht! | Влево, вправо, меня укачало!
 Der hat vier Räder. Bitte alle benutzen! | У неё четыре колеса. Используйте все!`);
@@ -1289,8 +1289,8 @@ Der hat vier Räder. Bitte alle benutzen! | У неё четыре колеса.
   /* @ nur am Tor, ~ nur am Telefon */
   const KT = { nett: `
 #gr
-~Hallo, Sie hören mich gut? Ich stehe extra am Fenster. | Здравствуйте, хорошо слышно? Я специально стою у окна.
-~Guten Tag, Ihre Nummer stand auf dem Zettel an der Scheibe. | Добрый день, ваш номер был на листке за стеклом.
+~Hallo, Sie hören mich gut? Ich stehe extra am Fenster. | Здравствуйте, хорошо слышно? Я специально стою у окна, тут лучше ловит.
+~Guten Tag, Ihre Nummer stand auf dem Zettel an der Scheibe. | Добрый день, ваш номер висит на листке в окне мастерской.
 ~Grüß Gott, ich halte Sie nicht lange auf. Höchstens ein bisschen. | Здравствуйте, долго не задержу. Разве что чуть-чуть.
 Guten Tag. Man hat Sie mir empfohlen, der Mann vom Kiosk. | Добрый день. Мне вас посоветовали в киоске.
 @Hallo! Riecht es hier nach Kaffee oder nach Getriebeöl? Beides gut. | Здравствуйте! Тут пахнет кофе или трансмиссионным маслом? И то и другое хорошо.
@@ -1313,8 +1313,8 @@ Das wird mir zu spät, tut mir leid. | Для меня это поздно, из
 ~Ich bin im Zug, gleich kommt ein Tunnel. Schnell: | Я в поезде, сейчас тоннель. Быстро:
 ~Hallo? Gut. Ich habe noch zwei Prozent Akku. | Алло? Хорошо. У меня два процента зарядки.
 @Morgen. Keine Zeit. Auto. Hier. | Утро. Времени нет. Машина. Вот.
-@Ich habe in zwanzig Minuten einen Termin, also bitte gleich zum Punkt. | Через двадцать минут встреча, так что сразу к делу.
-@Der Motor läuft noch, so eilig habe ich es. | Мотор ещё работает, вот как я спешу.
+@Ich habe in zwanzig Minuten einen Termin, also bitte gleich zum Punkt. | У меня через двадцать минут встреча, так что сразу к делу.
+@Der Motor läuft noch, so eilig habe ich es. | Я так спешу, что даже мотор не [заглушил/заглушила].
 Sind Sie dran? Gut. Ich rede, Sie schreiben. | Вы слушаете? Хорошо. Я говорю, вы пишете.
 @Mein Taxi wartet. Es geht um den Wagen. | Меня ждёт такси. Дело в машине.
 Ich rufe gleich zurück. Nein, Sie nicht, die andere Leitung. Also: | Я сейчас перезвоню. Нет, не вам, на другой линии. Итак:
@@ -1326,22 +1326,22 @@ Passt. Rechnung per Mail. | Подходит. Счёт на почту.
 Zu teuer, und jetzt bin ich auch noch zu spät. | Дорого, и теперь я ещё и опаздываю.
 Nein. Nächster Anruf. | Нет. Следующий звонок.
 #tag
-Geht nicht. Ich brauche ihn gestern. | Не пойдёт. Машина нужна вчера.
+Geht nicht. Ich brauche ihn gestern. | Не пойдёт. Машина нужна была ещё вчера.
 Da bin ich schon in Stuttgart. | Я к тому времени уже в Штутгарте.`, geizig: `
 #gr
 ~Können Sie mich zurückrufen? Nein? Dann fasse ich mich kurz. | Можете мне перезвонить? Нет? Тогда буду [краток/кратка].
-~Guten Tag. Sie sind Nummer sieben auf meiner Liste. | Добрый день. Вы седьмой номер в моём списке.
+~Guten Tag. Sie sind Nummer sieben auf meiner Liste. | Добрый день. Вы седьмая мастерская в моём списке.
 ~Ich rufe an, weil Hinfahren Sprit kostet. | Звоню, потому что ехать к вам стоит бензина.
-Guten Tag. Gibt es bei Ihnen Mengenrabatt für ein Auto? | Добрый день. У вас есть скидка за опт из одной машины?
+Guten Tag. Gibt es bei Ihnen Mengenrabatt für ein Auto? | Добрый день. Есть скидка, если машина всего одна?
 Mein Schwager würde es für eine Kiste Bier machen. Er hat nur keine Zeit. | Свояк сделал бы за ящик пива. Только ему некогда.
 @Hallo. Ist das Anschauen gratis? Dann schauen Sie mal. | Здравствуйте. Посмотреть бесплатно? Тогда посмотрите.
 Ich habe die Teile schon mal im Netz verglichen, nur zur Information. | Детали я уже сравнил[/а] в интернете, просто к сведению.
 @Parken kostet hier nichts, oder? Gut. Dann reden wir. | Парковка тут бесплатная? Хорошо. Тогда поговорим.
-Ich fange mal mit der Frage an, ob man das nicht auch lassen kann. | Начну с вопроса, нельзя ли этого вообще не делать.
+Ich fange mal mit der Frage an, ob man das nicht auch lassen kann. | Сразу вопрос: а можно вообще ничего не делать?
 #ja
 Einverstanden. Schweren Herzens und mit Quittung. | Ладно. С тяжёлым сердцем и с чеком.
 @Gut, aber das Wischwasser füllen Sie mir umsonst auf. | Хорошо, но омывайку долейте бесплатно.
-Meinetwegen. Dann gibt es diese Woche eben Nudeln. | Ну пусть. Значит, на этой неделе макароны.
+Meinetwegen. Dann gibt es diese Woche eben Nudeln. | Ладно. Значит, на этой неделе едим макароны.
 #nein
 So viel hat ja das halbe Auto gekostet. | Столько стоила половина машины.
 @Ich atme jetzt ruhig weiter und gehe. | Сейчас я спокойно вдохну и уйду.
@@ -1349,18 +1349,18 @@ So viel hat ja das halbe Auto gekostet. | Столько стоила полов
 Warten kostet mich Busfahrkarten. Nein. | Пока жду, трачусь на автобус. Нет.
 Bis dahin steigt der Preis bestimmt. Lieber nicht. | К тому времени цена вырастет. Лучше не надо.`, miss: `
 #gr
-~Guten Tag. Wird dieses Gespräch aufgezeichnet? Von mir schon. Im Kopf. | Добрый день. Разговор записывается? Мной да. В уме.
+~Guten Tag. Wird dieses Gespräch aufgezeichnet? Von mir schon. Im Kopf. | Добрый день. Разговор записывается? Я на всякий случай всё запоминаю.
 ~Mit wem spreche ich? Bitte buchstabieren. | С кем я говорю? По буквам, пожалуйста.
 ~Ich habe gestern schon angerufen, um zu hören, ob Sie echt sind. | Вчера я уже звонил[/а] проверить, настоящие ли вы.
 @Guten Tag. Ich fotografiere das Auto kurz von allen Seiten, nur für mich. | Добрый день. Сфотографирую машину со всех сторон, просто для себя.
-Sind Sie hier der Chef, oder sagen Sie das nur? | Вы тут главный или только говорите?
+Sind Sie hier der Chef, oder sagen Sie das nur? | Вы тут главный или только так говорите?
 @Ich habe die Schrauben markiert. Ich sehe, wenn eine fehlt. | Болты я пометил[/а]. Будет видно, если один пропадёт.
-Bevor Sie etwas sagen: Der Blinker braucht kein neues Öl. Das weiß ich inzwischen. | Прежде чем вы что-то скажете: поворотнику масло не меняют. Теперь я это знаю.
+Bevor Sie etwas sagen: Der Blinker braucht kein neues Öl. Das weiß ich inzwischen. | Сразу предупреждаю: что в поворотнике меняют масло, я больше не поверю.
 Hallo. Mein Kilometerstand ist notiert, der Tankinhalt auch. | Здравствуйте. Пробег записан, уровень бензина тоже.
 Sie haben gute Bewertungen. Das macht mich stutzig. | У вас хорошие отзывы. Это настораживает.
 #ja
 @Gut. Aber ich bleibe dabei stehen. | Хорошо. Но я постою рядом.
-Einverstanden, und die alten Teile zeigen Sie mir. | Согласие, но старые детали покажете.
+Einverstanden, und die alten Teile zeigen Sie mir. | Соглас[ен/на], но старые детали покажете мне.
 In Ordnung. Ich habe das Gespräch im Kopf mitgeschrieben. | Ладно. Разговор я мысленно записал[/а].
 #nein
 Aha. Genau die Summe, vor der ich gewarnt wurde. | Ага. Ровно та сумма, о которой меня предупреждали.
@@ -1370,7 +1370,7 @@ Was machen Sie so lange damit? Nein danke. | А что вы с ней столь
 Damit Sie in Ruhe etwas finden? Nein. | Чтобы вы спокойно что-нибудь нашли? Нет.`, besser: `
 #gr
 ~Hören Sie mal kurz hin, ich halte das Telefon an den Motor. Nein? Gut, dann mit Worten. | Послушайте, я поднесу телефон к мотору. Нет? Тогда словами.
-~Guten Tag, ich brauche jemanden, der ausführt, was ich weiß. | Добрый день, мне нужен кто-то, кто сделает то, что я знаю.
+~Guten Tag, ich brauche jemanden, der ausführt, was ich weiß. | Добрый день, мне нужен человек, который сделает всё по моим указаниям.
 ~Ich könnte es Ihnen am Telefon erklären, dann geht es schneller. | Могу объяснить по телефону, так будет быстрее.
 Kollege! Darf ich Kollege sagen? Ich habe einen Schraubenschlüssel. | Коллега! Можно «коллега»? У меня есть гаечный ключ.
 Das ist ganz einfach, ich habe nur keine Hebebühne. Und kein Werkzeug. | Это совсем просто, просто нет подъёмника. И инструмента.
@@ -1387,14 +1387,14 @@ Für den Preis lese ich die Anleitung lieber selbst. | За такую цену 
 Das ist reine Handarbeit, das darf doch nichts kosten. | Это же просто ручная работа, она не должна ничего стоить.
 #tag
 In der Zeit baue ich Ihnen einen neuen. | За это время я вам новую соберу.
-So lange? Mit dem richtigen Bit geht das im Stehen. | Так долго? С правильной битой это делают на ходу.`, unsicher: `
+So lange? Mit dem richtigen Bit geht das im Stehen. | Так долго? С правильной битой там работы на минуту.`, unsicher: `
 #gr
-~Hallo? Bin ich mit einer Werkstatt verbunden oder mit der Warteschleife? | Алло? Я попал[/а] в мастерскую или в ожидание?
+~Hallo? Bin ich mit einer Werkstatt verbunden oder mit der Warteschleife? | Алло? Это мастерская или автоответчик?
 ~Guten Tag, ich habe dreimal aufgelegt, bevor es geklingelt hat. | Добрый день, я трижды бросал[/а] трубку до гудка.
 ~Störe ich? Ich kann auch später. Oder gar nicht. | Не мешаю? Могу и позже. Или вообще никак.
 @Hallo, bin ich hier richtig? Ich war gerade aus Versehen beim Bäcker. | Здравствуйте, я по адресу? Сейчас по ошибке попал[/а] в пекарню.
 Guten Tag. Bitte nicht lachen, ja? | Добрый день. Только не смейтесь, ладно?
-Ich habe etwas gehört. Oder ich habe es mir eingebildet. Im Auto, meine ich. | Я что-то слышу. Или мне кажется. В машине, имею в виду.
+Ich habe etwas gehört. Oder ich habe es mir eingebildet. Im Auto, meine ich. | В машине какой-то звук. Или мне кажется.
 @Entschuldigen Sie, ist es schlimm, wenn man einfach so herkommt? | Извините, ничего, что я просто так приехал[/а]?
 Ich habe drei Leute gefragt und vier Antworten bekommen. | Я спросил[/а] троих и получил[/а] четыре ответа.
 @Guten Tag. Ich bin ganz langsam hergefahren, mit Warnblinker. | Добрый день. До вас я ехал[/а] очень медленно, с аварийкой.
@@ -1410,13 +1410,13 @@ Oh, dann stehe ich ja so lange ohne da. Lieber nicht. | Ой, тогда я ст
 Bis dahin mache ich mir zu viele Sorgen. | Столько ждать, я изведусь.` };
   U.KUNDE = { typ: Object.fromEntries(Object.entries(KT).map(([k, v]) => [k, teile(v)])), werk: teile(`
 #rad
-Ich brauche einen Radwechsel. Der Kofferraum ist schon voll mit Reifen. | Нужно сменить колёса. Багажник уже полон.
-Von O bis O, sagt man doch, oder? Heute ist irgendein O. | Говорят, менять с октября до Пасхи. Сегодня что-то из этого.
+Ich brauche einen Radwechsel. Der Kofferraum ist schon voll mit Reifen. | Нужно сменить колёса. Второй комплект уже в багажнике.
+Von O bis O, sagt man doch, oder? Heute ist irgendein O. | Зимние ставят в октябре, снимают к Пасхе. Кажется, пора менять.
 Die anderen Räder sollen drauf, bitte. Die runden. | Поставьте, пожалуйста, другие колёса. Круглые.
-@Einmal umstecken, bitte. Ich trage auch die Räder. Eins davon. | Переобуйте, пожалуйста. Колёса я поднесу. Одно.
+@Einmal umstecken, bitte. Ich trage auch die Räder. Eins davon. | Переобуйте, пожалуйста. Колёса помогу нести. Одно.
 #reifen
 Mein Profil kann man nur noch mit Fantasie erkennen. | Протектор видно, только если есть фантазия.
-Neue Reifen, bitte. Die alten sind so alt wie meine Nichte. Sie macht Abitur. | Новые шины, пожалуйста. Старые ровесники племянницы. Она сдаёт выпускные.
+Neue Reifen, bitte. Die alten sind so alt wie meine Nichte. Sie macht Abitur. | Новые шины, пожалуйста. Старым столько же лет, сколько моей племяннице. А она уже школу заканчивает.
 Die Reifen haben Risse, man kann darin lesen. | Шины в трещинах, хоть гадай по ним.
 Vier Reifen, montiert und gewuchtet. Mehr will ich vom Leben nicht. | Четыре шины, монтаж и балансировка. Больше мне от жизни ничего не надо.
 #bremsv
@@ -1430,11 +1430,11 @@ Beim Räderwechsel hat man mir gesagt, hinten ist kein Belag mehr. | При см
 Hinten schleift es. Ich mache dann immer das Radio lauter. | Сзади скребёт. Я тогда делаю радио громче.
 #oel
 Einmal Ölwechsel, bitte. Mit Filter, ich will ja nicht geizig sein. | Замену масла, пожалуйста. С фильтром, экономить не буду.
-Der Peilstab ist trocken, obwohl ich zweimal nachgesehen habe. | Щуп сухой, хотя проверка была дважды.
-Am Türrahmen klebt ein Zettel, nach dem ich seit einem Jahr überfällig bin. | На стойке двери бирка, по ней я уже год как просрочил[/а].
+Der Peilstab ist trocken, obwohl ich zweimal nachgesehen habe. | Щуп сухой, я дважды [проверил/проверила].
+Am Türrahmen klebt ein Zettel, nach dem ich seit einem Jahr überfällig bin. | На стойке двери бирка с датой. По ней я опаздываю уже на год.
 Er bekommt Geburtstag und soll frisches Öl haben. | У машины день рождения, пусть будет свежее масло.
 #batt
-Nach zwei Tagen Stehen ist er tot. Nach dem Überbrücken lebt er wieder. | Постоит два дня и всё. Прикурю, и снова живая.
+Nach zwei Tagen Stehen ist er tot. Nach dem Überbrücken lebt er wieder. | Постоит два дня, и аккумулятор пустой. Прикурю, и снова живая.
 Beim Starten gehen alle Lampen aus, sogar meine Laune. | При запуске гаснут все лампы, и настроение тоже.
 Die Fernbedienung geht nicht, das Licht ist schwach, und ich habe Frühschicht. | Пульт не работает, свет слабый, а у меня утренняя смена.
 #wisch
@@ -1443,15 +1443,15 @@ Bei Regen fahre ich nach Gehör. Neue Wischer, bitte. | В дождь езжу �
 Ein Stück Gummi hängt lose herunter und winkt. | Кусок резинки отстал и машет.
 #lampe
 Die Polizei war sehr freundlich, aber ich soll das Licht machen lassen. | Полиция была очень вежлива, но велела починить свет.
-Vorne ist eine Birne durch. Mein Finger passt da nicht rein. | Спереди перегорела лампочка. Палец туда не пролезает.
-Meine Garagenwand ist abends nur noch halb hell. | Стена гаража вечером освещена только наполовину.
+Vorne ist eine Birne durch. Mein Finger passt da nicht rein. | Спереди перегорела лампочка. Рука туда не пролезает.
+Meine Garagenwand ist abends nur noch halb hell. | Заезжаю вечером в гараж, а фары освещают только половину стены.
 #luft
 Ich habe den Filter gesehen. Darin wohnt jemand. | Я видел[/а] этот фильтр. В нём кто-то живёт.
 Der Luftfilter war zuletzt dran, als ich noch Haare hatte. | Последний раз фильтр меняли, когда у меня были волосы.
-Er schluckt mehr und atmet schwer. Wie mein Onkel. | Ест больше, дышит тяжело. Как мой дядя.
+Er schluckt mehr und atmet schwer. Wie mein Onkel. | Бензина ест больше, дышит тяжело. Как мой дядя.
 #kerz
 Beim Kaltstart läuft er erst auf drei Beinen, dann auf vier. | На холодную сначала работает на трёх ногах, потом на четырёх.
-Zündkerzen, bitte. Ich habe eine im Heft abgehakt, die gar nicht gemacht wurde. | Свечи, пожалуйста. В книжке стоит галочка, а менять их не меняли.
+Zündkerzen, bitte. Ich habe eine im Heft abgehakt, die gar nicht gemacht wurde. | Свечи, пожалуйста. В сервисной книжке отмечено, что их меняли, но на деле нет.
 Er stottert beim Gasgeben, ganz leicht. Ich auch, wenn ich nervös bin. | При разгоне чуть заикается. Я тоже, когда волнуюсь.`) };
 
   /* ---------- Inserate: erster Satz und Bausteine ---------- */
@@ -1460,25 +1460,25 @@ Er stottert beim Gasgeben, ganz leicht. Ich auch, wenn ich nervös bin. | При
 Verkaufe meinen {wagen} aus dem Jahr {bj}. | Продаю свою {wagen} {bj} года.
 Zum Verkauf steht ein {wagen} mit {kmst} km. | Продаётся {wagen}, пробег {kmst} км.
 Nach vielen Jahren trennen sich unsere Wege. | После многих лет наши пути расходятся.
-{wagen}, angemeldet oder abgemeldet siehe oben, ansonsten wie beschrieben. | {wagen}, учёт указан выше, остальное по описанию.
+{wagen}, angemeldet oder abgemeldet siehe oben, ansonsten wie beschrieben. | {wagen}. На учёте или нет, указано выше. Остальное по описанию.
 Biete einen ehrlichen Alltagswagen. | Предлагаю честную машину на каждый день.
 Der Wagen wurde täglich gefahren und nie geschont, aber immer gepflegt. | На машине ездили каждый день, но всегда ухаживали.
 Schweren Herzens abzugeben. | Продаю с тяжёлым сердцем.
 Hier kommt kein Schnäppchen, sondern ein ordentliches Auto. | Это не «выгодное предложение», а нормальная машина.
 Kurz und knapp: {bj}, {kmst} km, fährt gut. | Коротко: {bj} год, {kmst} км, едет хорошо.
-Unser {wagen} sucht neue Leute. | Наша {wagen} ищет новых людей.
-Aus zweiter Garage, erste Pflege. | Гараж второй, уход первый.
+Unser {wagen} sucht neue Leute. | Наша {wagen} ищет новых хозяев.
+Aus zweiter Garage, erste Pflege. | Гаражное хранение, хороший уход.
 Bitte erst lesen, dann schreiben. | Сначала прочитайте, потом пишите.
 #erst1
-{wagen} abzugeben. | Отдам {wagen}.
+{wagen} abzugeben. | Продаётся {wagen}.
 Verkaufe Auto. | Продаю машину.
-Steht hier rum, muss weg. | Стоит без дела, надо убрать.
+Steht hier rum, muss weg. | Стоит без дела, надо продать.
 {bj}er {wagen}, wie auf den Bildern. | {wagen}, {bj} год, как на фото.
 Fährt, bremst, hupt. | Едет, тормозит, сигналит.
 Wer sucht, der findet, unter anderem diesen Wagen. | Кто ищет, тот найдёт, например эту машину.
 Ein Auto mit Geschichte. | Машина с историей.
 Vier Räder, ein Lenkrad, ein Preis. | Четыре колеса, руль и цена.
-Für den Preis ein faires Angebot. | За эту цену честное предложение.
+Für den Preis ein faires Angebot. | Честное предложение за свою цену.
 Nicht schön, aber da. | Не красавица, но есть.
 #klein
 Etwas Zuwendung kann er gebrauchen. | Немного заботы не помешает.
@@ -1508,7 +1508,7 @@ Deutschlands wohl schönster {wagen}! | Пожалуй, самая красив�
 Bei dem Anblick bremsen sogar Busse. | При виде её тормозят даже автобусы.
 #platz
 {wagen}, {bj}, frisch eingetroffen. | {wagen}, {bj} год, только что поступила.
-Aus Inzahlungnahme, Vorbesitz bekannt. | Из трейд-ина, прошлый владелец известен.
+Aus Inzahlungnahme, Vorbesitz bekannt. | Сдана нам в обмен на новую, прошлый владелец известен.
 Mit Ankaufbericht zum Mitnehmen. | С отчётом о приёмке на руки.
 Öffnungszeiten beachten, Hupen zwecklos. | Смотрите часы работы, сигналить бесполезно.
 Jetzt mit gratis Fußmatten. | Сейчас с ковриками в подарок.
@@ -1532,6 +1532,6 @@ Vollausstattung, sogar Aschenbecher | полная комплектация, д�
 wie gesehen | как есть
 muss weg | надо продать
 mit Patina | с патиной
-fahrbereit | едет сама
-viel Auto für wenig Geld | много машины за мало денег`);
+fahrbereit | ездит своим ходом
+viel Auto für wenig Geld | большая машина за маленькие деньги`);
 })(globalThis);
