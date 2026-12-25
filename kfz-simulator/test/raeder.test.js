@@ -1,0 +1,2 @@
+const test = require('node:test'), assert = require('node:assert'), path = require('node:path'), { alle, mess } = require('../render/raeder.js');
+test('Jedes Rad jedes Modells ist rund, mittig und steht quer zur Achse', () => { let n = 0; for (const { id, G } of alle(path.join(__dirname, '../js'))) for (const [w, L] of G) { const m = mess(L), s = `${id} ${w}`; n++; assert.ok(m.versatz < 0.003, `${s} Versatz ${m.versatz}`); assert.ok(m.schraeg < 1, `${s} schräg ${m.schraeg}`); assert.ok(m.oval < 0.004, `${s} oval ${m.oval}`); } assert.ok(n > 100, String(n)); });

@@ -79,19 +79,19 @@ für Bastler oder Alltag | для умельца или на каждый ден
   }
 
   /* ---------- Angebot ---------- */
-  const ZAHL = 16;
+  const ZAHL = 20;
   Object.assign(P, {
     markt() { const s = this.s; if (!s.mk) { s.mk = { L: [], n: 0, a: 1 + floor(this.rnd() * 5) * 2, id: 1, weg: 0 }; this.marktTag(1); } return s.mk; },
     /** Nächste noch nie gesehene Person: Reihenfolge je Karriere verschieden, aber ohne Wiederholung */
     naechster() { const m = this.s.mk, B0 = 1024; const i = floor(m.n / B0) * B0 + (m.n % B0 * (m.a * 26 + 1) + m.a * 131) % B0; m.n++; return i; },
     inserat(o = {}) {
-      const s = this.s, m = s.mk, geld = max(1200, s.eur), r = () => this.rnd(), ziel = r() < 0.55 ? geld * (0.25 + 0.8 * r()) : geld * (1 + 2.2 * r() * r()), kand = o.veh ? [o.veh] : TYPEN; let best = null; for (let n = 0; n < 7; n++) { let x = r() * kand.reduce((a, id) => a + (HAEUFIG[id] || 0.6), 0); const veh = kand.find((id) => (x -= HAEUFIG[id] || 0.6) <= 0) || kand[0], q = { veh, s: 1 + floor(r() * 2e9) }, w = A.VALUE[veh] * 0.55, d = Math.abs(Math.log(w / ziel)) + m.L.filter((l) => l.veh === veh).length * 0.45 /* Vielfalt */; if (!best || d < best.d) best = { ...q, d }; if (d < 0.35) break; }
-      delete best.d; const l = { id: m.id++, ...best, seit: s.day, bis: s.day + 3 + floor(r() * 8), ...o }; if (l.pl === undefined) l.i = this.naechster(); else l.i = floor(r() * 3); if (l.pl === undefined && !l.sicher && r() < 0.05) l.sc = 1; m.L.push(l); return l;
+      /* Der Markt richtet sich nach den Häufigkeiten im Verkehr, nicht nach dem Konto des Käufers. Nur Doppelte im selben Angebot werden seltener */
+      const s = this.s, m = s.mk, r = () => this.rnd(), kand = o.veh ? [o.veh] : TYPEN; let best = null; for (let n = 0; n < 5; n++) { let x = r() * kand.reduce((a, id) => a + (HAEUFIG[id] || 0.6), 0); const veh = kand.find((id) => (x -= HAEUFIG[id] || 0.6) <= 0) || kand[0]; best = { veh, s: 1 + floor(r() * 2e9) }; if (r() < 0.6 ** m.L.filter((l) => l.veh === veh).length) break; }
+      const l = { id: m.id++, ...best, seit: s.day, bis: s.day + 3 + floor(r() * 8), ...o }; if (l.pl === undefined) l.i = this.naechster(); else l.i = floor(r() * 3); if (l.pl === undefined && !l.sicher && r() < 0.05) l.sc = 1; m.L.push(l); return l;
     },
-    /** Täglicher Wechsel: Verkauftes verschwindet, Neues kommt. Wer noch keinen Wagen hat, findet immer etwas Brauchbares */
+    /** Täglicher Wechsel: Verkauftes verschwindet, Neues kommt. Ob etwas Bezahlbares dabei ist, entscheidet der Zufall */
     marktTag(voll) {
       const s = this.s, m = s.mk; if (!m) return; m.L = m.L.filter((l) => l.bis > s.day && !l.weg); const pr = m.L.filter((l) => l.pl === undefined).length; for (let i = pr; i < ZAHL; i++) if (voll || this.rnd() < 0.5) this.inserat(); U.PLATZ.forEach((_, p) => { for (let i = m.L.filter((l) => l.pl === p).length; i < 4; i++) if (voll || this.rnd() < 0.35) { const l = this.inserat({ pl: p }); l.bis += 8; } });
-      if (!s.cars.some((c) => !c.leih)) { const frei = s.eur - 90, gut = () => m.L.filter((l) => l.sicher && this.preis(l) < frei).length; for (let g = 0; g < 40 && gut() < 3; g++) { const l = this.inserat({ sicher: 1, veh: ['golf2', 'golf3', 'milano', 'felicia', 'kiri86'][floor(this.rnd() * 5)] }), q = detail(l).preis; if (q > frei) { /* Restgeld ab 600 €: die letzten Versuche werden Notverkäufe knapp unter dem Guthaben */ if (g > 25 && frei > 500) l.preis = round(frei * (0.72 + 0.24 * this.rnd()) / 10) * 10; else { m.L.pop(); continue; } } l.bis += 6; } }
     },
     detail,
     preis(l) { return l.preis ?? detail(l).preis; },

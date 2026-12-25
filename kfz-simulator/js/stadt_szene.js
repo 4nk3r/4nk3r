@@ -12,7 +12,7 @@ function wetter(time, regen) { const G = H.G(); if (G.time !== time || G.rain !=
 /** Person neben den Wagen: s Seite, l längs zur Nase, dreh zusätzlich */
 function hin(f, s, l, dreh = 0.35) { const G = H.G(), dx = -Math.sin(G.h), dz = -Math.cos(G.h), q = G.q; f.position.set(G.x + dx * l - dz * s * (q.B / 2 + 0.8), 0.13, G.z + dz * l + dx * s * (q.B / 2 + 0.8)); f.rotation.y = G.h + dreh; W.scene.add(f); (M.fig ||= []).push(f); return f; }
 function leeren() { for (const f of M?.fig || []) W.scene.remove(f); if (M) M.fig = []; }
-export function ende() { if (!M) return; leeren(); clearTimeout(M.st); M = null; for (const s of ['#st-tr', '#st-sp', '#st-kt']) { const e = $(s); if (e) { e.hidden = true; e.classList.remove('rede'); } } const G = H.G(); G.steh = 0; G.M = null; H.box().classList.remove('steh'); }
+export function ende() { if (!M) return; leeren(); clearTimeout(M.st); M = null; for (const s of ['#st-tr', '#st-sp', '#st-kt']) { const e = $(s); if (e) { e.hidden = true; e.classList.remove('rede', 'emp'); } } const G = H.G(); G.steh = 0; G.M = null; H.box().classList.remove('steh'); }
 
 /** Von außen beendet, etwa durch freie Fahrt: Tag und Wetter zurückstellen */
 function abbruch() { if (M) { ende(); wetter('tag'); } }
@@ -24,7 +24,7 @@ function dialog(N, o, fertig) { M.dia = { N, o: { ende: o.ende, dunkel: o.dunkel
 function zeile() { const D = M.dia, n = D.N[D.i]; D.n = typeof n === 'function' ? n(kar()?.s.vd || {}) : n; D.antw = null; M.blick = D.n.b || (D.n.v === 't' && M.tante ? 'tante' : 'person'); M.redet = performance.now() + Math.min(5000, T(D.n.x).length * 55); M.sprecher = D.n.v; H.G().ox = 0; zeichne(); }
 function weiter() { const D = M.dia; K.sfx('tipp'); if (++D.i < D.N.length) return zeile(); M.dia = null; $('#st-tr').hidden = true; D.fertig(); }
 export function zeichne() {
-  if (!M) return; if (M.karte) karte(...[M.karte.slice(0, 2), M.karte[2], M.karte[3]]); const e = $('#st-tr'), D = M.dia; if (!e) return; e.hidden = !D; e.classList.toggle('rede', !!D); H.box().classList.toggle('steh', !!H.G().steh); H.box().classList.toggle('dunkel', !!D?.o.dunkel); if (!D) return; const p = wer(D.n.v), x = D.antw ? D.antw[1] : D.n.x, letzte = D.i === D.N.length - 1, A = !D.antw && D.n.a;
+  if (!M) return; if (M.zeichne) return M.zeichne(); if (M.karte) karte(...[M.karte.slice(0, 2), M.karte[2], M.karte[3]]); const e = $('#st-tr'), D = M.dia; if (!e) return; e.hidden = !D; e.classList.toggle('rede', !!D); H.box().classList.toggle('steh', !!H.G().steh); H.box().classList.toggle('dunkel', !!D?.o.dunkel); if (!D) return; const p = wer(D.n.v), x = D.antw ? D.antw[1] : D.n.x, letzte = D.i === D.N.length - 1, A = !D.antw && D.n.a;
   e.innerHTML = `<div class="tr-k">${K.Gesicht(p)}<div><b>${esc(T(p.n))}</b><small>${D.o.dunkel ? L('Telefon', 'Телефон') : esc(T(p.rolle))}</small></div></div>${D.antw ? `<p class="tr-i">${esc(T(D.antw[0]))}</p>` : ''}<p class="tr-s" aria-live="polite">${esc(T(x))}</p><div class="tr-a">${A ? A.map(([q], i) => `<button type="button" data-aw="${i}">${esc(T(q))}</button>`).join('') : `<button type="button" class="btn or" id="tr-w">${letzte && D.o.ende ? esc(T(D.o.ende)) : L('Weiter', 'Дальше')}</button>`}</div>`;
   $$('[data-aw]', e).forEach((b) => b.onclick = () => { D.antw = A[+b.dataset.aw]; M.redet = performance.now() + Math.min(5000, T(D.antw[1]).length * 55); K.sfx('tipp'); zeichne(); }); const w = $('#tr-w'); if (w) { w.onclick = weiter; w.focus({ preventScroll: true }); } else $('[data-aw]', e)?.focus({ preventScroll: true });
 }
@@ -58,7 +58,12 @@ function abschied() {
   karte(q.karte, () => dialog(q.N, q, () => { K.sfx('tuer_auf'); K.sfx('tuer_zu', { d: 1.1 }); karte(q.schluss, fertig, { de: 'In die Werkstatt', ru: 'В мастерскую' }); }));
 }
 /** Vorgeschichte abschließen oder überspringen */
-export function fertig() { const k = kar(), G = H.G(); ende(); H.zeichneTafel(); wetter('tag'); G.M = G.nav = null; if (G.c?.road) G.c.endRoad(); G.c = null; if (k?.s.vor) { k.uebergabe(); K.Werk.save(); } K.Werk.hin('werk', 'auf'); }
+export function fertig() { const k = kar(), G = H.G(); ende(); H.zeichneTafel(); wetter('tag'); G.M = G.nav = null; if (G.c?.road) G.c.endRoad(); G.c = null; if (k?.s.vor) { k.uebergabe(); K.Werk.save(); } K.Werk.hin('werk', 'an'); }
+/** Kunde auf dem Hof: Gespräch neben dem Wagen. Die Tafel zeichnet annahme_ui.js */
+export function empfang(c) {
+  const G = H.G(), k = kar(), V = K.VEHICLES[c.veh === 'ev' ? 'golf8' : c.veh]; if (M) ende(); else G.M?.weg?.(); G.M = null; const T0 = k.gespraech(c); K.Annahme.neuGp(); neu({ n: 'e', emp: 1 }); const r = (n) => K.Leute.hash(c.id, n), bl = r(40) < 0.3 && K.BLECH.profil(V.id) ? K.BLECH.zufall(V.id, ((q) => () => (q = q * 16807 % 2147483647) / 2147483647)(1 + Math.floor(r(41) * 1e9)), 1) : undefined; wagen(V.id, ...hof(), { km: c.km, bl }); steh(true); const p = T0.p, f = figur(p); f.userData.p = Y.VATER; /* spricht, wenn M.sprecher nicht die Tante ist */ hin(f, 1, 1.6);
+  const fertigE = () => { K.Annahme.ende(T0); ende(); G.c = null; K.Werk.save(); K.Werk.hin('werk', T0.ok ? 'auf' : 'an'); }; M.zeichne = () => { const e = $('#st-tr'); e.hidden = false; e.classList.add('rede', 'emp'); H.box().classList.add('steh'); M.redet = performance.now() + 2200; K.Annahme.tafel(e, T0, fertigE); }; M.dia = { o: {} }; M.kunde = c; K.sfx('tuer_zu', { d: 0.3 }); H.zeichneTafel(); M.zeichne();
+}
 /** Wagen fährt nicht mehr oder steckt fest: Papa hilft, der Abschnitt beginnt neu */
 export function hilfe() { if (!M?.fahrt) return false; buchen(M.n); const n = M.n; H.G().M = null; fahrt(n); H.say(L('Papa ist mit dem Rad gekommen und hat geholfen. Der Abschnitt beginnt neu.', 'Отец приехал на велосипеде и помог. Отрезок начинается заново.')); return true; }
 

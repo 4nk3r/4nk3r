@@ -72,7 +72,7 @@
     /** Neue Karriere. mit: Vorgeschichte spielen */
     beginne(mit) { const s = this.s; s.markt = 1; s.bring = []; s.story = 1; s.zet = []; s.tel = []; s.eur = 0; if (mit) { s.vor = 1; s.vd = {}; } else this.uebergabe(); },
     /** Ende der Vorgeschichte: Garage und Startgeld */
-    uebergabe() { const s = this.s; s.eur = 0; s.led = []; delete s.vor; delete s.vd; for (const g of ['gauge', 'strobe']) s.own[g] ||= [{ u: 1 }]; /* Papas Werkzeug */ this.book(t('Von Papa: für das erste Auto', 'От папы: на первую машину'), START, 'priv'); s.m = { in: 0, out: 0 }; this.markt(); this.fill(); },
+    uebergabe() { const s = this.s; s.eur = 0; s.led = []; delete s.vor; delete s.vd; for (const g of ['gauge', 'strobe']) s.own[g] ||= [{ u: 1 }]; /* Papas Werkzeug */ this.book(t('Von Papa: für das erste Auto', 'От папы: на первую машину'), START, 'priv'); s.m = { in: 0, out: 0 }; this.markt(); void this.an; /* Aufträge entstehen in der Annahme */ this.fill(); },
     /** Zettel: Einträge mit Haken. Neu Erledigtes löst einen Anruf aus */
     zettel() { const s = this.s; if (!s.story || s.vor) return []; for (const z of [...ZETTEL, ...EXTRA]) if (!s.zet.includes(z.id) && z.ok(this)) { s.zet.push(z.id); s.tel.push(z.tel(this)); } if ((s.bust || 0) > (s.bustT || 0)) { s.bustT = s.bust; s.tel.push(PLEITE); } if (s.tel.length > 2) s.tel.splice(0, s.tel.length - 2); return ZETTEL.map((z) => ({ id: z.id, n: z.n, ok: s.zet.includes(z.id) })); },
   });
