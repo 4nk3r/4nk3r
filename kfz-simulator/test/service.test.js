@@ -1,6 +1,6 @@
 /* Annahme, Arbeitskarten und Probefahrt */
 const test = require('node:test'), assert = require('node:assert'); globalThis.window = globalThis; globalThis.document = { querySelector: () => null, querySelectorAll: () => [] };
-for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'car', 'faults', 'signals', 'ui', 'schematic', 'sites', 'bench', 'obd', 'cabs', 'road', 'intake', 'repair', 'tools']) require('../js/' + f + '.js');
+for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'car', 'faults', 'signals', 'ui', 'schematic', 'sites', 'bench', 'obd', 'road', 'intake', 'repair', 'tools']) require('../js/' + f + '.js');
 const K = globalThis.KFZ, V = K.VEHICLES; K.lang = 'de';
 /** einfacher Fahrer: hält Limits, Ampel, Bremsprobe und Elastizitätsmessung ein */
 const trip = (v, f = []) => {

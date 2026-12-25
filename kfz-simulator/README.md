@@ -37,7 +37,7 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 | `js/bench.js` | Nahaufnahmen: Zuordnung Netzknoten, Kontakt, Prüfmittel; Anschlussstellen |
 | `js/sites.js`, `img/s/` | erzeugte Messpunkte und Bilder der Nahaufnahmen und Prüfmittel |
 | `js/obd.js` | Diagnosetablet: Codes, Dienste, Parameter, Rohdaten |
-| `js/road.js`, `js/cabs.js`, `img/r/` | Probefahrt: Strecke, Bild, Wahrnehmungen; Fahrdynamik in `js/car.js` (`drive`) |
+| `js/road.js`, `img/r/` | Probefahrt: Strecke, Bild, Wahrnehmungen; Fahrdynamik in `js/car.js` (`drive`) |
 | `js/intake.js`, `js/repair.js` | Annahme und Kundenaussagen, Arbeitskarten mit Drehmomenten |
 | `js/guides.js` | Messanleitungen |
 | `js/schematic.js`, `js/scene.js` | Stromlaufpläne, Fahrzeugansichten |
@@ -169,7 +169,7 @@ Die Seitenmaße (Dach, Scheiben, Säulen, Türen, Falze, Leuchten) sind an Fotos
 
 Bremsen in der Stadt ohne Fahrhilfe: S oder Pfeil ab baut die Pedalkraft über knapp eine Sekunde auf und lässt sich durch Loslassen dosieren, Leertaste und Bildschirmpedal treten sofort. Golf II und Golf III haben kein ABS (beim Golf III serienmäßig erst ab September 1996), bei zu viel Pedalkraft blockieren sie, wegen des Bremskraftreglers die Vorderachse zuerst. Das ABS regelt je nach Bauart (`ABS` in `js/fahrwerk.js`): das frühe im W124 mit rund 5 groben Regelspielen je Sekunde und unter etwa 8 km/h gar nicht, die späteren mit rund 11 feinen, hinten jeweils Select-low. Frequenzen und Druckhub sind Näherungen.
 
-Fahrersicht: Enthält `js/m/<id>.js` die Felder `s` (Lenkrad als eigenes Netz) und `cab` (Auge, Lenkradmitte und -achse, Mitten der Instrumente), sitzt die Kamera im 3D-Innenraum, das Lenkrad dreht mit und Tacho und Drehzahlmesser werden gezeichnet. Sonst erscheint das vorgerechnete Cockpitbild je Baujahr.
+Fahrersicht: Enthält `js/m/<id>.js` die Felder `s` (Lenkrad als eigenes Netz) und `cab` (Auge, Lenkradmitte und -achse, Mitten der Instrumente), sitzt die Kamera im 3D-Innenraum, das Lenkrad dreht mit und Tacho und Drehzahlmesser werden gezeichnet. Alle übrigen Modelle: Augpunkte und eine räumliche Tafel für Wagen ohne Innenraum stehen in `js/cockpit3d.js`. Gezeichnete Innenräume gibt es nicht.
 
 `js/nachweis.js` entscheidet, ob eine Messung die Ursache wirklich belegt (20 Punkte im Bericht). Elektrische Werte werden mit demselben Fahrzeug im selben Zustand, aber ohne Fehler verglichen; bei den übrigen Prüfmitteln gilt der Sollwert am Gerät. 0,0 Ω am Masseband ist deshalb kein Nachweis, der Spannungsfall beim Starten schon. `test/nachweis.test.js` prüft, dass sich jede Ursache mit jedem in `ev` genannten elektrischen Prüfmittel zeigen lässt.
 
