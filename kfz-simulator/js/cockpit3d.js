@@ -8,7 +8,7 @@ const PULT = { golf2: { a: [-0.35, 1.18, 0.24], t: 1.02, v: -0.17, w: 1.3, alt: 
   scania: { a: [-0.62, 2.62, -2.3], t: 0.8, v: -0.27, w: 2.1, lkw: 1 }, scania4: { a: [-0.62, 2.55, -2.3], t: 0.95, v: -0.27, w: 2.1, lkw: 1, ohne: 1 }, lct07: { a: [-0.55, 1.98, -2.05], t: 0.8, v: -0.25, w: 1.9, lkw: 1 } };
 export const hatPult = (id) => !!PULT[id];
 export const auge = (id, q) => AUGE[id] || PULT[id]?.a || [-0.21 * q.B, q.H - 0.27, -q.wb / 2 + 1.42];
-const V3 = THREE.Vector3, mat = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0.05, ...o });
+const V3 = THREE.Vector3, mat = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0.05, emissive: c, emissiveIntensity: 0.1, ...o });
 /** Profil in u, v entlang der Wagenbreite ziehen */
 function quer(P, w, m, fase = 0.012) { const s = new THREE.Shape(P.map(([u, v]) => new THREE.Vector2(u, v))), g = new THREE.ExtrudeGeometry(s, { depth: w - 2 * fase, bevelEnabled: true, bevelSize: fase, bevelThickness: fase, bevelSegments: 2, steps: 1, curveSegments: 10 }); g.translate(0, 0, -w / 2 + fase); g.rotateY(Math.PI / 2); return new THREE.Mesh(g, m); }
 /** Rundinstrument: Scheibe mit Zeichenfläche, gezeichnet in stadt_fahrt.js (armaturen) */
