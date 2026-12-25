@@ -36,13 +36,17 @@ Der Blitzer da hinten kennt mich schon! | Радар там меня уже зн
 Mein Kopf klebt an der Scheibe! | Я щекой на стекле!
 Das war mehr Kurve als Straße! | Тут поворота было больше, чем дороги!
 Ich sitze jetzt auf Ihrem Schoß, Entschuldigung! | Я почти у вас на коленях, извините!`);
-function spruch(s) { const e = $('#st-sp'); if (!e || !s) return; e.innerHTML = `<b>${esc(M.T.p.vn)}</b> ${esc(T(s))}`; e.hidden = false; clearTimeout(M.st); M.st = setTimeout(() => { if (e) e.hidden = true; }, Math.max(3800, T(s).length * 75)); }
+let SB = 0; /** Untertitel während der Fahrt */
+export function sprechblase(n, x) { const e = $('#st-sp'); if (!e || !x) return; e.innerHTML = `<b>${esc(n)}</b> ${esc(x)}`; e.hidden = false; clearTimeout(SB); SB = setTimeout(() => { e.hidden = true; }, Math.max(3800, x.length * 75)); }
+const spruch = (s) => { if (s) sprechblase(M.T.p.vn, T(s)); };
 
 /** Blickpunkte der Kamera im Stand: Winkel zur Wagennase, Abstand, Höhe, Zielhöhe, Zielversatz längs */
 const BLICK = { person: [0.3, 3.9, 1.55, 1.1, 1.3, 1], karo: [0.95, 5, 1.5, 0.7, 0], motor: [0.14, 3.1, 1.75, 0.75, 1.3], rad: [1.05, 2.8, 0.55, 0.4, 1.2], unten: [2.6, 3.8, 0.35, 0.4, -1], innen: [1.45, 2.4, 1.55, 1, 0.2], papier: [0.45, 2.7, 1.6, 1.3, 1.5, 1.35], weit: [0.75, 5.6, 1.8, 0.7, 0] };
-export function kamera(cam, dt) {
-  const G = H.G(); if (!G.steh || !M) { if (cam.view?.enabled) cam.clearViewOffset(); return false; } const b = BLICK[M.blick] || BLICK.weit, z = M.kam || (M.kam = [...b]); for (let i = 0; i < 6; i++) z[i] = (z[i] || 0) + ((b[i] || 0) - (z[i] || 0)) * Math.min(1, dt * 3.2); const dx = -Math.sin(G.h), dz = -Math.cos(G.h), tx = G.x + dx * z[4] - dz * z[5], tz = G.z + dz * z[4] + dx * z[5], a = G.h + Math.PI + z[0] + G.ox, L2 = Math.max(0, (G.q.L - 4) * 0.35); let r = (z[1] + L2) * (cam.aspect < 0.8 ? 1.7 : 1.08) * G.z0; for (let q = 1.2; q < r; q += 0.25) { const x = tx + Math.sin(a) * q, y = tz + Math.cos(a) * q; if ((W.grid.get(W.key(x, y)) || []).some((o) => o.b && x > o.b[0] - 0.25 && x < o.b[2] + 0.25 && y > o.b[1] - 0.25 && y < o.b[3] + 0.25)) { r = Math.max(1.2, q - 0.25); break; } }
-  const h = z[2] + G.oy * 4; cam.position.set(tx + Math.sin(a) * r, Math.max(0.25, h), tz + Math.cos(a) * r); cam.lookAt(tx, z[3], tz); /* Bildmitte neben beziehungsweise über die Tafel legen */ const bx = H.box(), w = bx.clientWidth, hh = bx.clientHeight, e = $('#st-tr'), hoch = cam.aspect < 0.8, ox = hoch || !e ? 0 : (e.offsetWidth + 14) / 2, oy = hoch && e ? e.offsetHeight / 2 : 0; if (!cam.view?.enabled || Math.abs(cam.view.offsetX - ox) > 1 || Math.abs(cam.view.offsetY - oy) > 1 || cam.view.fullWidth !== w || cam.view.fullHeight !== hh) cam.setViewOffset(w, hh, ox, oy, w, hh); return 52;
+export function kamera(cam, dt) { return H.G().steh && M ? orbit(cam, dt, BLICK[M.blick] || BLICK.weit, M, true) : 0; }
+/** Kamera um den stehenden Wagen: b Blickpunkt, S merkt sich die weiche Bewegung, tafel lässt Platz für #st-tr. Liefert den Bildwinkel */
+export function orbit(cam, dt, b, S, tafel) {
+  const G = H.G(), z = S.kam || (S.kam = [...b]); for (let i = 0; i < 6; i++) z[i] = (z[i] || 0) + ((b[i] || 0) - (z[i] || 0)) * Math.min(1, dt * 3.2); const dx = -Math.sin(G.h), dz = -Math.cos(G.h), tx = G.x + dx * z[4] - dz * z[5], tz = G.z + dz * z[4] + dx * z[5], a = G.h + Math.PI + z[0] + G.ox, L2 = Math.max(0, (G.q.L - 4) * 0.35); let r = (z[1] + L2) * (cam.aspect < 0.8 ? 1.7 : 1.08) * G.z0; for (let q = 1.2; q < r; q += 0.25) { const x = tx + Math.sin(a) * q, y = tz + Math.cos(a) * q; if ((W.grid.get(W.key(x, y)) || []).some((o) => o.b && x > o.b[0] - 0.25 && x < o.b[2] + 0.25 && y > o.b[1] - 0.25 && y < o.b[3] + 0.25)) { r = Math.max(1.2, q - 0.25); break; } }
+  const h = z[2] + G.oy * 4; cam.position.set(tx + Math.sin(a) * r, Math.max(0.25, h), tz + Math.cos(a) * r); cam.lookAt(tx, z[3], tz); /* Bildmitte neben beziehungsweise über die Tafel legen */ const bx = H.box(), w = bx.clientWidth, hh = bx.clientHeight, e = tafel && $('#st-tr'), hoch = cam.aspect < 0.8, ox = hoch || !e ? 0 : (e.offsetWidth + 14) / 2, oy = hoch && e ? e.offsetHeight / 2 : 0; if (!cam.view?.enabled || Math.abs(cam.view.offsetX - ox) > 1 || Math.abs(cam.view.offsetY - oy) > 1 || cam.view.fullWidth !== w || cam.view.fullHeight !== hh) cam.setViewOffset(w, hh, ox, oy, w, hh); return 52;
 }
 
 /* ================= Tafel ================= */
@@ -67,7 +71,7 @@ const zuNeu = (N) => ({ de: 'Notiert: ' + N.map((m) => `${m.n.de}, etwa ${eu(m.e
 const zu = (f) => $('#dlg').addEventListener('close', () => setTimeout(f, 0), { once: true });
 /** Gespräch von der anderen Seite beendet */
 function raus(x) { K.sfx('tuer_zu'); H.app().show(`<h2>${L('Gespräch beendet', 'Разговор окончен')}</h2><p class="say">${esc(T(x))}</p><p>${esc(M.T.p.vn)} ${L('verkauft nicht mehr an Sie.', 'больше не хочет вам продавать.')}</p><div class="row"><button type="button" class="btn or" id="tr-ok">${L('Weiter', 'Дальше')}</button></div>`); $('#tr-ok').onclick = () => H.app().closeDlg(); zu(() => { if (M) fort(); }); }
-function ende() { if (!M) return; W.scene.remove(M.f); clearTimeout(M.st); M = null; const e = $('#st-tr'), s = $('#st-sp'); if (e) e.hidden = true; if (s) s.hidden = true; const G = H.G(); G.steh = 0; H.box().classList.remove('steh'); }
+function ende() { if (!M) return; W.scene.remove(M.f); clearTimeout(SB); M = null; const e = $('#st-tr'), s = $('#st-sp'); if (e) e.hidden = true; if (s) s.hidden = true; const G = H.G(); G.steh = 0; H.box().classList.remove('steh'); }
 /** Weggehen: zum eigenen Wagen oder mit dem Bus zurück */
 function fort() { const bus = M.bus, k = K.Werk.k; ende(); H.G().M = null; if (k.wagen && !bus) return H.eigenes(null); K.Werk.ort = 'werk'; location.hash = '#markt'; }
 

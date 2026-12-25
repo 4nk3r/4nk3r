@@ -91,7 +91,7 @@ für Bastler oder Alltag | для умельца или на каждый ден
     /** Täglicher Wechsel: Verkauftes verschwindet, Neues kommt. Wer noch keinen Wagen hat, findet immer etwas Brauchbares */
     marktTag(voll) {
       const s = this.s, m = s.mk; if (!m) return; m.L = m.L.filter((l) => l.bis > s.day && !l.weg); const pr = m.L.filter((l) => l.pl === undefined).length; for (let i = pr; i < ZAHL; i++) if (voll || this.rnd() < 0.5) this.inserat(); U.PLATZ.forEach((_, p) => { for (let i = m.L.filter((l) => l.pl === p).length; i < 4; i++) if (voll || this.rnd() < 0.35) { const l = this.inserat({ pl: p }); l.bis += 8; } });
-      if (!s.cars.some((c) => !c.leih)) for (let g = 0; g < 40 && m.L.filter((l) => l.sicher && detail(l).preis < s.eur - 90).length < 3; g++) { const l = this.inserat({ sicher: 1, veh: ['golf2', 'golf3', 'milano', 'felicia', 'kiri86'][floor(this.rnd() * 5)] }); if (detail(l).preis > s.eur - 90) m.L.pop(); else l.bis += 6; }
+      if (!s.cars.some((c) => !c.leih)) { const frei = s.eur - 90, gut = () => m.L.filter((l) => l.sicher && this.preis(l) < frei).length; for (let g = 0; g < 40 && gut() < 3; g++) { const l = this.inserat({ sicher: 1, veh: ['golf2', 'golf3', 'milano', 'felicia', 'kiri86'][floor(this.rnd() * 5)] }), q = detail(l).preis; if (q > frei) { /* Restgeld ab 600 €: die letzten Versuche werden Notverkäufe knapp unter dem Guthaben */ if (g > 25 && frei > 500) l.preis = round(frei * (0.72 + 0.24 * this.rnd()) / 10) * 10; else { m.L.pop(); continue; } } l.bis += 6; } }
     },
     detail,
     preis(l) { return l.preis ?? detail(l).preis; },
