@@ -198,7 +198,14 @@
     if (st > 2) { if (teil === 'oel') { X.behebe(Z, V, 'oel'); Z.lko = max(Z.lko, 0.002); } else if (teil === 'wanne') Z.lko = max(Z.lko, 0.004); if (hat('wenig') || hat('trockenlauf') || hat('misch_einf')) Z.lag = min(1, Z.lag + 0.35); if (hat('steuer')) { Z.mot = min(1, Z.mot + 0.35); Z.lag = min(1, Z.lag + 0.2); } if (teil === 'zkd') Z.zkd = 1; return false; }
     X.behebe(Z, V, teil); if (st === 2) { if (hat('entl') || hat('kwwenig')) Z.kw = 0.72; if (teil === 'zkd') Z.zkd = 0.55; else if (teil === 'wanne') Z.lko = 0.0008; else if (teil === 'kupp') { Z.kup = 0.8; Z.glas = 0.28; } else if (/^df/.test(teil)) Z.df[i] = 0.72; if (hat('spur')) for (const q of /^achse/.test(teil) ? [i] : [0, 1]) Z.spur[q] = (q % 2 ? -1 : 1) * 0.009; if (hat('wenig')) Z.oel = 0.78; } return true;
   }
-  K.Instand = { arbeit, name, wirkung };
+  /** Wagen der freien Fahrt, solange die Stadt nicht geladen ist (etwa nach dem Neuladen): Ergebnis in den gespeicherten Zustand */
+  const gespeichert = (veh, teil, B) => { const M = K.store.get('zustand', {}); if (!M[veh]) return !B.F.some((f) => f.st > 2); const r = wirkung(M[veh], K.VEHICLES[veh], teil, B); K.store.set('zustand', M); return r; };
+  /* ---------- Angefangene Arbeiten: jede behält ihren Stand, auch wenn dazwischen etwas anderes drankommt ---------- */
+  const key = (q) => [q.art, q.id, q.teil, q.w, q.veh, q.s].map((x) => x ?? '').join('|');
+  const mappe = { alle: () => K.store.get('plaetze', null) || {}, hol: (q) => mappe.alle()[key(q)] || null, merk(q, e) { const M = mappe.alle(), k = key(q); if (e) M[k] = { ...e, n: Math.max(0, ...Object.values(M).map((x) => x.n || 0)) + 1 }; else delete M[k]; const L = Object.entries(M); if (L.length > 14) { L.sort((a, b) => a[1].n - b[1].n); delete M[L[0][0]]; } K.store.set('plaetze', M); } };
+  /** Ist der Wagen in diesem Zustand nicht fahrbereit? Teil ausgebaut, Schraube lose oder Betriebsstoff abgelassen */
+  const zerlegt = (P) => P.B.teile.some((p) => p.typ !== 'flaeche' && p.pflicht !== 0 && (!P.s(p.id).da || p.typ === 'schraube' && P.s(p.id).fest <= 0)) || !!(P.z.x.raus || P.z.x.leer) && [P.B.F, P.B.O].some((F) => F && F.voll() < 0.6);
+  K.Instand = { arbeit, name, wirkung, gespeichert, key, stand: mappe, zerlegt };
 
   /* ================= Karriere: eigene Wagen ================= */
   const TAGE = (b) => (b.aw <= 20 ? 1 : b.aw <= 60 ? 2 : 4);
@@ -211,16 +218,18 @@
     },
     /** Wagen zum Partnerbetrieb oder zum Händler bringen: kostet Geld und Tage, der Wagen fehlt so lange */
     technik(c, id) {
-      if (c.fw) return t('Der Wagen ist schon im Betrieb.', 'Машина уже в сервисе.'); const V = K.VEHICLES[c.veh], b = X.befund(this.zustand(c), V).find((q) => q.id === id); if (!b) return null; const q = this.arbeit(c, b); if (!q.fremd) return t('Das wird in der eigenen Werkstatt gemacht.', 'Это делается в своей мастерской.'); if (q.eur > this.s.eur) return t('Zu wenig Geld.', 'Не хватает денег.');
+      if (c.fw) return t('Der Wagen ist schon im Betrieb.', 'Машина уже в сервисе.'); if (c.zl) return this.zlGrund(c); const V = K.VEHICLES[c.veh], b = X.befund(this.zustand(c), V).find((q) => q.id === id); if (!b) return null; const q = this.arbeit(c, b); if (!q.fremd) return t('Das wird in der eigenen Werkstatt gemacht.', 'Это делается в своей мастерской.'); if (q.eur > this.s.eur) return t('Zu wenig Geld.', 'Не хватает денег.');
       if (q.eur) this.book(t(`${b.n.de}, Partnerbetrieb: ${K.vname(c.veh, 'de')}`, `${b.n.ru}, партнёр: ${K.vname(c.veh, 'ru')}`), -q.eur, 'kfz'); c.fw = { id, tag: this.s.day + TAGE(b), gw: q.gw ? 1 : undefined }; if (q.gw) c.gwL = c.gwL.filter((x) => x !== id); this.spend(2); return null;
     },
     fwTage: TAGE,
-    fwGrund(c) { const n = c.fw.tag - this.s.day; return t(`Im Betrieb, fertig ${n > 1 ? `in ${n} Tagen` : 'morgen'}.`, `В сервисе, готова ${n > 1 ? `через ${n} дня` : 'завтра'}.`); },
+    /** Angefangene Arbeit: Teile sind ausgebaut */
+    zlGrund(c) { const n = name(c.zl[0], K.VEHICLES[c.veh]); return t(`Zerlegt: ${n.de}. Erst die Arbeit abschließen.`, `Разобрана: ${n.ru.charAt(0).toLowerCase() + n.ru.slice(1)}. Сначала закончите работу.`); },
+    fwGrund(c) { const n = c.fw.tag - this.s.day, b = name(c.fw.id, K.VEHICLES[c.veh]); return t(`Im Betrieb, ${b.de}: fertig ${n > 1 ? `in ${n} Tagen` : 'morgen'}.`, `В сервисе, ${b.ru.charAt(0).toLowerCase() + b.ru.slice(1)}: готово ${n > 1 ? `через ${n} дня` : 'завтра'}.`); },
   });
-  const fa = P.faehrt; P.faehrt = function (c) { return c.fw ? this.fwGrund(c) : fa.call(this, c); };
-  for (const m of ['list', 'scrap']) { const f0 = P[m]; P[m] = function (id, ...a) { const c = this.s.cars.find((x) => x.id === id); return c?.fw ? this.fwGrund(c) : f0.call(this, id, ...a); }; }
+  const fa = P.faehrt; P.faehrt = function (c) { return c.fw ? this.fwGrund(c) : c.zl ? this.zlGrund(c) : fa.call(this, c); };
+  for (const m of ['list', 'scrap']) { const f0 = P[m]; P[m] = function (id, ...a) { const c = this.s.cars.find((x) => x.id === id); return c?.fw ? this.fwGrund(c) : c?.zl ? this.zlGrund(c) : f0.call(this, id, ...a); }; }
   const nd = P.nextDay; P.nextDay = function () { nd.call(this); for (const c of this.s.cars) if (c.fw && this.s.day >= c.fw.tag) { const V = K.VEHICLES[c.veh]; X.behebe(this.zustand(c), V, c.fw.id); delete c.fw; this.say?.(t(`${K.vname(c.veh, 'de')} ist aus dem Betrieb zurück.`, `${K.vname(c.veh, 'ru')} вернулась из сервиса.`)); } };
-  /* Wer im Betrieb steht, fährt nicht: ein anderer Wagen rückt nach */
-  const w0 = Object.getOwnPropertyDescriptor(P, 'wagen').get; Object.defineProperty(P, 'wagen', { get() { const c = w0.call(this); return c?.fw ? null : c; }, configurable: true });
-  const ws = P.wagenSichern; P.wagenSichern = function (v) { ws.call(this, v); const s = this.s, c = w0.call(this); if (c?.fw) { const e = s.cars.find((q) => !q.fw && q.st !== 'sale' && !this.darf(q)); if (e) s.wag = e.id; } return this.wagen; };
+  /* Wer im Betrieb steht oder zerlegt ist, fährt nicht: ein anderer Wagen rückt nach */
+  const w0 = Object.getOwnPropertyDescriptor(P, 'wagen').get; Object.defineProperty(P, 'wagen', { get() { const c = w0.call(this); return c?.fw || c?.zl ? null : c; }, configurable: true });
+  const ws = P.wagenSichern; P.wagenSichern = function (v) { ws.call(this, v); const s = this.s, c = w0.call(this); if (c?.fw || c?.zl) { const e = s.cars.find((q) => !q.fw && !q.zl && q.st !== 'sale' && !this.darf(q)); if (e) s.wag = e.id; } return this.wagen; };
 })(globalThis);
