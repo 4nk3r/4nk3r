@@ -2,7 +2,7 @@
    Rechtsrahmen: HwO Anlage A Nr. 20 (Kfz-Techniker zulassungspflichtig), Hessischer Erlass zu einfachen Arbeiten, DGUV Information 209-093, StVZO Anlage VIIIc.
    Preise und Umsätze sind Spielwerte in realistischer Größenordnung. */
 (function (G) {
-  const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru }), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), MON = 21;
+  const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru }), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), MON = 21; /** Fahrzeugname in einer Sprache, für gespeicherte Texte */ K.vname = (id, l) => { const v = K.VEHICLES[id]; return v ? v.nt?.[l] ?? v.n : id; };
 
   /* ---------- Laufbahn ---------- */
   const RANKS = [
@@ -195,12 +195,12 @@
     }
     fill() {
       const s = this.s, K1 = s.offers.filter((o) => o.kind === 'kunde' && !o.lock).length, E1 = s.offers.filter((o) => o.kind === 'eigen').length, X = s.offers.filter((o) => o.lock).length, nK = clamp(Math.round((this.rolle ? 3 + s.site : 1.6) * this.demand), 2, 6), add = (o) => { if (o) s.offers.push(o); };
-      for (let i = K1; i < nK; i++) if (i < 1 || this.rnd() < 0.75) add(this.offer('kunde')); for (let i = E1; i < 3; i++) { let o = null; for (let n = 0; n < 10; n++) { o = this.offer('eigen'); if (!o || o.eur <= s.eur || s.offers.some((x) => x.kind === 'eigen' && !x.lock && x.eur <= s.eur)) break; } add(o); } /* mindestens ein bezahlbares Fahrzeug */ if (X < 1 && s.rank > 0) add(this.offer(this.rolle ? 'kunde' : 'eigen', false));
+      for (let i = K1; i < nK; i++) if (i < 1 || this.rnd() < 0.75) add(this.offer('kunde')); for (let i = K.Markt ? 3 : E1; i < 3; i++) { let o = null; for (let n = 0; n < 10; n++) { o = this.offer('eigen'); if (!o || o.eur <= s.eur || s.offers.some((x) => x.kind === 'eigen' && !x.lock && x.eur <= s.eur)) break; } add(o); } /* mindestens ein bezahlbares Fahrzeug */ if (X < 1 && s.rank > 0 && (this.rolle || !K.Markt)) add(this.offer(this.rolle ? 'kunde' : 'eigen', false));
     }
     /** Festpreisrahmen eines Kundenauftrags */
     plan(o) { const j = K.JOBS.find((x) => x.id === o.job), c = fixCost(o.fault); return { aw: DIAG[j.lvl] + c.aw, eur: c.eur }; }
     get places() { return this.site.bays + 2; }
-    buyCar(id) { const s = this.s, o = s.offers.find((x) => x.id === id); if (!o || o.kind !== 'eigen') return null; if (s.cars.length >= this.places) return t('Kein freier Stellplatz.', 'Нет свободного места.'); if (o.eur > s.eur) return t('Zu wenig Geld.', 'Не хватает денег.'); this.book(t('Ankauf ' + K.VEHICLES[o.veh].n, 'Покупка: ' + K.VEHICLES[o.veh].n), -o.eur, 'kfz'); s.offers = s.offers.filter((x) => x !== o); s.cars.push({ ...o, st: 'def', lock: undefined }); return null; }
+    buyCar(id) { const s = this.s, o = s.offers.find((x) => x.id === id); if (!o || o.kind !== 'eigen') return null; if (s.cars.length >= this.places) return t('Kein freier Stellplatz.', 'Нет свободного места.'); if (o.eur > s.eur) return t('Zu wenig Geld.', 'Не хватает денег.'); this.book(t('Ankauf ' + K.vname(o.veh, 'de'), 'Покупка: ' + K.vname(o.veh, 'ru')), -o.eur, 'kfz'); s.offers = s.offers.filter((x) => x !== o); s.cars.push({ ...o, st: 'def', lock: undefined }); return null; }
     /** Auftrag beginnen: o aus Angeboten oder eigener Bestand */
     start(id, loan) { const s = this.s; let o = s.cars.find((x) => x.id === id) || s.offers.find((x) => x.id === id); if (!o && s.cur && s.cur.id === id) o = s.cur; if (!o) return null; if (s.cur && s.cur.id !== id) this.drop(); if (loan) { this.book(t('Leihgebühr: ' + GI[loan].n.de, 'Прокат: ' + GI[loan].n.ru), -this.lend(loan)); s.rent = loan; } if (o.kind === 'kunde') s.offers = s.offers.filter((x) => x !== o); s.cur = { ...o, exam: undefined }; return s.cur; }
     /** Angefangenen Auftrag liegen lassen */
@@ -219,8 +219,8 @@
     }
     /** mode: -1 schnell, 0 normal, 1 teuer */
     list(id, mode) { const c = this.s.cars.find((x) => x.id === id); if (!c || c.st !== 'ready' && c.st !== 'sale') return; c.st = 'sale'; c.ask = Math.round(this.wertVon(c) * (1 + mode * 0.08) / 10) * 10; c.p = [0.6, 0.38, 0.16][mode + 1]; c.mode = mode; }
-    scrap(id) { const c = this.s.cars.find((x) => x.id === id); if (!c) return; const e = Math.round((c.st === 'def' ? c.eur : this.wertVon(c)) * 0.6 / 10) * 10; this.book(t('Verkauf an Händler: ' + K.VEHICLES[c.veh].n, 'Продажа перекупу: ' + K.VEHICLES[c.veh].n), e, 'kfz'); this.s.cars = this.s.cars.filter((x) => x !== c); if (this.s.cur?.id === id) this.s.cur = null; }
-    sold(c) { this.book(t('Verkauf ' + K.VEHICLES[c.veh].n, 'Продажа: ' + K.VEHICLES[c.veh].n), c.ask, 'kfz'); this.s.yr += c.ask; c.st = 'gone'; this.s.stat.sold++; this.say(t(`${K.VEHICLES[c.veh].n} verkauft für ${c.ask} €.`, `${K.VEHICLES[c.veh].n} продан за ${c.ask} €.`)); }
+    scrap(id) { const c = this.s.cars.find((x) => x.id === id); if (!c) return; const e = Math.round((c.st === 'def' ? c.eur : this.wertVon(c)) * 0.6 / 10) * 10; this.book(t('Verkauf an Händler: ' + K.vname(c.veh, 'de'), 'Продажа перекупу: ' + K.vname(c.veh, 'ru')), e, 'kfz'); this.s.cars = this.s.cars.filter((x) => x !== c); if (this.s.cur?.id === id) this.s.cur = null; }
+    sold(c) { this.book(t('Verkauf ' + K.vname(c.veh, 'de'), 'Продажа: ' + K.vname(c.veh, 'ru')), c.ask, 'kfz'); this.s.yr += c.ask; c.st = 'gone'; this.s.stat.sold++; this.say(t(`${K.vname(c.veh, 'de')} verkauft für ${c.ask} €.`, `${K.vname(c.veh, 'ru')} продан за ${c.ask} €.`)); }
 
     /* ----- Fahrten in der Stadt ----- */
     holen(id, err = 0) { const o = this.s.offers.find((x) => x.id === id); if (!o) return; o.geholt = 1; o.until += 3; this.book(t('Hol- und Bringservice', 'Доставка машины клиента'), 25, 'kunde'); this.s.ruf = clamp(this.s.ruf + (err ? -0.02 : 0.04), 1, 5); this.gain(err ? 8 : 15); this.spend(3); this.check(); }

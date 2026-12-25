@@ -8,7 +8,7 @@ K.Zustand.ZR = store.get('zr', 20);
 const alle = () => store.get('zustand', {});
 /** Karrierefahrzeug behält seinen Zustand am Fahrzeug, in der freien Fahrt je Modell. Kundenfahrzeuge bekommen einen nach ihrer Laufleistung */
 export function zuordnen(G) {
-  const V = G.c.V, km = G.wag?.km ?? V.km ?? 80000; let Z; if (G.wag) Z = G.wag.z = G.wag.z || X.neu(V, km); else if (G.eig && K.Werk?.k) Z = X.neu(V, 0); /* Leihfahrzeug der Karriere: gewartet, Zustand wird nicht gespeichert */ else if (G.eig) { Z = alle()[G.id]; if (!Z || Z.v !== 1) { Z = X.neu(V, 0); Z.km = V.km || 0; } } else { let s = (G.M?.id || 7) * 7919 % 2147483647 || 1; Z = X.neu(V, V.km || 90000, () => (s = s * 16807 % 2147483647) / 2147483647, 0.6); Z.kup = max(Z.kup, 0.25); }
+  const V = G.c.V, km = G.wag?.km ?? V.km ?? 80000; let Z; if (G.c.fest) Z = G.c.Z; else if (G.wag) Z = G.wag.z = G.wag.z || X.neu(V, km); else if (G.eig && K.Werk?.k) Z = X.neu(V, 0); /* Leihfahrzeug der Karriere: gewartet, Zustand wird nicht gespeichert */ else if (G.eig) { Z = alle()[G.id]; if (!Z || Z.v !== 1) { Z = X.neu(V, 0); Z.km = V.km || 0; } } else { let s = (G.M?.id || 7) * 7919 % 2147483647 || 1; Z = X.neu(V, V.km || 90000, () => (s = s * 16807 % 2147483647) / 2147483647, 0.6); Z.kup = max(Z.kup, 0.25); }
   Z._m = {}; Z.kT = 40; G.Z = Z; G.c.Z = Z; if (G.S1) G.S1.z = Z; G.F.achs = X.achsen(Z, V, G.rain); G.tk = { m: 0, br: [0, 0], sl: [0, 0, 0, 0], t: 0, l: 0 }; G.lag = null;
 }
 export function sichern(G) { if (!G?.Z || !G.eig || G.wag || K.Werk?.k) return; const M = alle(), { _m, p, ...Z } = G.Z; void _m; void p; M[G.id] = Z; store.set('zustand', M); }
