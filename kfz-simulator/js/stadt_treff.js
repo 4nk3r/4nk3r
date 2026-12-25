@@ -25,8 +25,10 @@ export function takt(dt, t) {
 /** Nächste Zeile der Person, siehe rede() in markt.js */
 const rd = (w) => K.Werk.k.rede(M.T.p, w, M.T.D);
 let SB = 0; /** Untertitel während der Fahrt */
-export function sprechblase(n, x) { const e = $('#st-sp'); if (!e || !x) return; e.innerHTML = `<b>${esc(n)}</b> ${esc(x)}`; e.hidden = false; clearTimeout(SB); SB = setTimeout(() => { e.hidden = true; }, Math.max(3800, x.length * 75)); }
-const spruch = (s) => { if (s) sprechblase(M.T.p.vn, T(s)); };
+/** Kauderwelsch zum Text; die Figur bewegt sich so lange, wie der Ton läuft */
+function stimme(p, x) { K.Stimme.sag(p, x, { fertig: (s) => { if (M) M.redet = performance.now() + s * 1000; } }); }
+export function sprechblase(n, x, p) { if (p) K.Stimme.sag(p, x, { v: 1.8 }); /* lauter als der Motor */ const e = $('#st-sp'); if (!e || !x) return; e.innerHTML = `<b>${esc(n)}</b> ${esc(x)}`; e.hidden = false; clearTimeout(SB); SB = setTimeout(() => { e.hidden = true; }, Math.max(3800, x.length * 75)); }
+const spruch = (s) => { if (s) sprechblase(M.T.p.vn, T(s), M.T.p); };
 
 /** Blickpunkte der Kamera im Stand: Winkel zur Wagennase, Abstand, Höhe, Zielhöhe, Zielversatz längs */
 const BLICK = { person: [0.3, 3.9, 1.55, 1.1, 1.3, 1], karo: [0.95, 5, 1.5, 0.7, 0], motor: [0.14, 3.1, 1.75, 0.75, 1.3], rad: [1.05, 2.8, 0.55, 0.4, 1.2], unten: [2.6, 3.8, 0.35, 0.4, -1], innen: [1.45, 2.4, 1.55, 1, 0.2], papier: [0.45, 2.7, 1.6, 1.3, 1.5, 1.35], weit: [0.75, 5.6, 1.8, 0.7, 0] };
@@ -46,7 +48,7 @@ const FRAGEN = () => [['grund', L('Warum verkaufen Sie?', 'Почему прод
 const ORTE = () => [['karo', L('Karosserie und Lack', 'Кузов и краска')], ['motor', L('Motorraum', 'Под капотом')], ['rad', L('Räder und Bremsen', 'Колёса и тормоза')], ['unten', L('Unterboden', 'Снизу')], ['innen', L('Innenraum', 'Салон')], ['papier', L('Papiere, HU-Berichte', 'Документы и отчёты HU')]];
 const sagt = (x, h) => { M.satz = x; M.hinweis = h || null; M.redet = performance.now() + Math.min(4500, T(x).length * 60); };
 export function zeichne() {
-  const e = $('#st-tr'); if (!e) return; e.hidden = !M || !H.G().steh; if (e.hidden) return; const { T: T0, l } = M, { D, p } = T0, k = K.Werk.k, G0 = D.M.filter((m) => T0.gef.includes(m.id)), fahr = M.probe === 2, R = [['red', L('Reden', 'Разговор')], ['seh', L('Ansehen', 'Осмотр')], ['han', L('Handeln', 'Торг')]];
+  const e = $('#st-tr'); if (!e) return; e.hidden = !M || !H.G().steh; if (e.hidden) return; if (M.satz && M.ges !== M.satz) { M.ges = M.satz; stimme(M.T.p, T(M.satz)); } const { T: T0, l } = M, { D, p } = T0, k = K.Werk.k, G0 = D.M.filter((m) => T0.gef.includes(m.id)), fahr = M.probe === 2, R = [['red', L('Reden', 'Разговор')], ['seh', L('Ansehen', 'Осмотр')], ['han', L('Handeln', 'Торг')]];
   const knopf = (at, n, z = '', cls = '', off) => `<button type="button" ${at} class="${cls}" ${off ? 'disabled' : ''}><span>${n}</span>${z ? `<small>${z}</small>` : ''}</button>`, inhalt = { red: () => FRAGEN().map(([q, n]) => knopf(`data-fr="${q}"`, n, T0.n[q] && q !== 'plausch' ? L('gefragt', 'спросили') : '')).join(''), seh: () => ORTE().map(([q, n]) => knopf(`data-an="${q}"`, n, T0.gesehen.includes(q) ? L('geprüft', 'проверено') : '')).join(''), han: () => { const g = T0.preis; if (T0.einig) return `<p class="tr-h">${L(`Handschlag auf ${eu(g)}.`, `По рукам: ${eu(g)}.`)}</p>`; const V = [[1, L('Preis annehmen', 'Согласиться')], [0.92, '−8 %'], [0.84, '−16 %'], [0.72, '−28 %']]; return V.map(([f, n]) => { const x = f === 1 ? g : Math.round(g * f / 10) * 10; return knopf(`data-bi="${x}"`, `${eu(x)}`, n, f === 1 ? 'btn or' : ''); }).join('') + knopf('data-bi="letzt"', L('Was letzte Preis?', 'Последняя цена?')); } }[M.reiter]();
   e.innerHTML = `<div class="tr-k">${K.Gesicht(p)}<div><b>${esc(p.n)}</b><small>${p.gew ? T(p.firma) : `${p.alter}, ${T(U.beruf(p))}`}</small></div><div class="tr-p"><b>${eu(T0.preis)}</b><small>${esc(K.Markt.name(l.veh))}, ${D.V.y}. ${D.kmT.toLocaleString('de-DE')} km</small></div></div>
     <p class="tr-s" aria-live="polite">${esc(T(M.satz))}</p>${M.hinweis ? `<p class="tr-h">${esc(T(M.hinweis))}</p>` : ''}${G0.length ? `<details class="tr-g" ${M.auf ? 'open' : ''}><summary>${L('Gefundene Mängel', 'Найденные недостатки')}: ${G0.length}, ${L('etwa', 'около')} ${eu(G0.reduce((a, m) => a + m.eur, 0))}</summary><ul>${G0.map((m) => `<li><b>${T(m.n)}</b>, ${T(m.w)}. ${eu(m.eur)}</li>`).join('')}</ul></details>` : ''}
@@ -63,7 +65,7 @@ const zuNeu = (N) => ({ de: 'Notiert: ' + N.map((m) => `${m.n.de}, etwa ${eu(m.e
 const zu = (f) => $('#dlg').addEventListener('close', () => setTimeout(f, 0), { once: true });
 /** Gespräch von der anderen Seite beendet */
 function raus(x) { K.sfx('tuer_zu'); H.app().show(`<h2>${L('Gespräch beendet', 'Разговор окончен')}</h2><p class="say">${esc(T(x))}</p><p>${esc(M.T.p.vn)} ${L('verkauft nicht mehr an Sie.', 'больше не хочет вам продавать.')}</p><div class="row"><button type="button" class="btn or" id="tr-ok">${L('Weiter', 'Дальше')}</button></div>`); $('#tr-ok').onclick = () => H.app().closeDlg(); zu(() => { if (M) fort(); }); }
-function ende() { if (!M) return; W.scene.remove(M.f); clearTimeout(SB); M = null; const e = $('#st-tr'), s = $('#st-sp'); if (e) e.hidden = true; if (s) s.hidden = true; const G = H.G(); G.steh = 0; H.box().classList.remove('steh'); }
+function ende() { if (!M) return; K.Stimme.still(); W.scene.remove(M.f); clearTimeout(SB); M = null; const e = $('#st-tr'), s = $('#st-sp'); if (e) e.hidden = true; if (s) s.hidden = true; const G = H.G(); G.steh = 0; H.box().classList.remove('steh'); }
 /** Weggehen: zum eigenen Wagen oder mit dem Bus zurück */
 function fort() { const bus = M.bus, k = K.Werk.k; ende(); H.G().M = null; if (k.wagen && !bus) return H.eigenes(null); K.Werk.ort = 'werk'; location.hash = '#markt'; }
 

@@ -113,6 +113,8 @@ Quelle: Google Open Images (Originale auf Flickr), Lizenz CC BY 2.0. Urheber und
 
 Die Sprechertexte der Lehrfilme stehen in `voice/texte.json`. Vertont mit Qwen3-TTS (Apache 2.0), die Stimmen sind frei entworfen und gehören keiner realen Person. `voice/build_voice.py` verpackt die Aufnahmen nach `js/voice/`.
 
+`js/stimme.js` lässt die Figuren in Kauderwelsch reden: Verkäufer, Kunden am Tor und am Telefon, Vater und Tante. Acht Stimmen aus Silben ohne Bedeutung liegen als kurze Stücke in `js/voice/brabbel.js`; `plan()` reiht sie nach Länge und Satzzeichen des Textes, `von()` gibt jeder Person feste Stimme und Tonlage. Erzeugen: `voice/brabbel.py <Ordner>` (Qwen3-TTS VoiceDesign, Apache 2.0, frei entworfene Stimmen), dann `voice/brabbel_pack.py <Ordner>`. Abschalten in den Einstellungen.
+
 ## Bilder mit Gemini
 
 `gemini/PROMPT.md` enthält die Bildaufträge. Neu erzeugen und Vorlagen schreiben: `python3 render/gemini_prompt.py <Ordner>`. Fertige Bilder übernehmen: `python3 render/import_gemini.py <Ordner>`. Bilder mit über 2 % Versatz werden abgelehnt. Eingebundene Bilder tragen in der Anwendung den Hinweis auf KI-Erzeugung.
