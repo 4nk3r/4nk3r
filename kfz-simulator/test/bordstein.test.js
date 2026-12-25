@@ -1,0 +1,7 @@
+/* Bordstein: Rechnung und gezeichneter Umriss stimmen überein */
+const { test } = require('node:test'), assert = require('node:assert'); const K = globalThis.KFZ = globalThis.KFZ || {};
+for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'zustand', 'car', 'stadt_plan']) require('../js/' + f + '.js'); const C = K.CITY;
+const drin = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; };
+test('Kein unsichtbarer Bordstein: erhöht ist nur, was innerhalb des gezeichneten Umrisses liegt', () => { let n = 0, innen = 0; for (const b of C.blocks) { const o = C.outline(b, 0); for (let x = b.x0 + 0.1; x < b.x1; x += 0.7) for (const [a, e] of [[b.z0, b.z0 + 28], [b.z1 - 28, b.z1]]) for (let z = a + 0.1; z < e; z += 0.7) { const h = C.boden(x, z)[0], d = drin(o, x, z); if (h > 0.04 && !d) n++; if (h > 0.07 && d) innen++; } } assert.strictEqual(n, 0); assert.ok(innen > 10000); });
+test('Abbiegewege bleiben auf der Fahrbahn', () => { for (const c of C.conns) for (let s = 0; s <= c.len; s += 0.3) { const p = C.at(c, s); assert.ok(C.boden(p[0], p[1])[0] < 0.07, `${c.id} ${s}`); } });
+test('Bordstein: quer wirkt voll, streifend weniger', () => { const b = C.blocks.find((q) => !q.land && !q.zuf), x = (b.x0 + b.x1) / 2, z = b.z0 + 0.3; assert.ok(C.steil(x, z, 0, 1) > 0.99); assert.ok(C.steil(x, z, 1, 0) < 0.45); });

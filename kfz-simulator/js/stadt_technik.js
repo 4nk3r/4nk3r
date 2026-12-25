@@ -41,7 +41,8 @@ export function verschleiss(G, dt, B, rau) {
 /** Bremsen: verbrauchter Belag wirkt kaum noch */
 export const belag = (Z, i) => (Z && Z.bel[i >> 1] < 0.4 ? 0.35 : 1);
 export function gestossen(G, s, say) { if (!G.Z) return; const E = X.stoss(G.Z, G.c.V, G.q, s); G.F.achs = X.achsen(G.Z, G.c.V, G.rain); melden(G, E, say); if (s.v > 12 && G.c.running) { G.c.running = false; if (!E.length) say(L('Motor steht nach dem Aufprall: die Kraftstoffabschaltung hat ausgelöst. Neu starten.', 'Мотор заглох после удара: сработало отключение подачи топлива. Заведите снова.'), 1); } sichern(G); }
-export function bordstein(G, achse, v, say) { if (!G.Z) return; const E = [0, 1].flatMap((s) => X.bord(G.Z, G.c.V, achse * 2 + s, v)); if (E.length) { K.sfx('schlag', { v: 0.6 }); melden(G, E, say); } }
+/** i Rad, das den Bordstein hinauffährt */
+export function bordstein(G, i, v, say) { if (!G.Z) return; const E = X.bord(G.Z, G.c.V, i, v); if (E.length) { K.sfx('schlag', { v: 0.6 }); melden(G, E, say); } }
 
 /* ================= Dampf und Qualm unter der Haube ================= */
 let DT = null; const wolke = () => { if (DT) return DT; const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); for (const [x, y, r, a] of [[48, 48, 44, 0.5], [30, 42, 24, 0.4], [64, 38, 26, 0.4], [52, 64, 24, 0.35]]) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 96, 96); } return (DT = new THREE.CanvasTexture(c)); };

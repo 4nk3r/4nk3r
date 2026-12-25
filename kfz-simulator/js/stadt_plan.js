@@ -198,5 +198,15 @@
   /* ---------- Verwarnungs- und Bußgeld innerorts, Pkw (Stand ADAC 30.06.2026) ---------- */
   const FINE = [[10, 30, 0, 0], [15, 50, 0, 0], [20, 70, 0, 0], [25, 115, 1, 0], [30, 180, 1, 0], [40, 260, 2, 1], [50, 400, 2, 1], [60, 560, 2, 2], [70, 700, 2, 3], [999, 800, 2, 3]], AUSSER = [[10, 20, 0, 0], [15, 40, 0, 0], [20, 60, 0, 0], [25, 100, 1, 0], [30, 150, 1, 0], [40, 200, 1, 0], [50, 320, 2, 1], [60, 480, 2, 1], [70, 600, 2, 2], [999, 700, 2, 3]], fine = (over, ausser) => { const q = (ausser ? AUSSER : FINE).find((f) => over <= f[0]); return { eur: q[1], pt: q[2], fv: q[3] }; };
   K.Stadt = { mod: null, hol: null }; // Darstellung wird erst mit #stadt geladen
-  K.CITY = { X, Z, TY, nodes, edges, lanes, conns, blocks, banks, RIV, B, trees, hedges, lots, posts, parked, zuf, linien, stelen, masten, zaun, lichter, leit, planke, signs, places, kunden, solid, blitz, rampe, outline, trim, DIR, OP, RC, RK, RF, deg, at, axis, SIG, near, route, Verkehr, fine, mul, clamp, name: 'Mainbrück' };
+  /** Liegt der Punkt außerhalb der gerundeten Ecke eines Blocks? Gleiche Rundung wie outline(), sonst stünde ein unsichtbarer Bordstein auf der Fahrbahn */
+  const eckeAb = (b, x, z) => { for (let i = 0; i < 4; i++) { const c = b.c[i]; if (c.t === 'k') { if (Math.hypot(x - c.n.x, z - c.n.z) < RK + 0.3) return true; continue; } const r = c.r, lx = i === 1 || i === 2 ? b.x1 - x : x - b.x0, lz = i > 1 ? b.z1 - z : z - b.z0; if (lx < r && lz < r && Math.hypot(r - lx, r - lz) > r - 0.3) return true; } return false; };
+  const flaechen = blocks.concat(banks);
+  /** Höhe des Bodens in m und ob dort Gras liegt */
+  const boden = (x, z) => {
+    for (const b of flaechen) { if (x <= b.x0 || x >= b.x1 || z <= b.z0 || z >= b.z1 || eckeAb(b, x, z)) continue; if (b.land) return [0.05, 1]; if (x <= b.x0 + 0.3 || x >= b.x1 - 0.3) continue; const ra = rampe(b, x, z); if (ra !== null) return [ra, 0]; if (z < b.z0 + 0.3 || z > b.z1 - 0.3) return [0, 0]; if (b.z === 'ufer') return [0.12, 1]; for (const [k, x0, z0, x1, z1] of lots) if (k !== 'gras' && k !== 'teich' && x > x0 && x < x1 && z > z0 && z < z1) return [0.13, 0]; return [0.12, x > b.x0 + b.s && x < b.x1 - b.s && z > b.z0 + b.s && z < b.z1 - b.s && !['alt', 'markt', 'hoch', 'kammer'].includes(b.z) ? 1 : 0]; }
+    if (x < X[0] - 6 || x > X[X.length - 1] + 6 || z < Z[0] - 6 || z > Z[Z.length - 1] + 6) return [-0.05, 1]; return [0, 0];
+  };
+  /** Anteil der Fahrgeschwindigkeit, der auf einen Bordstein bei x, z wirkt: quer 1, streifend 0,4 */
+  const steil = (x, z, fx, fz) => { const d = 0.35, gx = boden(x + d, z)[0] - boden(x - d, z)[0], gz = boden(x, z + d)[0] - boden(x, z - d)[0], l = Math.hypot(gx, gz); return l < 0.01 ? 1 : 0.4 + 0.6 * Math.abs(gx * fx + gz * fz) / l; };
+  K.CITY = { boden, steil, X, Z, TY, nodes, edges, lanes, conns, blocks, banks, RIV, B, trees, hedges, lots, posts, parked, zuf, linien, stelen, masten, zaun, lichter, leit, planke, signs, places, kunden, solid, blitz, rampe, outline, trim, DIR, OP, RC, RK, RF, deg, at, axis, SIG, near, route, Verkehr, fine, mul, clamp, name: 'Mainbrück' };
 })(globalThis);
