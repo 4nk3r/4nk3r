@@ -1,6 +1,6 @@
 /* 3D-Stadt: Fahren, Kameras, Anzeigen, Navigation, Aufträge und Verkehrsregeln */
 import { SM, tiefe, rasterNeu, beule, beulenVor, typLaden, MIX, W, build, light, werkhaus, fleet, walk, lamps, naechste, veg, THREE, V3, PI, lerp, M4, EU, QE } from './stadt.js';
-import { auge, hatPult, pult } from './cockpit3d.js';
+import { auge, hatPult, pult, uhren } from './cockpit3d.js';
 import * as TK from './stadt_technik.js'; import { hd, lack } from './auto3d.js'; import { fremd } from './fremd3d.js'; import { blechen } from './blech3d.js'; import * as TREFF from './stadt_treff.js'; import * as SZENE from './stadt_szene.js';
 const K = globalThis.KFZ, C = K.CITY, { T, L, $, $$, fmt, store } = K, { clamp } = C, esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const TIMES = ['morgen', 'tag', 'abend', 'nacht'], TN = () => ({ morgen: L('Morgen', 'Утро'), tag: L('Tag', 'День'), abend: L('Abend', 'Вечер'), nacht: L('Nacht', 'Ночь') });
@@ -35,7 +35,7 @@ function einsteigen(c, id, x, z, dx, dz) {
 /** Das eigene Fahrzeug zuerst zeichnen: es verdeckt am meisten */
 const vorn = (g) => g.traverse((o) => { if (o.isMesh && !o.renderOrder && !o.material.transparent) o.renderOrder = -3; });
 /** Platz im Wagen, sobald das Netz geladen ist: Innenraum des Modells oder die Tafel aus cockpit3d.js */
-function platznehmen(id, b, koerper) { (W.da ||= new Set()).add(id); if (hatPult(id)) { const q = pult(id); b.add(q.g); G.innen = q; G.innen.koerper = q.ohne ? koerper : null; } else if (!G.innen) G.innen = { a: auge(id, G.q), L: null, I: [] }; }
+function platznehmen(id, b, koerper) { (W.da ||= new Set()).add(id); if (hatPult(id)) { const q = pult(id); b.add(q.g); G.innen = q; G.innen.koerper = q.ohne ? koerper : null; } else if (!G.innen) G.innen = { a: auge(id, G.q), L: null, I: [] }; const u = uhren(id); if (u) { b.add(u.g); G.innen.I = u.I; } }
 /** Modelle, deren Leuchten nur aufgemalt sind: Leuchtflächen auf die Karosserie setzen. Lage aus q.lp */
 function leuchten(h, o, b, q) {
   const P = q.lp, L0 = []; if (!P) return;

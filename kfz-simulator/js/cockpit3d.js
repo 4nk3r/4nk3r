@@ -13,6 +13,13 @@ const V3 = THREE.Vector3, mat = (c, r = 0.85, o = {}) => new THREE.MeshStandardM
 function quer(P, w, m, fase = 0.012) { const s = new THREE.Shape(P.map(([u, v]) => new THREE.Vector2(u, v))), g = new THREE.ExtrudeGeometry(s, { depth: w - 2 * fase, bevelEnabled: true, bevelSize: fase, bevelThickness: fase, bevelSegments: 2, steps: 1, curveSegments: 10 }); g.translate(0, 0, -w / 2 + fase); g.rotateY(Math.PI / 2); return new THREE.Mesh(g, m); }
 /** Rundinstrument: Scheibe mit Zeichenfläche, gezeichnet in stadt_fahrt.js (armaturen) */
 function uhr(r) { const o = Object.assign(document.createElement('canvas'), { width: 256, height: 256 }), t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return [new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })), [o, t]]; }
+/** Modelle mit Innenraum, denen nur die Instrumente fehlen: Haube mit zwei Uhren über das Loch in der Tafel. x, v unter dem Auge, u Abstand */
+const UHREN = { m3: { v: -0.128, u: 0.545 } };
+export function uhren(id) {
+  const p = UHREN[id], A = AUGE[id]; if (!p) return null; const g = new THREE.Group(), M = mat('#1c1e21', 0.8), H = mat('#0e0f11', 0.9), an = (m, x, v, u) => { m.position.set(A[0] + x, A[1] + v, A[2] - u); g.add(m); return m; }, b = 0.172, form = (e) => { const s = new THREE.Shape(); s.moveTo(-b - e, -0.2); s.lineTo(-b - e, -0.02); s.quadraticCurveTo(-b - e, 0.058 + e, -b * 0.45, 0.066 + e); s.quadraticCurveTo(0, 0.074 + e, b * 0.45, 0.066 + e); s.quadraticCurveTo(b + e, 0.058 + e, b + e, -0.02); s.lineTo(b + e, -0.2); return s; };
+  const s = form(0.014); s.holes.push(new THREE.Path(form(0).getPoints(8))); const ring = new THREE.ExtrudeGeometry(s, { depth: 0.11, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2 }); an(new THREE.Mesh(ring, M), 0, p.v, p.u + 0.075); const grund = new THREE.ExtrudeGeometry(form(0.006), { depth: 0.1, bevelEnabled: false }); an(new THREE.Mesh(grund, H), 0, p.v, p.u + 0.12);
+  const I = [-1, 1].map((k) => { const [m, z] = uhr(0.06); an(m, k * 0.074, p.v - 0.016, p.u + 0.016).rotation.x = -0.1; return z; }); return { g, I };
+}
 /** Liefert { g Gruppe im Aufbau, a Auge, L Lenkrad, ax Drehachse, I Instrumente, ohne } */
 export function pult(id) {
   const p = PULT[id]; if (!p) return null; const g = new THREE.Group(), [ex, ey, ez] = p.a, ort = (m, x, v, u) => { m.position.set(x, ey + v, ez - u + (p.d || 0)); g.add(m); return m; }, M = mat(p.alt ? '#2a2826' : '#25282c'), H = mat('#17191c', 0.7), G2 = mat('#3a3e44', 0.5, { metalness: 0.4 }), v0 = p.v, k = p.lkw ? 1.18 : 1;

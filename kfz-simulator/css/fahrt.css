@@ -26,7 +26,7 @@
 .st-i small{grid-column:1/-1;grid-row:5;font-size:12px}.st-i small[hidden]{display:none}.st-i small.rot{color:#ff8a70;font-weight:600}
 .st-wl{grid-column:1/-1;grid-row:1;display:flex;gap:9px;justify-content:center;margin-bottom:5px}.st-wl[hidden]{display:none}.st-wl .ic{width:20px;height:20px;display:block;filter:drop-shadow(0 1px 2px #000c)}.st-wl .r{color:#ff5a45}.st-wl .g{color:#ffc93d}
 .st-tk,.st-kb{display:none}
-.st.cab .st-i>b,.st.cab .st-n{display:none}.st.cab .st-i{grid-template-columns:auto auto}.st.cab .st .lim{grid-row:1}.st.cab .st-i>#st-g{grid-column:2}
+.st.cab .st-i>b{font-size:30px}.st.cab .st-n{display:none}
 
 /* unten links: Schaltkulisse und Lenkung */
 #st-gate{position:absolute;left:var(--rl);bottom:calc(var(--ru) + 6px);display:grid;grid-template-columns:repeat(4,38px);gap:5px}
@@ -66,3 +66,5 @@ body.stadt #toast{top:calc(var(--ro,12px) + 2px);bottom:auto;left:0;right:0;marg
 @media(pointer:coarse) and (min-width:900px) and (min-height:640px){#st-gate{grid-template-columns:repeat(4,46px)!important;gap:6px;bottom:calc(var(--ru) + 96px)!important}.st #st-gate button{width:46px;height:43px;font-size:18px}.st-pad{width:250px;height:82px;border-radius:41px}.st-pad i{width:66px;height:66px}.st .st-ped .ib,.wort .st .st-ped .ib{width:80px!important;height:104px!important}.st .st-ped #st-a.ib,.wort .st .st-ped #st-a.ib{height:132px!important}.st .st-ped .ib .ic,.wort .st .st-ped .ib .ic{width:38px!important;height:38px!important}}
 /* am Ziel: nur die erste Wahl orange */
 .st #st-place .btn.or+.btn.or{background:#0b1624a6;color:#fff;border:1px solid var(--kante)}.st #st-place .btn .ic{color:inherit!important;width:18px;height:18px}
+/* Fahrersitz: Zahlen neben die Lenkung, damit die Uhren der Tafel frei bleiben */
+.st.cab .st-i{left:calc(var(--rl) + 184px);transform:none;grid-template-columns:30px auto 34px;gap:0 8px}@media(pointer:coarse) and (min-width:701px){.st.cab .st-i{left:calc(var(--rl) + 226px)}}@media(pointer:coarse) and (min-width:900px) and (min-height:640px){.st.cab .st-i{left:calc(var(--rl) + 266px)}}@media(max-height:480px) and (pointer:coarse){.st.cab .st-i{left:calc(var(--rl) + 188px)}.st.cab .st-i>b{font-size:26px}}@media(max-width:700px) and (orientation:portrait){.st.cab .st-i{left:auto;right:var(--rr)}}
