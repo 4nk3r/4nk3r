@@ -17,7 +17,7 @@
   class Platz {
     /** art: rad brems oel batt wisch lampe luft kerz. o: f Tatsachen aus dem Gespräch, hinten, hat(g) Ausrüstung vorhanden, z gespeicherter Stand */
     constructor(art, V, o = {}) {
-      this.art = art; this.V = V; this.f = o.f || {}; this.hinten = !!o.hinten; this.kunde = !!o.kunde; this.hat = o.hat || (() => true); this.B = BAU[art](this, V); this.teile = Object.fromEntries(this.B.teile.map((p) => [p.id, p])); this.z = o.z || { T: Object.fromEntries(this.B.teile.map((p) => [p.id, { da: p.da ?? 1, fest: p.typ === 'schraube' ? p.nm : 0, neu: 0 }])), F: [], x: {}, reihe: [], mehr: 0, tipps: 0, sch: 0, ende: 0, n: 0 };
+      this.art = art; this.V = V; this.f = o.f || {}; this.hinten = !!o.hinten; this.kunde = !!o.kunde; this.hat = o.hat || (() => true); this.B = BAU[art](this, V); this.teile = Object.fromEntries(this.B.teile.map((p) => [p.id, p])); this.z = o.z || { T: Object.fromEntries(this.B.teile.map((p) => [p.id, { da: p.da ?? 1, fest: p.typ === 'schraube' ? p.nm : 0, neu: 0 }])), F: [], x: {}, reihe: [], mehr: 0, tipps: 0, sch: 0, ende: 0, n: 0 }; /* Stand aus einer älteren Fassung: neue Teile ergänzen */ for (const p of this.B.teile) this.z.T[p.id] ||= { da: p.da ?? 1, fest: p.typ === 'schraube' ? p.nm : 0, neu: 0 };
     }
     get sch() { return this.z.sch; } get mehr() { return this.z.mehr; } get tipps() { return this.z.tipps; }
     s(id) { return this.z.T[id]; }
