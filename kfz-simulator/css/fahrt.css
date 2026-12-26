@@ -1,5 +1,7 @@
 /* Anzeige beim Fahren: keine Tafeln über der Straße. Zahlen stehen frei, Bedienelemente sind Glas mit dünner Kante, Texte nur dort, wo ein Symbol nicht reicht.
    --cl, --ct, --cr, --cb: Aussparung der Kamera, von der App gesetzt. --k: Grundmaß der Knöpfe */
+/* Nur Querformat: hochkant erscheint auf Geräten mit Fingerbedienung die Bitte zu drehen */
+#dreh{display:none}@media(orientation:portrait) and (hover:none) and (pointer:coarse){#dreh{display:grid;position:fixed;inset:0;z-index:99;place-content:center;justify-items:center;gap:22px;padding:28px;text-align:center;font-size:19px;line-height:1.5;background:#07294f;color:#fff}#dreh svg{width:84px;height:84px;fill:#ff8a3a;animation:dreh 2.4s ease-in-out infinite}body>*:not(#dreh){visibility:hidden}}@keyframes dreh{0%,20%{rotate:0deg}60%,100%{rotate:90deg}}@media(prefers-reduced-motion:reduce){#dreh svg{animation:none}}
 :root{--cl:0px;--ct:0px;--cr:0px;--cb:0px}
 .st{--k:46px;--rl:calc(14px + var(--cl));--rr:calc(14px + var(--cr));--ru:calc(14px + var(--cb));--ro:calc(12px + var(--ct));--glas:#0b16243d;--kante:#ffffff4d;--sch:0 1px 3px #000c,0 0 10px #0006}
 .st .ib::after{content:none!important}

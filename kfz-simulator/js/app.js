@@ -312,6 +312,6 @@ if (C.plug) $('#cd-pl').onclick = () => { dlg.close(); plug(id); }; const cs = $
   }
   const fs = $('#fs'), fsLabel = () => { fs.textContent = document.fullscreenElement ? L('Vollbild beenden', 'Свернуть') : L('Vollbild', 'Полный экран'); };
   fs.hidden = !document.fullscreenEnabled; fsLabel(); document.addEventListener('fullscreenchange', fsLabel);
-  fs.onclick = () => { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); r.catch(() => app.say(L('Vollbild ist hier nicht möglich.', 'Полный экран здесь недоступен.'), 1)); };
+  fs.onclick = () => { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => { try { screen.orientation?.lock?.('landscape').catch(() => 0); } catch { /* Gerät ohne Sperre */ } }); r.catch(() => app.say(L('Vollbild ist hier nicht möglich.', 'Полный экран здесь недоступен.'), 1)); };
   $$('#lang button').forEach((b) => b.onclick = () => { K.lang = b.dataset.l; store.set('lang', K.lang); fsLabel(); K.menuName(); route(); }); addEventListener('hashchange', route); resume(); route();
 }
