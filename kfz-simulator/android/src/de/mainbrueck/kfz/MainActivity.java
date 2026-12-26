@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -41,15 +42,24 @@ public class MainActivity extends Activity {
     if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
     /* Frontkamera und Bildschirmtastatur aussparen */
     root.setOnApplyWindowInsetsListener((v, in) -> {
-      if (Build.VERSION.SDK_INT >= 30) { Insets i = in.getInsets(WindowInsets.Type.displayCutout() | WindowInsets.Type.ime() | WindowInsets.Type.systemBars()); v.setPadding(i.left, i.top, i.right, i.bottom); return WindowInsets.CONSUMED; }
+      if (Build.VERSION.SDK_INT >= 30) { cut = in.getInsets(WindowInsets.Type.displayCutout()); rest = in.getInsets(WindowInsets.Type.ime() | WindowInsets.Type.systemBars()); polster(); return WindowInsets.CONSUMED; }
       v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom()); return in.consumeSystemWindowInsets();
     });
     make(st);
   }
 
+  /* Beim Fahren reicht das Bild unter die Frontkamera, die Bedienelemente rücken um --cl, --ct, --cr, --cb ein. Sonst bleibt die Aussparung frei */
+  Insets cut, rest; boolean randlos;
+  void polster() {
+    if (cut == null || web == null) return; Insets i = randlos ? rest : Insets.max(cut, rest); root.setPadding(i.left, i.top, i.right, i.bottom); float d = getResources().getDisplayMetrics().density; String js = ""; String[] n = {"l", "t", "r", "b"}; int[] c = {cut.left - i.left, cut.top - i.top, cut.right - i.right, cut.bottom - i.bottom};
+    for (int k = 0; k < 4; k++) js += "document.documentElement.style.setProperty('--c" + n[k] + "','" + Math.round(Math.max(0, c[k]) / d) + "px');"; web.evaluateJavascript(js, null);
+  }
+  class Bruecke { @JavascriptInterface public void rand(boolean an) { runOnUiThread(() -> { randlos = an; if (Build.VERSION.SDK_INT >= 30) polster(); }); } }
+
   void make(Bundle st) {
     web = new WebView(this); web.setBackgroundColor(getColor(R.color.navy)); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
     WebSettings s = web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setUseWideViewPort(true); s.setSupportZoom(false);
+    randlos = false; web.addJavascriptInterface(new Bruecke(), "KfzApp");
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) { return HOST.equals(q.getUrl().getHost()) ? asset(q.getUrl().getPath()) : null; }
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {

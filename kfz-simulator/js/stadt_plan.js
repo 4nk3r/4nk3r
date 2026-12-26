@@ -4,7 +4,7 @@
   const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru });
   /* Altstadt bis 440, danach Landschaft mit Bundesstraßen, ab 860 der Ostteil mit Hafen, Spedition und Wohngebiet */ const X = [-430, -310, -195, -95, 0, 100, 205, 320, 440, 860, 985, 1105, 1230], Z = [-400, -300, -185, -95, 0, 90, 185, 290], NX = X.length, NZ = Z.length;
   /* half: halbe Fahrbahnbreite, ln: Versatz der Fahrspurmitte, sw: Gehweg, v: km/h, pr: Vorrang */
-  const TY = { h: { half: 5, ln: 1.8, sw: 4, v: 50, pr: 2 }, w: { half: 5.3, ln: 1.6, sw: 2.6, v: 30, pr: 0, park: 1 }, g: { half: 4.2, ln: 1.9, sw: 2.6, v: 50, pr: 1 }, l: { half: 4.3, ln: 1.9, sw: 0, v: 70, pr: 3 }, b: { half: 5, ln: 2, sw: 0, v: 100, pr: 2.5 } };
+  const TY = { h: { half: 6, ln: 2.1, sw: 4, v: 50, pr: 2 }, w: { half: 6, ln: 1.9, sw: 2.6, v: 30, pr: 0, park: 1 }, g: { half: 4.9, ln: 2.3, sw: 2.6, v: 50, pr: 1 }, l: { half: 5, ln: 2.35, sw: 0, v: 70, pr: 3 }, b: { half: 5.6, ln: 2.45, sw: 0, v: 100, pr: 2.5 } };
   const mul = (a) => { let s = a >>> 0; return () => { s = (s + 0x6d2b79f5) | 0; let q = Math.imul(s ^ (s >>> 15), 1 | s); q = (q + Math.imul(q ^ (q >>> 7), 61 | q)) ^ q; return ((q ^ (q >>> 14)) >>> 0) / 4294967296; }; };
   const nid = (i, j) => j * NX + i, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -16,7 +16,7 @@
   const add = (a, b, ty, n, br) => { const e = { id: edges.length, a, b, ty, n, br, ...TY[ty] }; edges.push(e); const A = nodes[a], B = nodes[b]; if (A.z === B.z) { A.e.o = e; B.e.w = e; } else { A.e.s = e; B.e.n = e; } return e; };
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX - 1; i++) if (i !== 8 || LAND.includes(j)) add(nid(i, j), nid(i + 1, j), tyH(j, i), i === 8 ? `Bundesstraße ${40 + j}` : NAMH[j]);
   for (let i = 0; i < NX; i++) for (let j = 0; j < NZ - 1; j++) { if (j === 1 && !BRIDGE.includes(i)) continue; if (i === 6 && j === 5 || i > 8 && j === 1 && !BRIDGE.includes(i)) continue; add(nid(i, j), nid(i, j + 1), tyV(i, j), NAMV[i], j === 1); }
-  const deg = (n) => Object.keys(n.e).length, RC = 26, RK = 16, RF = 4.5;
+  const deg = (n) => Object.keys(n.e).length, RC = 26, RK = 17, RF = 4.5;
   for (const n of nodes) { n.eck = deg(n) === 2 && !(n.e.o && n.e.w) && !(n.e.n && n.e.s); n.hx = Math.max(0, ...['n', 's'].map((q) => n.e[q]?.half || 0)); n.hz = Math.max(0, ...['o', 'w'].map((q) => n.e[q]?.half || 0)); const h = (q) => ['h', 'g'].includes(n.e[q]?.ty); n.sig = !n.kr && deg(n) > 2 && ['h'].includes(n.e.n?.ty || n.e.s?.ty) && (h('o') || h('w')) && (n.e.o?.ty === 'h' || n.e.w?.ty === 'h' || n.j === 1); n.off = (n.i * 7 + n.j * 13) % 44; }
   /** Abstand vom Knoten bis zum Beginn der freien Strecke, d = Himmelsrichtung der Kante */
   const trim = (n, d) => n.eck ? RC : n.kr ? RK + 2 : (d === 'o' || d === 'w' ? n.hx : n.hz) + RF, DIR = { n: [0, -1], s: [0, 1], o: [1, 0], w: [-1, 0] }, OP = { n: 's', s: 'n', o: 'w', w: 'o' };
@@ -35,7 +35,7 @@
   for (const n of nodes) {
     for (const A of n.in) for (const B of n.out) {
       if (B.b === A.a && B.e === A.e && deg(n) > 1) continue; const p0 = A.P[A.P.length - 1], p3 = B.P[0], cr = A.d[0] * B.d[1] - A.d[1] * B.d[0], turn = cr > 0 ? 'r' : cr < 0 ? 'l' : 'g'; let P;
-      if (n.kr) { let a = ANG[A.db] + 24, b = ANG[B.da] - 24; while (b <= a) b += 360; P = [p0]; for (let q = a; q < b + 1; q += 12) P.push([n.x + 10.8 * Math.cos(q * Math.PI / 180), n.z - 10.8 * Math.sin(q * Math.PI / 180)]); P.push(p3); P = chai(P); } else P = bez(p0, A.d, p3, B.d);
+      if (n.kr) { let a = ANG[A.db] + 24, b = ANG[B.da] - 24; while (b <= a) b += 360; P = [p0]; for (let q = a; q < b + 1; q += 12) P.push([n.x + 11.5 * Math.cos(q * Math.PI / 180), n.z - 11.5 * Math.sin(q * Math.PI / 180)]); P.push(p3); P = chai(P); } else P = bez(p0, A.d, p3, B.d);
       const c = { id: conns.length, n: n.id, A, B, turn, conn: true, v: n.kr ? 6.5 : n.eck ? 13 : turn === 'g' ? A.v : turn === 'r' ? 5.2 : 6.6, ...path(P), conf: [], cars: [] }; conns.push(c); A.next.push(c);
     }
   }
@@ -128,7 +128,7 @@
   /* Bundesstraße: Leitpfosten alle 50 m, Schutzplanke in Teilstücken */ const leit = [], planke = []; for (const l of lanes) if (l.e.ty === 'b') { const r = [-l.d[1], l.d[0]], q = (s, o) => { const p = at(l, s); return [p[0] + r[0] * (o - l.e.ln), p[1] + r[1] * (o - l.e.ln)]; }; for (let s = 10; s < l.len; s += 50) leit.push([...q(s, l.e.half + 0.75), l.d]); if (l.id % 2) planke.push([...q(60, l.e.half + 1.1), ...q(Math.min(l.len - 60, 200), l.e.half + 1.1), r]); }
   for (const l of lanes) { if (l.e.ty === 'b') continue; const e = l.e, r = [-l.d[1], l.d[0]], side = (s, o) => { const p = at(l, s); return [p[0] + r[0] * (o - e.ln), p[1] + r[1] * (o - e.ln)]; }, len = l.len; if (e.br) { for (let s = 6; s < len; s += 24) { const p = side(s, e.half + 0.5); posts.push(['laterne', p[0], p[1], l.d]); } continue; }
     const o = e.half + (e.sw ? 0.6 : 1.4); let k = 0; for (let s = l.id % 2 ? 4 : 16; s < len - 3; s += 13) { const p = side(s, o); if (inLot(p[0], p[1])) { k++; continue; } if (k++ % 2 === 0) posts.push(['laterne', p[0], p[1], l.d]); else if (e.ty !== 'g') { const q = side(s, e.ty === 'l' ? o + 4 : o + 0.2); trees.push([q[0], q[1], e.ty === 'l' ? R(0.9, 1.3) : R(0.62, 0.85), rnd() < 0.8 ? 0 : 1]); } }
-    if (e.park) for (let s = 5; s < len - 9; s += 6.3) { const p = side(s, 4.25); if (rnd() < 0.5 && !inLot(p[0], p[1])) parked.push([p[0], p[1], Math.atan2(-l.d[0], -l.d[1]), 0, 1]); } }
+    if (e.park) for (let s = 5; s < len - 9; s += 6.3) { const p = side(s, e.half - 1.05); if (rnd() < 0.5 && !inLot(p[0], p[1])) parked.push([p[0], p[1], Math.atan2(-l.d[0], -l.d[1]), 0, 1]); } }
   /* Zeichen am Ende jeder Spur: Ampel, Vorfahrt, Zone 30 */
   const signs = []; for (const l of lanes) { const n = nodes[l.b], e = l.e, r = [-l.d[1], l.d[0]], p = l.P[1], q = (o, b = 0) => [p[0] + r[0] * (o - e.ln) - l.d[0] * b, p[1] + r[1] * (o - e.ln) - l.d[1] * b], o = e.half + 0.75;
     const mp = Math.max(...n.in.map((x) => x.e.pr)); l.sig = n.sig; l.vor = n.sig || n.eck ? null : n.kr ? 'yield' : deg(n) < 3 ? null : e.pr === mp && n.in.some((x) => x.e.pr < mp) ? 'main' : e.pr < mp ? 'yield' : 'rvl'; const z = q(o, -0.4);

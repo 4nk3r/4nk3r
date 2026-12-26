@@ -1,0 +1,66 @@
+/* Anzeige beim Fahren: keine Tafeln über der Straße. Zahlen stehen frei, Bedienelemente sind Glas mit dünner Kante, Texte nur dort, wo ein Symbol nicht reicht.
+   --cl, --ct, --cr, --cb: Aussparung der Kamera, von der App gesetzt. --k: Grundmaß der Knöpfe */
+:root{--cl:0px;--ct:0px;--cr:0px;--cb:0px}
+.st{--k:46px;--rl:calc(14px + var(--cl));--rr:calc(14px + var(--cr));--ru:calc(14px + var(--cb));--ro:calc(12px + var(--ct));--glas:#0b16243d;--kante:#ffffff4d;--sch:0 1px 3px #000c,0 0 10px #0006}
+.st .ib::after{content:none!important}
+.st .ib,.wort .st .ib{gap:0;padding:0!important;min-width:0!important;min-height:0!important}
+
+/* oben links: Pause und Wegweisung */
+.st-top{position:absolute;left:var(--rl);top:var(--ro);display:flex;gap:12px;align-items:center;max-width:calc(100% - var(--rl) - var(--rr) - 3*var(--k) - 170px)}
+.st .st-top .ib,.st .st-r .ib{width:var(--k)!important;height:var(--k)!important;border-radius:50%;background:var(--glas);color:#fff;border:1px solid var(--kante)}.st .st-top .ib .ic,.st .st-r .ib .ic{width:22px!important;height:22px!important;filter:drop-shadow(0 1px 2px #0009)}
+#st-nav{display:grid;line-height:1.2;text-shadow:var(--sch)}#st-nav:empty{display:none}#st-nav b{font-size:18px}#st-nav span{font-size:13px;color:#e4ecf4}
+
+/* oben rechts: Karte, links daneben Licht, Kamera, Hupe, darunter Bußgelder */
+.st .st-map{position:absolute;right:var(--rr);top:var(--ro);width:148px;height:148px;border-radius:50%;padding:0;background:none;border:0;overflow:hidden;opacity:.9}.st-map canvas{width:100%;height:100%;display:block}
+.st-r{position:absolute;top:var(--ro);right:calc(var(--rr) + 160px);display:flex;gap:8px}
+.st [data-st=licht].abb{color:#5df07c;border-color:#5df07c99}.st [data-st=licht].fern{color:#7cc0ff;border-color:#7cc0ff99}
+#st-bu{position:absolute;right:var(--rr);top:calc(var(--ro) + 156px);display:grid;gap:3px;justify-items:end;pointer-events:none}#st-bu span{font-size:12.5px;line-height:1.3;color:#fff;text-shadow:var(--sch);animation:bu 6s forwards}#st-bu b{color:#ffb27a;font-variant-numeric:tabular-nums}@keyframes bu{0%{opacity:0;transform:translateX(8px)}5%,82%{opacity:1;transform:none}100%{opacity:0}}
+
+/* unten Mitte: Tempo, Gang, Drehzahl */
+.st-i{position:absolute;left:50%;bottom:var(--ru);transform:translateX(-50%);display:grid;grid-template-columns:34px auto 34px;gap:0 12px;align-items:center;justify-items:center;pointer-events:none;text-shadow:var(--sch)}
+.st-i>b{grid-column:2;grid-row:2;font-size:46px;line-height:.95;min-width:2.1ch;text-align:center;font-variant-numeric:tabular-nums}
+.st .lim{grid-column:1;grid-row:2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:4px solid #c1121c;background:#fffffff0;color:#111;font-style:normal;font-weight:700;font-size:13px;text-shadow:none;opacity:.92}.st .lim.zu{animation:zu 1s infinite}@keyframes zu{50%{box-shadow:0 0 0 4px #ff3b2a99}}
+.st-i>#st-g{grid-column:3;grid-row:2;font-size:0;text-align:center;white-space:nowrap}.st-i .gz{font-size:25px;font-weight:700;color:#ff9a52;line-height:1}.gz i{font-style:normal;font-size:13px;margin-left:2px;color:#8bf09a;vertical-align:4px}.gz .runter{color:#ffd05e}
+.st-n{grid-column:1/-1;grid-row:3;width:164px;height:3px;border-radius:2px;background:#ffffff40;overflow:hidden;margin-top:6px;position:relative}.st-n:after{content:"";position:absolute;inset:0 0 0 86%;background:#ff3b2a99}.st-n i{display:block;height:100%;background:#fff;transform-origin:0 0;transform:scaleX(0)}.st-n i.rot{background:#ff5a45}
+#st-str{grid-column:1/-1;grid-row:4;font-size:12px;color:#eef3f8;margin-top:3px;min-height:1.2em;white-space:nowrap}
+.st-i small{grid-column:1/-1;grid-row:5;font-size:12px}.st-i small[hidden]{display:none}.st-i small.rot{color:#ff8a70;font-weight:600}
+.st-wl{grid-column:1/-1;grid-row:1;display:flex;gap:9px;justify-content:center;margin-bottom:5px}.st-wl[hidden]{display:none}.st-wl .ic{width:20px;height:20px;display:block;filter:drop-shadow(0 1px 2px #000c)}.st-wl .r{color:#ff5a45}.st-wl .g{color:#ffc93d}
+.st-tk,.st-kb{display:none}
+.st.cab .st-i>b,.st.cab .st-n{display:none}.st.cab .st-i{grid-template-columns:auto auto}.st.cab .st .lim{grid-row:1}.st.cab .st-i>#st-g{grid-column:2}
+
+/* unten links: Schaltkulisse und Lenkung */
+#st-gate{position:absolute;left:var(--rl);bottom:calc(var(--ru) + 6px);display:grid;grid-template-columns:repeat(4,38px);gap:5px}
+.st #st-gate button{min-width:0;min-height:0;width:38px;height:36px;padding:0;font-size:16px;font-weight:700;border:1px solid #ffffff3d;border-radius:10px;background:var(--glas);color:#fff;text-shadow:var(--sch);touch-action:manipulation}.st #st-gate button[aria-pressed=true]{background:#ff6b00d9;border-color:#ff6b00;color:#1c0d00;text-shadow:none}.st #st-gate button:disabled{visibility:hidden}
+.st-pad{position:absolute;left:var(--rl);bottom:var(--ru);width:210px;height:70px;border-radius:35px;background:#0b16242b;border:1px solid var(--kante);touch-action:none;display:grid;place-items:center}.st-pad i{position:absolute;width:56px;height:56px;border-radius:50%;background:#ff6b00a6;border:1px solid #ffffff66}.st-pad span{display:none}
+
+/* unten rechts: Pedale zeigen, wie weit sie getreten sind */
+.st-ped{position:absolute;right:var(--rr);bottom:var(--ru);display:flex;gap:10px;align-items:flex-end}
+.st .st-ped .ib,.wort .st .st-ped .ib{--p:0;--c:#26c463;position:relative;overflow:hidden;width:66px!important;height:88px!important;border-radius:18px;touch-action:none;color:#fff!important;border:1px solid var(--kante)!important;background:linear-gradient(to top,transparent calc(var(--p)*100% - 2px),#ffffffe6 0 calc(var(--p)*100%),transparent 0),linear-gradient(to top,color-mix(in srgb,var(--c) 62%,transparent) calc(var(--p)*100%),transparent 0),var(--glas)!important}
+.st .st-ped #st-a.ib,.wort .st .st-ped #st-a.ib{height:112px!important}.st .st-ped .ib .ic,.wort .st .st-ped .ib .ic{width:32px!important;height:32px!important;opacity:.95;--ib:#0b1624;filter:drop-shadow(0 1px 2px #000b)}.st .st-ped .ib.on{border-color:#fff!important}
+.st .st-ped #st-a[data-z=spin]{--c:#ff8a1f}.st .st-ped #st-b{--c:#e0392c}.st .st-ped #st-b[data-z=block]{--c:#ff6a55}.st .st-ped #st-k{--c:#4fae68}.st .st-ped #st-k[data-z=schl]{--c:#ff8a1f}.st .st-ped #st-k[data-z=aus]{--c:#4d8fd6}
+.st #st-k{display:none!important}.st.kupp #st-k{display:inline-flex!important}
+
+/* Mitte unten: Starten und Pannenhilfe nebeneinander, nie übereinander */
+.st #st-start,.st #st-pn{position:absolute;bottom:calc(var(--ru) + 118px);height:42px!important;width:auto!important;padding:0 18px 0 14px!important;border-radius:21px!important;display:inline-flex;flex-direction:row!important;gap:8px!important;align-items:center;z-index:2;border:0}
+.st #st-start{left:50%;transform:translateX(-50%);background:#ff6b00!important;color:#1c0d00!important}.st #st-pn{left:calc(50% + 6px);background:#0b1624b3!important;color:#fff!important;border:1px solid var(--kante)}.st:has(#st-start:not([hidden])):has(#st-pn:not([hidden])) #st-start{left:auto;right:calc(50% + 6px);transform:none}.st:not(:has(#st-start:not([hidden]))) #st-pn{left:50%;transform:translateX(-50%)}
+.st #st-start .ic,.st #st-pn .ic{width:22px!important;height:22px!important;color:inherit}.st #st-start::after,.st #st-pn::after,.wort .st #st-start::after,.wort .st #st-pn::after{content:attr(data-cap)!important;font-size:15px!important;font-weight:600;line-height:1}.st #st-start[hidden],.st #st-pn[hidden]{display:none!important}
+
+/* Orte, Hinweis, Beschleunigung */
+#st-place:empty{display:none}#st-place{position:absolute;left:50%;bottom:calc(var(--ru) + 100px);transform:translateX(-50%);display:grid;gap:8px;justify-items:center;width:max-content;max-width:72%;text-shadow:var(--sch)}#st-place b{font-size:16px}#st-place .st-kn{flex-wrap:wrap}.st #st-place .btn{min-height:40px;padding:6px 16px;font-size:15px;border-radius:20px;text-shadow:none}.st:has(#st-start:not([hidden])) #st-place,.st:has(#st-pn:not([hidden])) #st-place{bottom:calc(var(--ru) + 156px)}
+.st-h{position:absolute;left:var(--rl);bottom:var(--ru);margin:0;font-size:13px;color:#fff;text-shadow:var(--sch);max-width:min(44ch,calc(50% - 130px));pointer-events:none;animation:sth 1.2s 14s forwards}@keyframes sth{to{opacity:0}}
+#st-gm{position:absolute;left:var(--rl);top:calc(max(var(--nu,0px),var(--ro) + var(--k)) + 10px);width:84px;height:84px;pointer-events:none;opacity:.75}#st-gm[hidden]{display:none}
+
+/* Meldungen: schmal, halb durchsichtig, ohne roten Balken */
+body.stadt #toast{top:calc(var(--ro,12px) + 2px);bottom:auto;left:0;right:0;margin:0 auto;width:fit-content;max-width:min(400px,calc(100% - 500px));padding:7px 14px;border-radius:14px;background:#0b1624b8;font-size:14px;line-height:1.3;text-align:center;translate:none;transform:none}body.stadt #toast.bad{background:#0b1624c9;box-shadow:inset 3px 0 0 #ff9a3c}
+
+@media(hover:hover) and (pointer:fine){.st-pad,.st-ped{display:none}#st-gate{bottom:calc(var(--ru) + 42px)}.st-i .st-kb{display:block;width:164px;height:3px;border-radius:2px;background:#ffffff33;overflow:hidden;margin-top:4px;grid-column:1/-1;position:relative}.st-i .st-kb span{display:none}.st-i .st-kb i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:#4fc27a}.st-i #st-kb{display:none}.st.kupp .st-i #st-kb{display:block}.st-kb.schl i{background:#ff9a3c!important}.st-kb.aus i{background:#7fa7d6!important}.st-kf.brk i{background:#e0483d!important}.st-kf[data-z=spin] i{background:#ff9a3c!important}}
+@media(hover:none),(pointer:coarse){.st-h{display:none}#st-gate{bottom:calc(var(--ru) + 80px)}}
+@media(max-width:1100px){.st-h{display:none}}
+/* Telefon quer */
+@media(max-height:480px){.st{min-height:0;--k:38px;--ru:calc(10px + var(--cb));--ro:calc(10px + var(--ct))}.st .st-map{width:96px;height:96px}.st-r{right:calc(var(--rr) + 106px);gap:7px}#st-bu{top:calc(var(--ro) + 102px)}.st .st-top .ib .ic,.st .st-r .ib .ic{width:19px!important;height:19px!important}.st-i>b{font-size:36px}.st .lim{width:28px;height:28px;font-size:12px;border-width:3.5px}.st-i{grid-template-columns:30px auto 30px}.st-i .gz{font-size:21px}.st-n{width:132px;margin-top:4px}.st-pad{width:176px;height:60px}.st-pad i{width:48px;height:48px}#st-gate{grid-template-columns:repeat(4,34px);gap:4px}.st #st-gate button{width:34px;height:31px;font-size:14px}.st .st-ped .ib,.wort .st .st-ped .ib{width:56px!important;height:74px!important;border-radius:15px}.st .st-ped #st-a.ib,.wort .st .st-ped #st-a.ib{height:94px!important}.st .st-ped .ib .ic,.wort .st .st-ped .ib .ic{width:27px!important;height:27px!important}.st #st-start,.st #st-pn{height:36px!important;bottom:calc(var(--ru) + 94px)}#st-place{bottom:calc(var(--ru) + 80px)}.st:has(#st-start:not([hidden])) #st-place,.st:has(#st-pn:not([hidden])) #st-place{bottom:calc(var(--ru) + 126px)}#st-gm{width:66px;height:66px}body.stadt #toast{font-size:13px;padding:5px 12px;max-width:min(360px,calc(100% - 470px))}#st-nav b{font-size:15px}#st-nav span{font-size:12px}}
+@media(max-height:480px) and (hover:none),(max-height:480px) and (pointer:coarse){#st-gate{bottom:calc(var(--ru) + 68px)}}
+/* Telefon hoch */
+@media(max-width:700px) and (orientation:portrait){.st{--k:42px}.st .st-map{width:104px;height:104px}.st-r{right:var(--rr);top:calc(var(--ro) + 114px);flex-direction:column}#st-bu{top:calc(var(--ro) + 270px)}.st-top{max-width:calc(100% - 150px)}.st-i{bottom:calc(var(--ru) + 128px);left:auto;right:var(--rr);transform:none}.st-pad{width:40vw;height:66px}#st-gate{bottom:calc(var(--ru) + 78px)!important}.st .st-ped{gap:7px}.st .st-ped .ib,.wort .st .st-ped .ib{width:58px!important}.st.kupp .st-ped .ib,.wort .st.kupp .st-ped .ib{width:52px!important}.st.kupp .st-pad{width:37vw}.st #st-start,.st #st-pn{bottom:calc(var(--ru) + 236px)}#st-place{bottom:calc(var(--ru) + 236px);max-width:88%}.st:has(#st-start:not([hidden])) #st-place,.st:has(#st-pn:not([hidden])) #st-place{bottom:calc(var(--ru) + 292px)}body.stadt #toast{top:calc(max(var(--nu,0px),66px) + 8px);left:12px;right:124px;max-width:none;font-size:13px}}
+@media(max-width:400px) and (orientation:portrait){#st-gate{grid-template-columns:repeat(4,33px)}.st #st-gate button{width:33px}}
+/* Tablet: größere Finger, gleiche Ruhe */
+@media(pointer:coarse) and (min-width:900px) and (min-height:640px){#st-gate{grid-template-columns:repeat(4,46px)!important;gap:6px;bottom:calc(var(--ru) + 96px)!important}.st #st-gate button{width:46px;height:43px;font-size:18px}.st-pad{width:250px;height:82px;border-radius:41px}.st-pad i{width:66px;height:66px}.st .st-ped .ib,.wort .st .st-ped .ib{width:80px!important;height:104px!important}.st .st-ped #st-a.ib,.wort .st .st-ped #st-a.ib{height:132px!important}.st .st-ped .ib .ic,.wort .st .st-ped .ib .ic{width:38px!important;height:38px!important}}
