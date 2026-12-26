@@ -98,6 +98,8 @@
     const art = (BAUART[V.id] || (lkw(V) ? 'blatt/blatt' : V.kl === 'bus' ? 'mcp/blatt' : (V.drive || 'fwd') === 'fwd' ? 'mcp/verbund' : 'mcp/mehr')).split('/')[h ? 1 : 0], starr = /^(blatt|starr|dion|verbund)/.test(art);
     return { art, h: h ? 1 : 0, bein: /^(mcp|doppelb|verbundb)$/.test(art), spst: !h || /^(mehr|mcp)$/.test(art), starr, halt: art === 'mcp' || art === 'doppelb' ? null : starr || art === 'quer' || art === 'laengs' ? 'achse' : art === 'dreh' ? 'stab' : art === 'gummi' ? 'gummi' : 'feder' };
   }
+  /** Radbefestigung: n Löcher. bolzen: Stehbolzen in der Nabe mit Radmuttern (USA, Japan, Ford, ältere Wagen), sonst Gewinde in der Nabe, Radschrauben und Zentrierschraube für die Bremsscheibe */
+  const radflansch = (V) => ({ n: V.mass < 1100 ? 4 : /^(us|bus|lkw)$/.test(V.kl) ? 5 : V.mass < 1150 || V.y < 1986 ? 4 : 5, bolzen: V.kl === 'us' || V.y < 1970 || /^(focus|kiri|urban|sialia|negot|fairh|phoenix|mustang|exterm|shvan|ambulanz|riverside|conquer|lightb|doutrive|eugene)/.test(V.id) });
   /** Name des tragenden Lenkers */
   const lenkername = (a) => ({ mehr: t('Federlenker', 'Нижний рычаг'), blatt: t('Blattfeder', 'Рессора'), starr: t('Längslenker', 'Продольный рычаг'), dion: t('Längslenker', 'Продольный рычаг'), schraeg: t('Schräglenker', 'Косой рычаг'), laengs: t('Längslenker', 'Продольный рычаг'), verbund: t('Verbundlenkerachse', 'Балка задней подвески'), verbundb: t('Verbundlenkerachse', 'Балка задней подвески') }[a.art] || t('Querlenker', 'Поперечный рычаг'));
   /** Bezeichnung der Arbeit an einem Rad, i 0 bis 3 */
@@ -110,6 +112,6 @@
   const steht = (Z) => (Z.fest ? 'fest' : Z.front ? 'front' : Z.tank <= 0 ? 'leer' : null);
   /** Abzug vom Marktwert in Euro: ein Teil der Instandsetzung mangelhafter Punkte */
   const minder = (Z, V) => befund(Z, V).filter((b) => b.st > 1 && !['tank', 'motorg'].includes(b.id)).reduce((a, b) => a + b.eur + b.aw * 7, 0) * 0.8;
-  K.Zustand = { neu, Z0, fahrt, tanken, motor, oeldruck, kuehl, kraft, fuehler, stoss, bord, achsen, achsart, achsname, lenkername, befund, behebe, steht, minder, MENGE, INTERVALL, LEBEN, PROFIL, BELAG, RADN, ZR: 20 };
+  K.Zustand = { neu, Z0, fahrt, tanken, motor, oeldruck, kuehl, kraft, fuehler, stoss, bord, achsen, achsart, achsname, lenkername, radflansch, befund, behebe, steht, minder, MENGE, INTERVALL, LEBEN, PROFIL, BELAG, RADN, ZR: 20 };
   void exp;
 })(globalThis);
