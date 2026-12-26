@@ -83,7 +83,10 @@ public class MainActivity extends Activity {
   }
   @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
     if (full != null || !e.isFromSource(InputDevice.SOURCE_JOYSTICK) || e.getAction() != MotionEvent.ACTION_MOVE) return super.dispatchGenericMotionEvent(e);
-    merke(e); for (int i = 0; i < ACHSEN.length; i++) achse[i] = Math.round(e.getAxisValue(ACHSEN[i]) * 1000); float hx = e.getAxisValue(MotionEvent.AXIS_HAT_X), hy = e.getAxisValue(MotionEvent.AXIS_HAT_Y); hut = (hy < -0.5f ? 1 << 12 : 0) | (hy > 0.5f ? 1 << 13 : 0) | (hx < -0.5f ? 1 << 14 : 0) | (hx > 0.5f ? 1 << 15 : 0); sende(); return true;
+    merke(e); for (int i = 0; i < ACHSEN.length; i++) achse[i] = Math.round(e.getAxisValue(ACHSEN[i]) * 1000);
+    /* Ruhewert -1 festhalten: Mehrere Ereignisse fallen in ein Bild, der Beleg für eine Triggerachse ginge sonst verloren */
+    for (int p = 0; p < 2; p++) { int a = achse[2 + 2 * p], b = achse[3 + 2 * p]; if ((a < -960 || a == 0) && (b < -960 || b == 0) && (a != 0 || b != 0)) da |= 1 << 10 + p; }
+    float hx = e.getAxisValue(MotionEvent.AXIS_HAT_X), hy = e.getAxisValue(MotionEvent.AXIS_HAT_Y); hut = (hy < -0.5f ? 1 << 12 : 0) | (hy > 0.5f ? 1 << 13 : 0) | (hx < -0.5f ? 1 << 14 : 0) | (hx > 0.5f ? 1 << 15 : 0); sende(); return true;
   }
   /* da = 0: keine Achse gilt, auch keine mit Ruhewert -1 */ void loslassen() { java.util.Arrays.fill(achse, 0); tasten = hut = da = 0; if (padId >= 0) sende(); }
 
