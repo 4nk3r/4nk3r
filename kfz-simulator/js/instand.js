@@ -205,7 +205,7 @@
   const mappe = { alle: () => K.store.get('plaetze', null) || {}, hol: (q) => mappe.alle()[key(q)] || null, merk(q, e) { const M = mappe.alle(), k = key(q); if (e) M[k] = { ...e, n: Math.max(0, ...Object.values(M).map((x) => x.n || 0)) + 1 }; else delete M[k]; const L = Object.entries(M); if (L.length > 14) { L.sort((a, b) => a[1].n - b[1].n); delete M[L[0][0]]; } K.store.set('plaetze', M); } };
   /** Ist der Wagen in diesem Zustand nicht fahrbereit? Teil ausgebaut, Schraube lose oder Betriebsstoff abgelassen */
   const zerlegt = (P) => P.B.teile.some((p) => p.typ !== 'flaeche' && p.pflicht !== 0 && (!P.s(p.id).da || p.typ === 'schraube' && P.s(p.id).fest <= 0)) || !!(P.z.x.raus || P.z.x.leer) && [P.B.F, P.B.O].some((F) => F && F.voll() < 0.6);
-  K.Instand = { arbeit, name, wirkung, gespeichert, key, stand: mappe, zerlegt };
+  K.Instand = { arbeit, name, wirkung, gespeichert, key, stand: mappe, zerlegt, /** Bausteine für tausch.js */ H: { stand, einf, peil, fuellEnde, kuehlwerk } };
 
   /* ================= Karriere: eigene Wagen ================= */
   const TAGE = (b) => (b.aw <= 20 ? 1 : b.aw <= 60 ? 2 : 4);
