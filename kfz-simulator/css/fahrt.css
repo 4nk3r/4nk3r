@@ -64,3 +64,5 @@ body.stadt #toast{top:calc(var(--ro,12px) + 2px);bottom:auto;left:0;right:0;marg
 @media(max-width:400px) and (orientation:portrait){#st-gate{grid-template-columns:repeat(4,33px)}.st #st-gate button{width:33px}}
 /* Tablet: größere Finger, gleiche Ruhe */
 @media(pointer:coarse) and (min-width:900px) and (min-height:640px){#st-gate{grid-template-columns:repeat(4,46px)!important;gap:6px;bottom:calc(var(--ru) + 96px)!important}.st #st-gate button{width:46px;height:43px;font-size:18px}.st-pad{width:250px;height:82px;border-radius:41px}.st-pad i{width:66px;height:66px}.st .st-ped .ib,.wort .st .st-ped .ib{width:80px!important;height:104px!important}.st .st-ped #st-a.ib,.wort .st .st-ped #st-a.ib{height:132px!important}.st .st-ped .ib .ic,.wort .st .st-ped .ib .ic{width:38px!important;height:38px!important}}
+/* am Ziel: nur die erste Wahl orange */
+.st #st-place .btn.or+.btn.or{background:#0b1624a6;color:#fff;border:1px solid var(--kante)}.st #st-place .btn .ic{color:inherit!important;width:18px;height:18px}
