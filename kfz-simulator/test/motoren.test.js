@@ -1,0 +1,5 @@
+/* Bauform und Einbaulage der Motoren am 3D-Arbeitsplatz */
+const test = require('node:test'), assert = require('node:assert'); globalThis.KFZ = {}; for (const f of ['circuit', 'vehicles', 'flotte']) require(`../js/${f}.js`); const V = KFZ.VEHICLES, alle = Object.getOwnPropertyNames(V).filter((v) => V[v].fuel !== 'el' && V[v].cyl);
+test('Bauform folgt der Zylinderzahl, Einbaulage dem Antrieb', async () => { const { bauart } = await import('../js/motoren.js'), soll = { golf2: 'R quer 4', w124: 'R laengs 4', e46: 'R laengs 6', m3: 'R laengs 6', golf4: 'VR quer 6', focus: 'R quer 3', octavia: 'R quer 4', a4: 'R laengs 4', phoenix: 'V laengs 4', sprinter: 'R laengs 4', ducato: 'R quer 4' };
+  for (const [v, s] of Object.entries(soll)) { const b = bauart(V[v]); assert.equal(`${b.typ} ${b.laengs ? 'laengs' : 'quer'} ${b.n}`, s, v); }
+  for (const v of alle) { const b = bauart(V[v]); assert.equal(b.typ === 'V', V[v].cyl >= 8, v); assert.equal(b.typ === 'V' ? b.n * 2 : b.n, V[v].cyl > 8 ? 8 : V[v].cyl, v); if ((V[v].drive || 'fwd') === 'fwd') assert.equal(b.laengs, false, v); } });
