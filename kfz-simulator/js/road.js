@@ -102,7 +102,7 @@
     },
     k: { a: 0, b: 0 }, seen: 0,
     /** Takt der Anwendung: Pedale nachführen, rechnen, anzeigen */
-    step(app, dt) { const c = app.S.car, R = this.R; if (!R || R.done || !c.road) return; const q = (v, to, up, dn) => v < to ? Math.min(to, v + up * dt) : Math.max(to, v - dn * dt); c.pedal = q(c.pedal, this.k.b ? 0 : this.k.a, 1.4, 3); c.road.brk = q(c.road.brk, this.k.b, 2.6, 5); c.step(dt); K.roadStep(R, c, dt); },
+    step(app, dt) { const c = app.S.car, R = this.R; if (!R || R.done || !c.road) return; const q = (v, to, up, dn) => v < to ? Math.min(to, v + up * dt) : Math.max(to, v - dn * dt); const pp = this.k.p; /* Controller: Pedal steht, wo der Trigger steht */ c.pedal = q(c.pedal, this.k.b && !pp ? 0 : this.k.a, pp ? 40 : 1.4, pp ? 40 : 3); c.road.brk = q(c.road.brk, this.k.b, pp ? 40 : 2.6, pp ? 40 : 5); c.step(dt); K.roadStep(R, c, dt); },
     tick(app) {
       const R = this.R, c = app.S.car, r = c.road; if (!R || !r) return; R.now = performance.now(); const s = segAt(R.x), k = r.v * 3.6, put = (id, h) => { const e = $(id); if (e && e._h !== h) e.innerHTML = e._h = h; }, nx = SEG.find((q) => q.x > R.x && q.x < R.x + 120 && q.task), tk = s.task && !(s.task === 'ampel' && R.light === 'green') ? s : nx;
       put('#rd-t', tk ? `<b>${tk === s ? '' : L('Gleich: ', 'Скоро: ')}</b>${T(TASK[tk.task])}` : L('Der Straße folgen, auf Geräusche und Anzeigen achten.', 'Следуйте по дороге, обращайте внимание на звуки и приборы.')); put('#rd-l', `<i class="lim">${s.v}</i>${lamps(c)}`); put('#rd-v', fmt(k, 0) + ' km/h'); put('#rd-g', `${L('Gang', 'Передача')} ${r.g + 1} · ${fmt(R.x / 1000, 1)} / ${fmt(LEN / 1000, 1)} km`);

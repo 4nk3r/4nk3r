@@ -55,8 +55,8 @@ public class MainActivity extends Activity {
     });
     make(st);
     ((InputManager) getSystemService(INPUT_SERVICE)).registerInputDeviceListener(geraete = new InputManager.InputDeviceListener() {
-      @Override public void onInputDeviceAdded(int id) { InputDevice d = InputDevice.getDevice(id); if (pad(d)) { padId = id; padName = d.getName(); da = vorhanden(); sende(); } }
-      @Override public void onInputDeviceRemoved(int id) { if (id == padId) { padId = -1; js("globalThis.KFZ?.Pult?.nativ(null)"); } }
+      @Override public void onInputDeviceAdded(int id) { InputDevice d = InputDevice.getDevice(id); if (pad(d)) { nimm(id, d); sende(); } }
+      @Override public void onInputDeviceRemoved(int id) { if (geraet.indexOfKey(id) < 0) return; geraet.delete(id); if (geraet.size() == 0) { padId = -1; js("globalThis.KFZ?.Pult?.nativ(null)"); } else if (id == padId) padId = geraet.keyAt(0); } 
       @Override public void onInputDeviceChanged(int id) { }
     }, null);
   }
@@ -68,13 +68,22 @@ public class MainActivity extends Activity {
   static boolean pad(InputDevice d) { return d != null && !d.isVirtual() && (d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK)); }
   /* Reihenfolge wie in pult.js, dort wird gedeutet: Nachbauten legen Trigger und rechten Knüppel auf unterschiedliche Achsen */
   static final int[] ACHSEN = {MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ, MotionEvent.AXIS_RX, MotionEvent.AXIS_RY, MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_BRAKE, MotionEvent.AXIS_GAS};
-  int vorhanden() { InputDevice d = InputDevice.getDevice(padId); int m = 0; if (d != null) for (int i = 0; i < ACHSEN.length; i++) if (d.getMotionRange(ACHSEN[i], InputDevice.SOURCE_JOYSTICK) != null) m |= 1 << i; return m; }
+  /* Manche Nachbauten melden sich als zwei Geräte, Tasten hier und Achsen dort: gleiche Kennung zählt als ein Controller. geraet: Nummer und Achsen, roh: letzter Wert je Achse */
+  final android.util.SparseArray<int[]> geraet = new android.util.SparseArray<>(); final android.util.SparseIntArray roh = new android.util.SparseIntArray(); String kennung = "";
+  void nimm(int id, InputDevice d) {
+    if (geraet.indexOfKey(id) >= 0) return; String k = d == null ? "" : String.format("%04x:%04x", d.getVendorId(), d.getProductId());
+    if (geraet.size() == 0 || !k.equals(kennung) || k.equals("0000:0000")) { geraet.clear(); roh.clear(); java.util.Arrays.fill(achse, 0); tasten = hut = da = 0; padId = id; padName = d == null ? "" : d.getName(); kennung = k; }
+    java.util.TreeSet<Integer> A = new java.util.TreeSet<>(); if (d != null) for (InputDevice.MotionRange m : d.getMotionRanges()) if ((m.getSource() & InputDevice.SOURCE_CLASS_JOYSTICK) != 0) A.add(m.getAxis());
+    int[] L = new int[A.size()]; int n = 0; for (int a : A) L[n++] = a; geraet.put(id, L); da |= vorhanden();
+  }
+  int vorhanden() { int m = 0; for (int g = 0; g < geraet.size(); g++) for (int a : geraet.valueAt(g)) for (int i = 0; i < ACHSEN.length; i++) if (ACHSEN[i] == a) m |= 1 << i; return m; }
   void js(String s) { if (web != null) web.evaluateJavascript(s, null); }
-  void merke(InputEvent e) { if (e.getDeviceId() == padId) { if (da == 0) da = vorhanden(); return; } padId = e.getDeviceId(); InputDevice d = e.getDevice(); padName = d == null ? "" : d.getName(); java.util.Arrays.fill(achse, 0); tasten = hut = 0; da = vorhanden(); }
+  void merke(InputEvent e) { nimm(e.getDeviceId(), e.getDevice()); if (da == 0) da = vorhanden(); }
   void sende() {
     if (geplant || web == null) return; geplant = true;
-    web.postOnAnimation(() -> { geplant = false; if (padId < 0) return; js("globalThis.KFZ?.Pult?.nativ(" + java.util.Arrays.toString(achse) + "," + da + "," + (tasten | hut) + "," + org.json.JSONObject.quote(padName) + ")"); });
+    web.postOnAnimation(() -> { geplant = false; if (padId < 0) return; js("globalThis.KFZ?.Pult?.nativ(" + java.util.Arrays.toString(achse) + "," + da + "," + (tasten | hut) + "," + org.json.JSONObject.quote(padName) + "," + alle() + "," + org.json.JSONObject.quote(kennung + (geraet.size() > 1 ? " x" + geraet.size() : "")) + ")"); });
   }
+  String alle() { StringBuilder b = new StringBuilder("{"); for (int i = 0; i < roh.size(); i++) b.append(i > 0 ? "," : "").append(roh.keyAt(i)).append(':').append(roh.valueAt(i)); return b.append('}').toString(); }
   @Override public boolean dispatchKeyEvent(KeyEvent e) {
     if (full == null && pad(e.getDevice())) for (int i = 0; i < TASTEN.length; i++) if (TASTEN[i] == e.getKeyCode()) {
       merke(e); if (e.getAction() == KeyEvent.ACTION_DOWN) tasten |= 1 << i; else if (e.getAction() == KeyEvent.ACTION_UP) tasten &= ~(1 << i); if (e.getRepeatCount() == 0) sende(); return true;
@@ -82,13 +91,13 @@ public class MainActivity extends Activity {
     return super.dispatchKeyEvent(e);
   }
   @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
-    if (full != null || !e.isFromSource(InputDevice.SOURCE_JOYSTICK) || e.getAction() != MotionEvent.ACTION_MOVE) return super.dispatchGenericMotionEvent(e);
-    merke(e); for (int i = 0; i < ACHSEN.length; i++) achse[i] = Math.round(e.getAxisValue(ACHSEN[i]) * 1000);
+    if (full != null || (e.getSource() & InputDevice.SOURCE_CLASS_JOYSTICK) == 0 || !pad(e.getDevice()) || e.getAction() != MotionEvent.ACTION_MOVE) return super.dispatchGenericMotionEvent(e);
+    merke(e); boolean kreuz = false; for (int a : geraet.get(e.getDeviceId())) { roh.put(a, Math.round(e.getAxisValue(a) * 1000)); if (a == MotionEvent.AXIS_HAT_X) kreuz = true; } for (int i = 0; i < ACHSEN.length; i++) achse[i] = roh.get(ACHSEN[i]);
     /* Ruhewert -1 festhalten: Mehrere Ereignisse fallen in ein Bild, der Beleg für eine Triggerachse ginge sonst verloren */
     for (int p = 0; p < 2; p++) { int a = achse[2 + 2 * p], b = achse[3 + 2 * p]; if ((a < -960 || a == 0) && (b < -960 || b == 0) && (a != 0 || b != 0)) da |= 1 << 10 + p; }
-    float hx = e.getAxisValue(MotionEvent.AXIS_HAT_X), hy = e.getAxisValue(MotionEvent.AXIS_HAT_Y); hut = (hy < -0.5f ? 1 << 12 : 0) | (hy > 0.5f ? 1 << 13 : 0) | (hx < -0.5f ? 1 << 14 : 0) | (hx > 0.5f ? 1 << 15 : 0); sende(); return true;
+    float hx = e.getAxisValue(MotionEvent.AXIS_HAT_X), hy = e.getAxisValue(MotionEvent.AXIS_HAT_Y); if (kreuz) hut = (hy < -0.5f ? 1 << 12 : 0) | (hy > 0.5f ? 1 << 13 : 0) | (hx < -0.5f ? 1 << 14 : 0) | (hx > 0.5f ? 1 << 15 : 0); sende(); return true;
   }
-  /* da = 0: keine Achse gilt, auch keine mit Ruhewert -1 */ void loslassen() { java.util.Arrays.fill(achse, 0); tasten = hut = da = 0; if (padId >= 0) sende(); }
+  /* da = 0: keine Achse gilt, auch keine mit Ruhewert -1 */ void loslassen() { java.util.Arrays.fill(achse, 0); roh.clear(); tasten = hut = da = 0; if (padId >= 0) sende(); }
 
   /* Beim Fahren reicht das Bild unter die Frontkamera, die Bedienelemente rücken um --cl, --ct, --cr, --cb ein. Sonst bleibt die Aussparung frei */
   Insets cut, rest; boolean randlos;
