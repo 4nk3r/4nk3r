@@ -224,7 +224,7 @@
     fwTage: TAGE,
     /** Angefangene Arbeit: Teile sind ausgebaut */
     zlGrund(c) { const n = name(c.zl[0], K.VEHICLES[c.veh]); return t(`Zerlegt: ${n.de}. Erst die Arbeit abschließen.`, `Разобрана: ${n.ru.charAt(0).toLowerCase() + n.ru.slice(1)}. Сначала закончите работу.`); },
-    fwGrund(c) { const n = c.fw.tag - this.s.day, b = name(c.fw.id, K.VEHICLES[c.veh]); return t(`Im Betrieb, ${b.de}: fertig ${n > 1 ? `in ${n} Tagen` : 'morgen'}.`, `В сервисе, ${b.ru.charAt(0).toLowerCase() + b.ru.slice(1)}: готово ${n > 1 ? `через ${n} дня` : 'завтра'}.`); },
+    fwGrund(c) { const n = c.fw.tag - this.s.day, b = name(c.fw.id, K.VEHICLES[c.veh]); return t(`Im Betrieb, ${b.de}: fertig ${n > 1 ? `in ${K.tg(n, 1)}` : 'morgen'}.`, `В сервисе, ${b.ru.charAt(0).toLowerCase() + b.ru.slice(1)}: готово ${n > 1 ? `через ${n} дня` : 'завтра'}.`); },
   });
   const fa = P.faehrt; P.faehrt = function (c) { return c.fw ? this.fwGrund(c) : c.zl ? this.zlGrund(c) : fa.call(this, c); };
   for (const m of ['list', 'scrap']) { const f0 = P[m]; P[m] = function (id, ...a) { const c = this.s.cars.find((x) => x.id === id); return c?.fw ? this.fwGrund(c) : c?.zl ? this.zlGrund(c) : f0.call(this, id, ...a); }; }

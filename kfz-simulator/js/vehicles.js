@@ -2,6 +2,8 @@
    Prüf- und Sollwerte (Drücke, Widerstände, Zündzeitpunkt) sind Übungswerte dieses Simulators. */
 (function (G) {
   const K = (G.KFZ = G.KFZ || {});
+  /** Tage mit richtiger Endung: noch 1 Tag, noch 3 Tage, mit dativ in 3 Tagen */
+  K.tg = (n, dativ) => `${n} Tag${n === 1 ? '' : dativ ? 'en' : 'e'}`;
   const t = (de, ru) => ({ de, ru });
   const base = {
     fuel: 'otto', cyl: 4, firing: [1, 3, 4, 2], asp: 'na', pmax: 98, ign: 'cop', ckp: 'ind', cmp: true, load: 'maf', inj: 'cyl', injR: 12.4, injQ: 3.2,

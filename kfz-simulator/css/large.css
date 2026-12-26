@@ -4,8 +4,8 @@
 .toolbox{container-type:inline-size}
 @container (min-width:540px){
  .leads{grid-template-columns:repeat(4,minmax(0,1fr))}
- .pickrow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(400px,2.4fr);gap:8px;align-items:end;margin-bottom:12px}
- .pickrow .quick{margin:0;flex-wrap:nowrap}.pickrow .quick button{padding-inline:4px;font-size:14px}
+ .pickrow{margin-bottom:12px}
+ .pickrow .quick{margin:0}.pickrow .quick button{padding-inline:4px;font-size:14px}
 }
 @container (min-width:760px){
  #tool-b:has(>.dmm){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
@@ -25,7 +25,7 @@
  .hero-band .hero{max-height:calc(var(--vh) * .5)}
  .lesson{max-width:1500px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 36px;align-items:start}
  .lesson>*{grid-column:1/-1}.lesson>h1{margin-bottom:12px}
- .lesson:has([data-film])>[data-film]{grid-column:1;position:sticky;top:12px}
+ .lesson:has([data-film])>[data-film]{grid-column:1}
  .lesson:has([data-film])>.art{grid-column:2;margin-top:0;grid-template-columns:minmax(0,1fr)}
  .lesson .art h3{margin-top:16px}
 }

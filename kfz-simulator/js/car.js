@@ -12,7 +12,7 @@
     F1: { a: 15, mr: 4.7, n: FN('Gateway / BCM', 'Шлюз / BCM'), awake: 1.1, sleep: 0.008, t: 300, ok: (v) => v.can },
     F2: { a: 20, mr: 3.3, n: FN('Radio / Infotainment', 'Магнитола / мультимедиа'), awake: 0.9, sleep: 0.003, t: 60 },
     F3: { a: 25, mr: 2.4, n: FN('Türsteuergeräte', 'Блоки управления дверей'), awake: 0.5, sleep: 0.002, t: 150, ok: (v) => v.can },
-    F4: { a: 7.5, mr: 11, n: FN('Innen-/Handschuhfachlicht', 'Свет салона и перчаточного ящика'), awake: 0.8, sleep: 0, t: 30 },
+    F4: { a: 7.5, mr: 11, n: FN('Innenlicht, Handschuhfach', 'Свет салона и перчаточного ящика'), awake: 0.8, sleep: 0, t: 30 },
     F5: { a: 5, mr: 17, n: FN('Kombiinstrument', 'Комбинация приборов'), awake: 0.35, sleep: 0.003, t: 120 },
     F7: { a: 15, mr: 4.7, n: FN('Diagnosebuchse / 12-V-Dose', 'Разъём OBD / розетка 12 В'), awake: 0, sleep: 0, t: 0, ok: (v) => v.obd !== 'none' },
     F12: { a: 10, mr: 7.5, n: FN('Abblendlicht links', 'Ближний свет, левый') },

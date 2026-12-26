@@ -18,6 +18,7 @@
 
   /** Beschriftungen ohne Überdeckung setzen */
   function labels(items, w, h, sc = 1) {
+    if (K.quer?.matches) sc *= 1.2;
     const fs = 30 * sc, done = [], hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
     return items.sort((a, b) => a.y - b.y).map((q) => {
       const lw = q.n.length * fs * 0.54 + 22 * sc, lh = fs + 12 * sc; let best = null;

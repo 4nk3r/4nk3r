@@ -16,7 +16,7 @@ body.stadt footer{display:none}body.stadt{overflow:hidden}
 .lkb{background:none;border:0;padding:4px 0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}.quellen{columns:2 260px;padding-left:18px;font-size:14px}
 .wt{width:100%;border-collapse:collapse;font-size:15px}.wt th{text-align:left}.wt td,.wt th{padding:5px 10px 5px 0;border-bottom:1px solid var(--ln)}
 
-.fwk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:4px 18px;margin:10px 0}.fwk div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--ln);padding:3px 0;font-size:15px}.fwk dt{color:var(--mut)}.fwk dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.fwk{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:4px 18px;margin:10px 0}.fwk div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--ln);padding:3px 0;font-size:15px}.fwk dt{color:var(--mut)}.fwk .l{grid-column:1/-1}.fwk dd{margin:0;white-space:normal;font-size:16px;font-variant-numeric:tabular-nums;text-align:right}
 /* Fahrt ohne Seitenleiste: Menü und selten gebrauchte Knöpfe liegen in der Pause */
 body.fahrt{--rail:0px!important;--dock:0px!important}body.fahrt header{display:none}
 

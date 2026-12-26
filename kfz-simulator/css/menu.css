@@ -67,7 +67,7 @@ dialog .row .ib{min-width:58px;min-height:54px;border-radius:16px}dialog .row .i
 @media(max-width:820px) and (orientation:portrait),(max-width:560px){#nav .ib{flex:1 1 0;min-width:0;width:auto!important;max-width:58px}header .rl .ib{width:36px;min-width:36px}#lang .ib{width:36px;min-width:36px}}
 /* Karriere: Leiste oben, Inhalt links, Werkstatt rechts */
 .kg-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;padding-block:14px 10px;position:sticky;top:0;z-index:5;background:var(--bg);align-items:center}.kg-bar .kg-tabs{margin:0;padding:0;border:0}.kg-d{display:flex;gap:8px;align-items:center}.kg-d .ib{width:62px;height:56px;border-radius:16px}.kg-d .ib .ic{width:30px;height:30px}.kg-d .why{display:none}
-.kg-w{grid-template-columns:minmax(0,1fr) minmax(300px,38%);gap:32px;padding-top:6px}.kg-a{position:sticky;top:88px}.kg-s{max-width:none}.kg-w .kcs{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}.kgl.two{grid-template-columns:minmax(0,1fr)}
+.kg-w{grid-template-columns:minmax(0,1fr) minmax(300px,38%);gap:32px;padding-top:6px}.kg-a{position:sticky;top:88px}.kg-s{max-width:none}.kg-w .kcs{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.kgl.two{grid-template-columns:minmax(0,1fr)}
 .kc,.kg-n{border-radius:18px}.kc .ib,.kg-n .ib,.toolbox .ib,#jd .ib,.setup .ib{background:var(--bg)}.kc .ib:hover,.kg-n .ib:hover,.toolbox .ib:hover{background:light-dark(#dfe5ec,#22354c)}.kc .ib.or,.toolbox .ib.or,.kg-n .ib.or{background:var(--or)}.toolbox .ib.pri{background:var(--band);color:#fff}
 .x.ib{background:transparent}.jobs .job.ib{width:auto;height:150px;border-radius:22px;flex-direction:column;gap:8px;font-size:18px}.jobs .job.ib .ic{width:54px;height:54px;color:light-dark(#0b4c95,#9cc9ff)}.jobs:has(.job.ib){grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:14px}
 .film .ib .ic{fill:currentColor}
@@ -121,3 +121,5 @@ header #hlp[aria-pressed=true]{background:#ffffff1f!important;color:#fff!importa
 @media(min-height:481px) and (max-height:660px) and (orientation:landscape){.wort header .ib{min-height:38px!important;height:38px!important;padding:2px!important;gap:1px}.wort header .ib .ic{width:19px!important;height:19px!important}header .ib{min-height:38px;height:38px}}
 @media(max-height:380px) and (orientation:landscape){.wort header .ib{min-height:27px!important;height:27px!important}.wort header .ib .ic{width:14px!important;height:14px!important}.wort header .ib::after{font-size:8px!important}}
 @media(max-width:480px) and (orientation:portrait){.wort header #nav .ib::after{font-size:8.5px!important;letter-spacing:-.2px}}
+/* Orte ohne Reiter: Überschrift und Knöpfe in einer Zeile */
+.kg-bar:has(.kg-tabs[hidden]){position:static;background:none;padding-block:0;margin-top:-34px}

@@ -72,7 +72,7 @@
   };
   /** alle elektrischen Messstellen des Fahrzeugs */
   K.sitesFor = (c) => { const s = new Set(['bat', 'mass']); K.siteNodes('bat', c); for (const n of K.siteNodes.c) s.add(K.siteOf(n)[0]); return [...s].filter((q) => K.SITE[K.sceneOf(q, c.V)]); };
-  const tag = (x, y, s, side = 1) => { const z = G.innerWidth < 700 ? 1.5 : 1, w = (s.length * 13 + 20) * z, g = 26 * (z > 1 ? 1.2 : 1); return `<g class="tag" transform="translate(${Math.max(4, Math.min(W - w - 4, side > 0 ? x + g : x - g - w))} ${y - 17 * z})"><rect width="${w}" height="${34 * z}" rx="5"/><text x="${w / 2}" y="${24.5 * z}" style="font-size:${24 * z}px" text-anchor="middle">${s}</text></g>`; };
+  const tag = (x, y, s, side = 1) => { const z = G.innerWidth < 700 || K.quer?.matches ? 1.5 : 1, w = (s.length * 13 + 20) * z, g = 26 * (z > 1 ? 1.2 : 1); return `<g class="tag" transform="translate(${Math.max(4, Math.min(W - w - 4, side > 0 ? x + g : x - g - w))} ${y - 17 * z})"><rect width="${w}" height="${34 * z}" rx="5"/><text x="${w / 2}" y="${24.5 * z}" style="font-size:${24 * z}px" text-anchor="middle">${s}</text></g>`; };
   /** Bild mit Messpunkten. hook = Anschlussaufgabe eines nicht elektrischen Prüfmittels, aim = hervorgehobener Anker */
   K.drawSite = (s, c, { hook, aim, plan } = {}) => {
     const V = c.V, A = anchors(s, c); let h = pic(s, c);
