@@ -66,6 +66,8 @@ public class MainActivity extends Activity {
   static final int[] TASTEN = {KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_THUMBL, KeyEvent.KEYCODE_BUTTON_THUMBR, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT};
   InputManager.InputDeviceListener geraete; volatile int padId = -1; String padName = ""; final int[] achse = new int[6]; int tasten, hut; boolean geplant;
   static boolean pad(InputDevice d) { return d != null && !d.isVirtual() && (d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK)); }
+  static final int[] LT = {MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE}, RT = {MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS};
+  boolean hat(int... a) { InputDevice d = InputDevice.getDevice(padId); if (d != null) for (int x : a) if (d.getMotionRange(x, InputDevice.SOURCE_JOYSTICK) != null) return true; return false; }
   void js(String s) { if (web != null) web.evaluateJavascript(s, null); }
   void merke(InputEvent e) { if (e.getDeviceId() == padId) return; padId = e.getDeviceId(); InputDevice d = e.getDevice(); padName = d == null ? "" : d.getName(); java.util.Arrays.fill(achse, 0); tasten = hut = 0; }
   void sende() {
@@ -74,13 +76,13 @@ public class MainActivity extends Activity {
   }
   @Override public boolean dispatchKeyEvent(KeyEvent e) {
     if (full == null && pad(e.getDevice())) for (int i = 0; i < TASTEN.length; i++) if (TASTEN[i] == e.getKeyCode()) {
-      merke(e); if (e.getAction() == KeyEvent.ACTION_DOWN) tasten |= 1 << i; else if (e.getAction() == KeyEvent.ACTION_UP) tasten &= ~(1 << i); if (e.getRepeatCount() == 0) sende(); return true;
+      merke(e); if (i == 6 && hat(LT) || i == 7 && hat(RT)) return true; /* Trigger mit Achse: Die Taste käme schon bei leichtem Druck und gäbe Vollgas */ if (e.getAction() == KeyEvent.ACTION_DOWN) tasten |= 1 << i; else if (e.getAction() == KeyEvent.ACTION_UP) tasten &= ~(1 << i); if (e.getRepeatCount() == 0) sende(); return true;
     }
     return super.dispatchKeyEvent(e);
   }
   @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
     if (full != null || !e.isFromSource(InputDevice.SOURCE_JOYSTICK) || e.getAction() != MotionEvent.ACTION_MOVE) return super.dispatchGenericMotionEvent(e);
-    merke(e); float[] w = {e.getAxisValue(MotionEvent.AXIS_X), e.getAxisValue(MotionEvent.AXIS_Y), e.getAxisValue(MotionEvent.AXIS_Z), e.getAxisValue(MotionEvent.AXIS_RZ), Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS))};
+    merke(e); boolean z = hat(MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ); float[] w = {e.getAxisValue(MotionEvent.AXIS_X), e.getAxisValue(MotionEvent.AXIS_Y), e.getAxisValue(z ? MotionEvent.AXIS_Z : MotionEvent.AXIS_RX), e.getAxisValue(z ? MotionEvent.AXIS_RZ : MotionEvent.AXIS_RY), Math.max(e.getAxisValue(MotionEvent.AXIS_LTRIGGER), e.getAxisValue(MotionEvent.AXIS_BRAKE)), Math.max(e.getAxisValue(MotionEvent.AXIS_RTRIGGER), e.getAxisValue(MotionEvent.AXIS_GAS))};
     for (int i = 0; i < 6; i++) achse[i] = Math.round(w[i] * 1000); float hx = e.getAxisValue(MotionEvent.AXIS_HAT_X), hy = e.getAxisValue(MotionEvent.AXIS_HAT_Y); hut = (hy < -0.5f ? 1 << 12 : 0) | (hy > 0.5f ? 1 << 13 : 0) | (hx < -0.5f ? 1 << 14 : 0) | (hx > 0.5f ? 1 << 15 : 0); sende(); return true;
   }
   void loslassen() { java.util.Arrays.fill(achse, 0); tasten = hut = 0; if (padId >= 0) sende(); }

@@ -15,7 +15,7 @@
   }
   const PS = () => /054c|playstation|dualshock|dualsense|sony|^wireless controller/i.test(name), TX = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3'], TP = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3'], ta = (i) => (PS() ? TP : TX)[i];
   const flanke = (i) => S.b[i] && !alt[i], ende = (i) => !S.b[i] && alt[i];
-  function setze(v) { if (an === v) return; an = v; document.body.classList.toggle('pult', v); if (!v) { bearb = null; weg(); hinweisWeg(); } K.FahrPult?.hilfe(); }
+  function setze(v) { if (an === v) return; an = v; document.body.classList.toggle('pult', v); if (v) autoZ = ''; else { /* nichts Gehaltenes bleibt hängen, die Lenkung rechnet wieder für Tasten */ K.FahrPult?.ein(null); if (ged) loslassen(); if (zu) zauf(); bearb = null; weg(); hinweisWeg(); } K.FahrPult?.hilfe(); }
 
   /* ================= Rütteln ================= */
   function ruettel(stark, schwach, ms = 90) {
@@ -27,13 +27,13 @@
   const LEISTE = 'header,nav,#nav', WAHL = 'a[href],button,input,select,textarea,summary,[tabindex]', dlg = () => $('#dlg'), sicht = (e) => !!e && !e.hidden && e.getClientRects().length > 0;
   let ring = null, cur = null, sigA = '', rA = null, kA = '', bearb = null, ged = null; const letzt = new Map();
   const bereich = () => (dlg().open ? dlg() : sicht($('#st-kt')) ? $('#st-kt') : sicht($('#st-tr')) ? $('#st-tr') : document.body), schl = () => (dlg().open ? 'dlg' : location.hash);
-  const sig = (e) => `${e.tagName}|${e.id}|${JSON.stringify({ ...e.dataset })}|${e.getAttribute('href') || ''}|${e.id || Object.keys(e.dataset).length ? '' : (e.getAttribute('aria-label') || e.textContent || '').slice(0, 40)}`;
+  const sig = (e) => `${e.tagName}${e.classList.contains('gp') ? ' gp' : ''}|${e.id}|${JSON.stringify({ ...e.dataset })}|${e.getAttribute('href') || ''}|${e.id || Object.keys(e.dataset).length ? '' : (e.getAttribute('aria-label') || e.textContent || '').slice(0, 40)}`;
   const rollt = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (/auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 4 || /auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 4) return p; } return null; };
   /** Erreichbar: sichtbar und nicht von etwas anderem verdeckt. Was nur herausgerollt ist, zählt mit */
   function geht(e) {
     if (e.disabled || e.tabIndex < 0 || e.type === 'hidden' || e.closest('[inert],[aria-hidden=true]')) return false; const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) return false; const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.pointerEvents === 'none' && !e.closest('svg')) return false;
     const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return !e.classList.contains('gp') && !!(rollt(e) || document.documentElement.scrollHeight > innerHeight + 4 && getComputedStyle(e).position !== 'fixed');
-    const o = document.elementFromPoint(x, y); if (!o || o === e || e.contains(o) || o.contains(e) && !o.matches('body,main,html') || o.closest('label')?.contains(e)) return true; const p = rollt(e); if (p) { const q = p.getBoundingClientRect(); if (y < q.top || y > q.bottom || x < q.left || x > q.right) return true; }
+    const o = document.elementFromPoint(x, y); if (!o || o === e || e.classList.contains('gp') && o.closest('.gp') /* Punkte dürfen sich überdecken */ || e.contains(o) || o.contains(e) && !o.matches('body,main,html') || o.closest('label')?.contains(e)) return true; const p = rollt(e); if (p) { const q = p.getBoundingClientRect(); if (y < q.top || y > q.bottom || x < q.left || x > q.right) return true; }
     /* Knöpfe aus Text oder Schaltbildteile können in der Mitte leer sein */ return [[0.25, 0.5], [0.75, 0.5], [0.5, 0.2], [0.5, 0.8]].some(([a, b]) => { const q = document.elementFromPoint(r.left + r.width * a, r.top + r.height * b); return q && (q === e || e.contains(q)); });
   }
   const liste = () => $$(WAHL, bereich()).filter(geht);
@@ -49,10 +49,20 @@
     ring.style.transform = `translate(${Math.round(r.left - 5)}px,${Math.round(r.top - 5)}px)`; ring.style.width = Math.round(r.width + 10) + 'px'; ring.style.height = Math.round(r.height + 10) + 'px'; ring.hidden = zeig && spitze === 'zeiger';
   }
   const weg = () => { if (ring) ring.hidden = true; };
-  /** Nächstes Element in einer Richtung: Abstand in Fahrtrichtung, seitlicher Versatz zählt doppelt */
+  /** Nächstes Element in einer Richtung: Abstand in Fahrtrichtung, seitlicher Versatz zählt doppelt. R: Lage je Element */
+  function ziel(c, dx, dy, Q, R) {
+    const a = R.get(c), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let b = null, m = 1e9;
+    for (const e of Q) { if (e === c) continue; const r = R.get(e), x = r.left + r.width / 2, y = r.top + r.height / 2, vor = dx ? (x - ax) * dx : (y - ay) * dy; if (vor < 4) continue; const kante = dx ? (dx > 0 ? r.left - a.right : a.left - r.right) : dy > 0 ? r.top - a.bottom : a.top - r.bottom; if (kante < -Math.min(dx ? r.width : r.height, dx ? a.width : a.height) * 0.6) continue; const quer = dx ? Math.max(0, r.top - a.bottom, a.top - r.bottom) : Math.max(0, r.left - a.right, a.left - r.right), mitte = dx ? Math.abs(y - ay) : Math.abs(x - ax), w = Math.max(0, kante) + quer * 2.4 + mitte * 0.25 + vor * 0.05 + (r.leiste === a.leiste ? 0 : 420); if (w < m && !e.contains(c) && !c.contains(e)) { m = w; b = e; } }
+    return b;
+  }
+  const RI = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  /** Elemente, die von nirgends das nächste sind, hängen an ihrem nächsten Nachbarn, damit keines unerreichbar bleibt */
+  function waise(dx, dy, Q, R) {
+    if (Q.length > 170) return null; const da = new Set(); for (const e of Q) for (const [x, y] of RI) { const z = ziel(e, x, y, Q, R); if (z) da.add(z); } let b = null, m = 1e9; const mi = (e) => { const r = R.get(e); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    for (const o of Q) { if (o === cur || da.has(o)) continue; const [ox, oy] = mi(o); let n = null, d = 1e9; for (const e of da) { const [x, y] = mi(e), q = Math.hypot(x - ox, y - oy); if (q < d) { d = q; n = e; } } if (n !== cur || d >= m) continue; const [cx, cy] = mi(cur), h = Math.abs(ox - cx) > Math.abs(oy - cy); if (h ? dx === Math.sign(ox - cx) : dy === (Math.sign(oy - cy) || 1)) { m = d; b = o; } } return b;
+  }
   function schritt(dx, dy) {
-    if (bearb) return stelle(dx - dy); halte(); const Q = liste(); if (!Q.length) return; if (!cur) return waehle(start(Q)); const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let b = null, m = 1e9;
-    for (const e of Q) { if (e === cur || e.contains(cur) || cur.contains(e)) continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, vor = dx ? (x - ax) * dx : (y - ay) * dy, kante = dx ? (dx > 0 ? r.left - a.right : a.left - r.right) : dy > 0 ? r.top - a.bottom : a.top - r.bottom; if (vor < 4 || kante < -Math.min(dx ? r.width : r.height, dx ? a.width : a.height) * 0.6) continue; const quer = dx ? Math.max(0, r.top - a.bottom, a.top - r.bottom) : Math.max(0, r.left - a.right, a.left - r.right), mitte = dx ? Math.abs(y - ay) : Math.abs(x - ax), w = Math.max(0, kante) + quer * 2.4 + mitte * 0.25 + vor * 0.05 + (!e.closest(LEISTE) === !cur.closest(LEISTE) ? 0 : 420); if (w < m) { m = w; b = e; } }
+    if (bearb) return stelle(dx - dy); halte(); const Q = liste(); if (!Q.length) return; if (!cur) return waehle(start(Q)); if (!Q.includes(cur)) Q.push(cur); const R = new Map(Q.map((e) => { const r = e.getBoundingClientRect(); return [e, { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height, leiste: !!e.closest(LEISTE) }]; })); let b = waise(dx, dy, Q, R) || ziel(cur, dx, dy, Q, R);
     /* seitlich nichts mehr: weiter in Lesereihenfolge, so ist jedes Element erreichbar */ if (!b && dx) b = Q[Q.indexOf(cur) + dx];
     if (b) { waehle(b); K.sfx?.('tipp', { v: 0.12 }); } else roll(dx * 160, dy * 160);
   }
@@ -120,9 +130,13 @@
     if ((ruT -= dt) <= 0) { ruT = 0.09; const r = F.stoss(); if (r) ruettel(...r); }
   }
   function takt(t) {
-    raf = 0; dt = clamp((t - tl) / 1000, 0, 0.1); tl = t; S = lies(); if (!S) { K.FahrPult?.ein(null); setze(false); return; } raf = requestAnimationFrame(takt);
-    if (S.b.some(Boolean) || S.lt > 0.2 || S.rt > 0.2 || Math.abs(S.x) + Math.abs(S.y) + Math.abs(S.rx) + Math.abs(S.ry) > 0.35) setze(true); if (!an) { alt = S.b; return; }
-    const F = K.FahrPult; if (K.Lade?.an() || !N && !document.hasFocus()) { F?.ein(null); if (ged) loslassen(); weg(); alt = S.b; return; }
+    raf = 0; dt = clamp((t - tl) / 1000, 0, 0.1); tl = t; S = lies(); if (!S) return getrennt(); da = 1; raf = requestAnimationFrame(takt); try { bild(); } finally { alt = S.b; }
+  }
+  /** Meldung nur einmal, gleich ob das Ereignis oder das leere Bild zuerst kommt */
+  function getrennt() { if (!da) return; da = 0; const f = K.FahrPult, p = an && f?.faehrt() && !dlg().open; setze(false); if (p) f.aktion('pause'); app()?.say?.(L('Controller getrennt', 'Контроллер отключён')); }
+  function bild() {
+    if (S.b.some(Boolean) || S.lt > 0.2 || S.rt > 0.2 || Math.abs(S.x) + Math.abs(S.y) + Math.abs(S.rx) + Math.abs(S.ry) > 0.35) setze(true); if (!an) return;
+    const F = K.FahrPult; if (K.Lade?.an() || !N && !document.hasFocus()) { F?.ein(null); if (ged) loslassen(); weg(); return; }
     const r = K.Road, road = !dlg().open && r?.R && app()?.S?.view === 'road' && location.hash === '#auftrag', f = !dlg().open && !!F?.faehrt(); if (!f) F?.ein(null); let k = 'menue';
     if (f) { k = 'fahrt'; if (zeig) zeiger(false); fahrt(F); }
     else {
@@ -131,17 +145,17 @@
       if (zeig) { k = 'zeiger'; zlage(); zfahre(S.x, S.y); const d = spitze === 'zeiger' && (S.b[0] || !road && S.b[7]); if (d && !zu && (flanke(0) || flanke(7))) zab(); else if (!d && zu) zauf(); } if (location.hash === '#platz' && !zeig) k = 'platz';
       schritte(!zeig); if (spitze === 'fokus') halte(); if (spitze === 'fokus' || !zeig) { if (flanke(0) && !zu) druck(); if (ende(0) && ged) loslassen(); } if (flanke(1)) zurueck(); if (flanke(4)) reiter(-1); if (flanke(5)) reiter(1); if (flanke(3)) hinweis(k, 1); if (flanke(9)) { if (location.hash === '#stadt') { if (!dlg().open) F?.aktion('pause'); else dlg().close(); } else if (dlg().open) dlg().close(); else if (location.hash === '#menue') K.Menue.einstellungen(); else location.hash = '#menue'; } if (!road && !(zeig && S.b[7])) umsehen();
     }
-    if (k !== kont) { kont = k; hinweis(k); } alt = S.b;
+    if (k !== kont) { kont = k; hinweis(k); }
   }
-  let pult_ = 0; const los = () => { if (!raf) { tl = performance.now(); raf = requestAnimationFrame(takt); } };
+  let pult_ = 0, da = 0; const los = () => { if (!raf) { tl = performance.now(); raf = requestAnimationFrame(takt); } };
   const kurz = (n) => String(n).replace(/\s*\(.*\)\s*/g, ' ').trim().slice(0, 40) || 'Controller';
   addEventListener('gamepadconnected', (e) => { if (N) return; los(); name = e.gamepad.id; app()?.say?.(`${L('Controller verbunden', 'Контроллер подключён')}: ${kurz(name)}`); });
-  addEventListener('gamepaddisconnected', () => { if (!N && !pads().length) { const f = K.FahrPult; f?.ein(null); if (an && f?.faehrt() && !dlg().open) f.aktion('pause'); setze(false); app()?.say?.(L('Controller getrennt', 'Контроллер отключён')); } });
+  addEventListener('gamepaddisconnected', () => { if (!N && !pads().length) getrennt(); });
   /* Finger, Maus oder Tastatur übernehmen sofort wieder */ addEventListener('pointerdown', (e) => { if (e.isTrusted) { setze(false); if (zeig) zeiger(false); } }, true); addEventListener('keydown', (e) => { if (e.isTrusted && !bearb) setze(false); }, true);
   if (pads().length) los();
   K.Pult = {
     get an() { return an; }, ta: (i) => ta(i), ruettel, belegung, get da() { return N ? kurz(N.id) : pads().length ? kurz((pads().find((p) => p.index === idx) || pads()[0]).id) : ''; },
-    /** Android: Achsen in Tausendsteln [lx, ly, rx, ry, lt, rt], Tasten als Bits. null: getrennt */ nativ(a, bits, id) { const neu = !N; if (!a) { if (N) { N = null; K.FahrPult?.ein(null); if (an && K.FahrPult?.faehrt() && !dlg().open) K.FahrPult.aktion('pause'); setze(false); app()?.say?.(L('Controller getrennt', 'Контроллер отключён')); } return; } const b = Array.from({ length: 17 }, (_, i) => bits >> i & 1); b[6] = Math.max(b[6], a[4] / 1000); b[7] = Math.max(b[7], a[5] / 1000); N = { a: a.slice(0, 4).map((v) => v / 1000), b, id: id || 'Controller' }; if (neu) app()?.say?.(`${L('Controller verbunden', 'Контроллер подключён')}: ${kurz(N.id)}`); los(); },
+    /** Android: Achsen in Tausendsteln [lx, ly, rx, ry, lt, rt], Tasten als Bits. null: getrennt */ nativ(a, bits, id) { const neu = !N; if (!a) { if (N) { N = null; getrennt(); } return; } const b = Array.from({ length: 17 }, (_, i) => bits >> i & 1); b[6] = Math.max(b[6], a[4] / 1000); b[7] = Math.max(b[7], a[5] / 1000); N = { a: a.slice(0, 4).map((v) => v / 1000), b, id: id || 'Controller' }; if (neu) app()?.say?.(`${L('Controller verbunden', 'Контроллер подключён')}: ${kurz(N.id)}`); los(); },
     /** Für Prüfungen */ dbg: { liste, schritt, waehle, sig, get cur() { return cur; }, get zeig() { return zeig; } },
     /** Abschnitt in den Einstellungen */ felder() { const v = store.get('pultl', 'n'); return `<h3>${L('Controller', 'Контроллер')}</h3><p class="note">${this.da ? `${L('Verbunden', 'Подключён')}: ${this.da.replace(/[<>&]/g, '')}` : L('Nicht verbunden. Per USB oder Bluetooth koppeln und eine Taste drücken.', 'Не подключён. Соедините по USB или Bluetooth и нажмите любую кнопку.')}</p><div class="hm-e"><label class="pick">${L('Lenkung mit dem Knüppel', 'Руль на стике')}<select id="he-pl">${[['d', L('direkt', 'прямой')], ['n', L('normal', 'обычный')], ['r', L('ruhig um die Mitte', 'мягкий у центра')]].map(([w, n]) => `<option value="${w}" ${w === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div><label class="ck"><input type="checkbox" id="he-pv" ${store.get('pultv', true) ? 'checked' : ''}> ${L('Vibration', 'Вибрация')}</label><div class="row"><button type="button" id="he-pb">${L('Belegung anzeigen', 'Показать кнопки')}</button></div>`; },
     binde() { $('#he-pl').onchange = (e) => store.set('pultl', e.target.value); $('#he-pv').onchange = (e) => { store.set('pultv', e.target.checked); if (e.target.checked) ruettel(0.6, 0.6, 160); }; $('#he-pb').onclick = belegung; },
