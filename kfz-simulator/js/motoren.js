@@ -2,24 +2,34 @@
    Motorkoordinaten: Kurbelwelle entlang x, Riemenseite +x, Auslass -z, Einlass +z, Motormitte bei z 0,1. Der Raum (bucht) hat vorn -z.
    Längseinbau: raum() und einbau() rechnen zwischen beiden um. Die Abbildung spiegelt, damit der Auslass wie im Vorbild rechts liegt; sie ist ihre eigene Umkehrung. */
 import { THREE, V3, PI, mt, GUSS, ALU, STAHL, SCHW, KUNST, GUMMI, VERZ, LACK, msh, grp, kiste, zyl, dreh as dreh0, ext, rohr, falten, schlauch, mutter, backe, bucht, motor, lichtmaschine, scheibe, oelkappe, peilstab, unten } from './bauteile.js';
-const dreh = (L, m, a, n) => { let f = 0; for (let i = 0; i < L.length; i++) { const p = L[i], q = L[(i + 1) % L.length]; f += p[0] * q[1] - q[0] * p[1]; } return dreh0(f < 0 ? [...L].reverse() : L, m, a, n); }, an = (o, x, y, z) => { o.position.set(x, y, z); return o; }, ax = (L, m, n = 40) => dreh(L.map(([r, x]) => [r, -x]), m, 'x', n);
-const HEISS = () => mt('#7d5f4a', 0.75, 0.5), DUNKEL = () => mt('#08090a', 1, 0), GRAU = () => KUNST('#565b60', 0.55), rot = (g, x, y, z) => { g.rotation.set(x, y, z); return g; };
+export const dreh = (L, m, a, n) => { let f = 0; for (let i = 0; i < L.length; i++) { const p = L[i], q = L[(i + 1) % L.length]; f += p[0] * q[1] - q[0] * p[1]; } return dreh0(f < 0 ? [...L].reverse() : L, m, a, n); };
+export const an = (o, x, y, z) => { o.position.set(x, y, z); return o; };
+const ax = (L, m, n = 40) => dreh(L.map(([r, x]) => [r, -x]), m, 'x', n);
+export const rot = (g, x, y, z) => { g.rotation.set(x, y, z); return g; };
+const HEISS = () => mt('#7d5f4a', 0.75, 0.5), DUNKEL = () => mt('#08090a', 1, 0), GRAU = () => KUNST('#565b60', 0.55);
+
+import * as HM from './heckmotor.js';
+export { heckraum, frontwanne, sitzkasten, hubtisch, blickB, deckelB, stoessel, spinneB, riemenB, XB, KH } from './heckmotor.js';
+/** Lage der Zylinder einer Reihe */
+export const zylX = (b) => (b.typ === 'B' ? HM.XB : [...Array(b.n)].map((_, i) => -0.21 + i * 0.42 / (b.n - 1)));
+/** Blickrichtung aus Raumkoordinaten für Szenen, in denen der Motor feststeht */
+export const blick = (b, q) => (b.typ === 'B' ? HM.blickB(q) : q);
 
 /* ================= Bauform ================= */
-const QUER4 = ['golf4', 'octavia', 'urban', 'asti'], HECK = ['vwt3', 'compact'];
+const QUER4 = ['golf4', 'octavia', 'urban', 'asti'];
 /** typ R Reihe, VR, V. laengs Einbaulage. n sichtbare Zylinder je Reihe */
-export function bauart(V) { const typ = V.cyl >= 8 ? 'V' : V.bau === 'VR' || V.id === 'golf4' ? 'VR' : 'R', laengs = typ === 'V' || !HECK.includes(V.id) && (V.drive === 'rwd' || V.drive === 'awd' && !QUER4.includes(V.id)); return { typ, laengs, n: typ === 'V' ? 4 : Math.min(V.cyl, 6), dz: typ === 'V' ? 0.2 : 0.11, seite: V.ign === 'dist', /* Riemenebene */ xr: typ === 'V' ? 0.47 : 0.366, lima: typ === 'V' ? [0.375, 0.72, -0.01] : [0.27, 0.6, -0.07] }; }
+export function bauart(V) { if (V.bau === 'B') return { typ: 'B', laengs: true, heck: true, n: 2, dz: 0.1, seite: true, xr: HM.XRB, lima: HM.LIMAB }; const typ = V.cyl >= 8 ? 'V' : V.bau === 'VR' || V.id === 'golf4' ? 'VR' : 'R', laengs = typ === 'V' || !V.heck && (V.drive === 'rwd' || V.drive === 'awd' && !QUER4.includes(V.id)); return { typ, laengs, heck: !!V.heck, n: typ === 'V' ? 4 : Math.min(V.cyl, 6), dz: typ === 'V' ? 0.2 : 0.11, seite: V.ign === 'dist', /* Riemenebene */ xr: typ === 'V' ? 0.47 : 0.366, lima: typ === 'V' ? [0.375, 0.72, -0.01] : [0.27, 0.6, -0.07] }; }
 const DX = 0.1, abb = (b) => new THREE.Matrix4().set(0, 0, -1, DX, 0, 1, 0, 0, -1, 0, 0, b.dz, 0, 0, 0, 1), abb2 = (b) => new THREE.Matrix4().set(0, 0, -1, b.dz, 0, 1, 0, 0, -1, 0, 0, DX, 0, 0, 0, 1);
-const setze = (g, M) => { g.matrixAutoUpdate = false; g.matrix.copy(M); g.matrixWorldNeedsUpdate = true; return g; };
+export const setze = (g, M) => { g.matrixAutoUpdate = false; g.matrix.copy(M); g.matrixWorldNeedsUpdate = true; return g; };
 /** Längseinbau: Der Ausgleichsbehälter sitzt weiter vorn, sonst verdeckt er den Motor */
 const TANKZ = -0.33;
 /** Raum um einen Motor herum, der in Motorkoordinaten steht */
-export function raum(b, farbe, o = {}) { return b.laengs ? setze(grp(bucht(farbe, { ...o, ohneFront: 0, ohneKuehler: o.ohneKuehler && o.ohneFront, ohneSchild: 1, tank: TANKZ, frei: o.ohneFront ? 2 : 1 })), abb2(b)) : bucht(farbe, o); }
+export function raum(b, farbe, o = {}) { if (b.heck) { const r = HM.heckraum(farbe, { ...o, bus: b.typ === 'B' }); return b.typ === 'B' ? setze(grp(r), HM.inMotor()) : r; } return b.laengs ? setze(grp(bucht(farbe, { ...o, ohneFront: 0, ohneKuehler: o.ohneKuehler && o.ohneFront, ohneSchild: 1, tank: TANKZ, frei: o.ohneFront ? 2 : 1 })), abb2(b)) : bucht(farbe, o); }
 /** Gruppe für den Ausgleichsbehälter in Raumkoordinaten, während der Motor in Motorkoordinaten steht */
-export const raumgruppe = (b) => (b.laengs ? setze(new THREE.Group(), abb2(b).multiply(new THREE.Matrix4().makeTranslation(0, 0, TANKZ))) : new THREE.Group());
+export const raumgruppe = (b) => (b.typ === 'B' ? setze(new THREE.Group(), HM.inMotor()) : b.laengs ? setze(new THREE.Group(), abb2(b).multiply(new THREE.Matrix4().makeTranslation(0, 0, TANKZ))) : new THREE.Group());
 /** Gruppe in Motorkoordinaten, während der Raum feststeht */
 /* gedreht: Einlass links im Bild, wenn rechts der Luftfilterkasten sitzt */
-export const motorgruppe = (b, x = 0, z = 0, dz = 0, gedreht = 0) => { const g = new THREE.Group(); if (!b.laengs) return an(g, x, 0, z); const M = gedreht ? new THREE.Matrix4().set(0, 0, 1, -DX, 0, 1, 0, 0, -1, 0, 0, b.dz, 0, 0, 0, 1) : abb(b); M.elements[14] += dz; return setze(g, M); };
+export const motorgruppe = (b, x = 0, z = 0, dz = 0, gedreht = 0) => { const g = new THREE.Group(); if (!b.laengs) return an(g, x, 0, z); if (b.typ === 'B') return setze(g, HM.inRaum(x, dz)); const M = gedreht ? new THREE.Matrix4().set(0, 0, 1, -DX, 0, 1, 0, 0, -1, 0, 0, b.dz, 0, 0, 0, 1) : abb(b); M.elements[14] += dz; return setze(g, M); };
 
 /* ================= Anbauteile ================= */
 /** Kette aus Krümmerrohren, Köpfe bei z -0,13 (Motormitte 0) */
@@ -63,7 +73,7 @@ export function riemenV() { const b = rohr([[0, 0.345, 0], [0, 0.4, -0.072], [0,
 /* ================= Aggregat ================= */
 /** Motor des Fahrzeugs V in Motorkoordinaten, Mitte bei z o.z (0,1). o wie motor(), dazu ohne: Namen weggelassener Anbauteile (zuend, inj, gemisch, haube, kr, turbo, hdp) */
 export function aggregat(V, o = {}) {
-  const b = bauart(V); if (b.typ === 'V') return vmotor(V, o); const Z = new Set(o.ohne || []), g = grp(), n = b.n, X = [...Array(n)].map((_, i) => -0.21 + i * 0.42 / (n - 1)), kopf = !o.ohneKopf, saug = !o.ohneSaug, mitDuesen = V.inj === 'cyl' && !V.hp;
+  const b = bauart(V); if (b.typ === 'V') return vmotor(V, o); if (b.typ === 'B') return HM.boxer(V, o); if (b.heck && !o.ohneSchlauch) { /* Heckmotor quer: Kühlmittel läuft nach vorn */ const m = aggregat(V, { ...o, ohneSchlauch: 1 }); m.add(schlauch([[-0.24, 0.66, -0.165], [-0.28, 0.68, -0.21], [-0.38, 0.68, -0.15], [-0.42, 0.6, 0.1], [-0.42, 0.45, 0.45]], 0.02)); return m; } const Z = new Set(o.ohne || []), g = grp(), n = b.n, X = [...Array(n)].map((_, i) => -0.21 + i * 0.42 / (n - 1)), kopf = !o.ohneKopf, saug = !o.ohneSaug, mitDuesen = V.inj === 'cyl' && !V.hp;
   g.add(motor(0, 0, { ...o, n, laengs: b.laengs, ohneDuesen: !mitDuesen, z: undefined })); const vr = (i) => (b.typ === 'VR' ? (i % 2 ? 0.035 : -0.035) : 0);
   if (kopf && !Z.has('zuend') && o.deckel !== 0) { if (V.ign === 'cop') g.add(...X.map((x, i) => spule(x, vr(i))), falten([[-0.3, 0.8, -0.085], [0, 0.828, -0.09], [0.26, 0.82, -0.085]], 0.0085, KUNST('#141516', 0.7), 190, 0.1)); else if (V.ign === 'dist') { g.add(an(verteiler(n), -0.32, 0.69, 0)); kerzen(X, g); kabel(X, g); } }
   if (kopf && V.fuel === 'diesel' && !Z.has('inj')) g.add(rail(X)); if (kopf && V.hp && V.fuel !== 'diesel' && !Z.has('hdp') && !Z.has('inj')) g.add(hdpumpe(), rail(X, 1));
@@ -74,14 +84,15 @@ export function aggregat(V, o = {}) {
 
 /* ================= Bezugspunkte je Bauform ================= */
 /** Bank der Auslassseite: Gruppe, in der die Koordinaten des Reihenmotors gelten */
-export const bankgruppe = (b) => { const g = new THREE.Group(); if (b.typ !== 'V') return g; return setze(g, new THREE.Matrix4().makeTranslation(0, KW, 0.1).multiply(new THREE.Matrix4().makeRotationX(-KIPP)).multiply(new THREE.Matrix4().makeTranslation(0, -KW, -0.1))); };
+export const bankgruppe = (b) => { const g = new THREE.Group(); if (b.typ === 'B') return HM.bankgruppeB(); if (b.typ !== 'V') return g; return setze(g, new THREE.Matrix4().makeTranslation(0, KW, 0.1).multiply(new THREE.Matrix4().makeRotationX(-KIPP)).multiply(new THREE.Matrix4().makeTranslation(0, -KW, -0.1))); };
 /** Gruppe, die den örtlichen Punkt lok (Achse -z nach außen) auf wo setzt, Achse nach +x */
 export const anker = (wo, lok) => setze(new THREE.Group(), new THREE.Matrix4().makeTranslation(...wo).multiply(new THREE.Matrix4().makeRotationY(-PI / 2)).multiply(new THREE.Matrix4().makeTranslation(-lok[0], -lok[1], -lok[2])));
 /** Öldeckel und Messstab: [Gruppe für den Deckel, Lage, Versatz des Stabs] */
-export const oelstellen = (b) => ({ g: bankgruppe(b), kappe: [0.16, b.typ === 'V' ? 0.812 : 0.808, 0.1], stab: b.typ === 'V' ? [-0.13, 0, 0.12] : [0, 0, 0] });
+export const oelstellen = (b) => (b.typ === 'B' ? { g: new THREE.Group(), kappe: [0.28, 0.802, 0.21], stab: [0.44, 0, 0.09] } : { g: bankgruppe(b), kappe: [0.16, b.typ === 'V' ? 0.812 : 0.808, 0.1], stab: b.typ === 'V' ? [-0.13, 0, 0.12] : [0, 0, 0] });
 export function oelteile(b) { const s = oelstellen(b), k = oelkappe(), st = grp(...peilstab()); k.position.set(...s.kappe); s.g.add(k); st.position.set(...s.stab); return [s.g, st]; }
 /** Unterseite: bei Längseinbau Karosserie gedreht, Getriebe nach hinten, Gelenkwelle */
 export function unterseite(b, V) {
+  if (b.typ === 'B') return HM.unterseiteB();
   if (!b.laengs) return unten(); const g = grp(setze(grp(unten({ nurRaum: 1, ohneWellen: V.drive === 'rwd' })), abb2({ dz: 0.05 }))), al = ALU(), H = mt('#857b70', 0.5, 0.75);
   g.add(kiste(0.6, 0.17, 0.32, GUSS(), 0, 0.15, 0, 0.02), an(rot(dreh([[0.17, 0], [0.16, 0.08], [0.11, 0.2], [0.09, 0.3], [0, 0.3]], al, 'x', 36), 0, PI, 0), -0.31, 0.14, 0), kiste(0.4, 0.17, 0.17, al, -0.72, 0.14, 0, 0.03), zyl(0.035, 0.035, 0.7, mt('#22262a', 0.45, 0.4), -1.28, 0.14, 0, 'x'), rohr([[-0.33, 0.22, -0.2], [-0.4, 0.11, -0.24], [-0.55, 0.03, -0.22], [-0.9, 0.02, -0.19], [-1.5, 0.04, -0.17]], 0.026, H)); for (let i = 0; i < 5; i++) g.add(kiste(0.006, 0.176, 0.176, al, -0.56 - i * 0.075, 0.14, 0, 0.002)); if (b.typ === 'V') g.add(rohr([[-0.33, 0.22, 0.2], [-0.4, 0.11, 0.24], [-0.55, 0.03, 0.22], [-0.9, 0.02, 0.19], [-1.5, 0.04, 0.17]], 0.026, H)); return backe(g);
 }
