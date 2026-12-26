@@ -32,5 +32,5 @@ export class Garage {
   /** Raum an die Fahrzeuglänge anpassen, z0 Mitte des Wagens */
   passe(l, z0 = 0) { const q = Math.max(1, (l + 1.5) / T); this.g.scale.set(1, 1, q); this.g.position.z = z0; this.q = q; }
   /** Wände ausblenden, hinter denen die Kamera steht */
-  sicht(c) { for (const { q, n } of this.waende) { const x = q.position.x, z = q.position.z * (this.q || 1) + this.g.position.z; q.visible = (c.x - x) * n[0] + (c.z - z) * n[1] > 0.02; } this.decke.visible = c.y < H - 0.05; }
+  sicht(c) { for (const { q, n } of this.waende) { const x = q.position.x, z = q.position.z * (this.q || 1) + this.g.position.z; q.visible = (c.x - x) * n[0] + (c.z - z) * n[1] > 0.02; } this.decke.visible = c.y < H - 0.55; }
 }

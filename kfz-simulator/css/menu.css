@@ -123,3 +123,5 @@ header #hlp[aria-pressed=true]{background:#ffffff1f!important;color:#fff!importa
 @media(max-width:480px) and (orientation:portrait){.wort header #nav .ib::after{font-size:8.5px!important;letter-spacing:-.2px}}
 /* Orte ohne Reiter: Überschrift und Knöpfe in einer Zeile */
 .kg-bar:has(.kg-tabs[hidden]){position:static;background:none;padding-block:0;margin-top:-34px}
+/* lange Beschriftungen in schmalen Karten umbrechen */
+.kc .row .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere;hyphens:auto;line-height:1.2}
