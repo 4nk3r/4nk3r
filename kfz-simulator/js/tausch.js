@@ -31,12 +31,12 @@
     rad: (nm) => ({ id: 'radan', muss: t('Das Rad fehlt noch.', 'Колесо ещё не стоит.'), ton: 'ratsche4', n: t(`Rad montieren, über Kreuz ${nm} Nm`, `Поставить колесо, крест-накрест ${nm} Нм`), m: t('Rad sitzt, Wagen steht auf dem Boden.', 'Колесо на месте, машина на полу.') }) };
 
   /** Aus der Beschreibung o = { teile, vor, nach, rest, fluid } die Regeln für Platz machen */
-  function werk(P, V, o) {
+  function werk(P, V, o, hinter = {}) {
     const TE = o.teile, id2 = Object.fromEntries(TE.map((p) => [p.id, p])), VO = o.vor || [], NA = o.nach || [], x = () => P.z.x, liste = (L, k) => L.map((i) => id2[i].n[k]).filter((n, i, A) => A.indexOf(n) === i).slice(0, 3).join(', '), HAUPT = TE.filter((p) => p.neu).map((p) => p.id);
     const frueh = (id) => { for (const v of VO) { if (v.zu || x()[v.id] || v.id === 'minus' && P.f.bat || v.auf && !v.auf.includes(id)) continue; P.fehl(v.id, v.st, v.f, v.folge); } };
     const zu = (id) => { for (const v of VO) if (v.zu && !x()[v.id] && (!v.auf || v.auf.includes(id))) return { ok: 0, m: v.zu, bad: 1 }; return null; };
     const davor = (p) => { const e = zu(p.id); if (e) return e; const L = (p.unter || []).filter((i) => P.z.T[i].da); return L.length ? nein(`Davor muss noch ab: ${liste(L, 'de')}.`, `Сначала снимите: ${klein(liste(L, 'ru'))}.`) : null; };
-    const fehlt = (p) => { const L = TE.filter((q) => q.unter?.includes(p.id) && !P.z.T[q.id].da && q.pflicht !== 0).map((q) => q.id); if (L.length) return nein(`Zuerst einsetzen: ${liste(L, 'de')}.`, `Сначала установите: ${klein(liste(L, 'ru'))}.`); return p.braucht?.(P) || null; };
+    const fehlt = (p) => { const L = TE.filter((q) => q.unter?.includes(p.id) && !P.z.T[q.id].da && q.pflicht !== 0).map((q) => q.id); if (L.length) return nein(`Zuerst einsetzen: ${liste(L, 'de')}.`, `Сначала установите: ${klein(liste(L, 'ru'))}.`); const O = TE.filter((q) => q.art === 'S' && hinter[q.id]?.includes(p.id) && P.z.T[q.id].da && !P.fest(q.id)).map((q) => q.id); /* zudecken erst, wenn das Dahinterliegende fest ist */ if (O.length) return nein(`Erst mit Moment anziehen: ${liste(O, 'de')}.`, `Сначала затяните с моментом: ${klein(liste(O, 'ru'))}.`); return p.braucht?.(P) || null; };
     const einbau = (p) => { if (p.neu) P.s(p.id).neu = 1; for (const m of p.mit || []) if (!x()[m.x]) P.fehl(m.x, m.st, m.f, m.folge); for (const f of TE) if (f.art === 'F' && f.an === p.id && !fertigF(f)) P.fehl(f.id, f.st || 1, f.f, f.folge); }, fertigF = (f) => (x()[f.id] || 0) >= f.stufen.length;
     const hand = (p) => (w, s, v) => {
       const m = (p.mit || []).find((q) => q.w === w); if (m) { if (s.da && !(p.neu && s.neu)) return nein('Dafür muss das Teil draußen sein.', 'Для этого деталь должна быть снята.'); if (s.da) return nein('Das Teil sitzt schon.', 'Деталь уже стоит.'); x()[m.x] = 1; return ok(m.m[0], m.m[1], m.ton || 'tipp'); }
@@ -138,7 +138,7 @@
     haldex: () => ({ vor: [{ id: 'oelab', ton: 'gluckern', n: t('Kupplungsöl ablassen', 'Слить масло муфты'), m: t('0,7 l aufgefangen.', 'Слито 0,7 л.'), auf: ['xb0', 'xb1'], st: 1, f: t('Öl nicht abgelassen: Es läuft über die Hände', 'Масло не слито: льётся на руки') }], teile: [STK(), ...reihe('xb', 2, (id, i) => S(id, `Pumpenschraube ${i + 1}`, `Болт насоса ${i + 1}`, 6, ['stecker'], { gr: t('Pumpenschrauben', 'Болты насоса') })), N('pumpe', 'Kupplungspumpe', 'Насос муфты', ['stecker', 'xb0', 'xb1'], { mit: [RING()] }), F('sieb', 'Ölsieb', 'Масляная сетка', { k: t('Ölsieb reinigen', 'Очистить сетку'), w: 'spray', m: ['Sieb frei von Abrieb.', 'Сетка чистая.'], nach: ['pumpe'], an: 'pumpe', st: 2, f: t('Verstopftes Sieb nicht gereinigt', 'Забитая сетка не очищена') })],
       nach: [{ id: 'oelzu', ton: 'gluckern', n: t('Vorgeschriebenes Öl bis zur Kontrollbohrung', 'Залить нужное масло до отверстия'), m: t('Es läuft aus der Kontrollbohrung.', 'Масло пошло из контрольного отверстия.'), st: 3, f: t('Kupplung ohne Öl übergeben', 'Муфта отдана без масла'), folge: t('Die neue Pumpe lief trocken.', 'Новый насос работал всухую.') }, adap('kode', 'Entlüftung der Kupplung starten', 'Запустить прокачку муфты', t('Kupplung nicht entlüftet', 'Муфта не прокачана'))] }),
   };
-  for (const [k, f] of Object.entries(R)) BAU[k] = (P, V) => { const B = werk(P, V, f(P, V)); for (const p of B.teile) if (HINTER[k]?.[p.id]) p.hinter = HINTER[k][p.id]; return B; };
+  for (const [k, f] of Object.entries(R)) BAU[k] = (P, V) => { const B = werk(P, V, f(P, V), HINTER[k]); for (const p of B.teile) if (HINTER[k]?.[p.id]) p.hinter = HINTER[k][p.id]; return B; };
 
   /* Radbremszylinder: Trommelbremse wie in instand.js, dazu Zylinder und Leitung */
   BAU.rbz = (P, V) => {

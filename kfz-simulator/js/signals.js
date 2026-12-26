@@ -11,7 +11,7 @@
   function ckp(c, t) { // 60−2 Zähne, induktiv: Amplitude proportional zur Drehzahl
     if (c.rpm < 20 || c.P.ckpR > 3000) return 0;
     const a = ang(c, t) % 360, tooth = a / 6, A = 0.0036 * c.rpm * c.P.ckpGap; let y = Math.sin(TAU * tooth);
-    if (tooth >= 58) y = tooth < 58.4 ? y * 0.6 : tooth > 59.6 ? y * 0.6 : 0; if (tooth < 1) y *= 1.35;
+    if (tooth >= 58) y = tooth > 59.6 ? y * 0.6 : 0; /* zwei fehlende Zähne */ if (tooth < 1) y *= 1.35;
     return Math.min(A, 22) * y;
   }
   const cmpHigh = (a) => (a < 90 || (a >= 180 && a < 225) || (a >= 360 && a < 495) || (a >= 585 && a < 675));

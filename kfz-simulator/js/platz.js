@@ -4,7 +4,7 @@ import * as THREE from './lib/three.module.min.js'; import { Garage } from './ra
 import { fremd } from './fremd3d.js'; import { hd, lack } from './auto3d.js'; import './modelle.js';
 import { mt, GUSS, ALU, STAHL, NEU, ROST, SCHW, KUNST, GUMMI, VERZ, LACK, GLAS, RIBE, schild, msh, grp, dreher, kiste, zyl, dreh, ext, rohr, falten, schlauch, sechs, mutter, backe, bucht, motor, achse, unten, oelkappe, peilstab, wuv, kante } from './bauteile.js'; import { szenen } from './werkbau.js'; import { tauschszenen } from './tauschbau.js';
 const K = globalThis.KFZ, { T, L, $, $$, fmt, store } = K, PI = Math.PI, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), V3 = THREE.Vector3, eu = (x) => Math.round(x).toLocaleString('de-DE') + ' €', esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const heim = (q = A?.q) => (q?.art === 'diag' ? '#auftrag' : kar() ? '#karriere' : q?.art === 'fahrt' ? '#stadt' : '#menue');
+const heim = (q = A?.q) => (q?.zur ? '#' + q.zur : q?.art === 'diag' ? '#auftrag' : kar() ? '#karriere' : q?.art === 'fahrt' ? '#stadt' : '#menue');
 let app = null, W = null, A = null, raf = 0, last = 0; /* A laufende Arbeit: { q Quelle, P Platz, V, w Werkzeug, o Auftrag } */
 const kar = () => K.Werk?.k || null, ton = (n, o) => { if (!n) return; const m = { schlagschrauber: ['ratsche4', { rate: 1.7 }], schrauben: ['ratsche', { v: 0.6, rate: 1.2 }], motor: ['dreh', { len: 1 }], brake: ['bremse', { v: 0.5, len: 0.5 }], stecker_an: ['stecker_an'], dreh: ['dreh', { len: 0.6, rate: 1.5 }], luefter: ['luefter', { len: 0.8 }], buehne: ['buehne', { v: 0.7 }] }[n] || [n]; K.sfx?.(m[0], { ...m[1], ...o }); };
 

@@ -25,7 +25,7 @@ const SCOPE = { engStrap: ['start', ['ENG'], 0.5], genReg: ['lauf', ['BAT+'], 0.
 function zeige(f, v, t, Z) {
   if (t === 'scope') { const [z, P, win] = SCOPE[f], c = Z[z] = Z[z] || zustand([f], v, z); if (f.startsWith('abs')) c.wheel = 30; for (const p of P) { const q = K.clamps(c.V).find((x) => x.id === p); if (N.kurve(c, q ? (s) => q.f(c, s) : (s) => K.nodeU(c, p, s) - K.nodeU(c, 'BAT-', s), win)) return [z, p, win].join(' '); } return ''; }
   for (const z of ZU) { const c = Z[z] = Z[z] || zustand([f], v, z), P = paare(c);
-    if (t === 'dmm') { const h = N.gesund(c, (q) => q.net), u = P.find(([a, b]) => N.volt(c.net.v(a) - c.net.v(b), h.v(a) - h.v(b), N.fein(a, b))); if (u) { assert.ok(N.dmm(c, 'vdc', ...u)); return [z, 'vdc', ...u].join(' '); } for (const m of ['ohm', 'vac']) { if (m === 'vac' && !/^(abs|ckp|hall|can)/.test(f) || m === 'ohm' && z !== 'aus') continue; const q = P.find(([a, b]) => ab(a) === ab(b) && N.dmm(c, m, a, b)); if (q) return [z, m, ...q].join(' '); } }
+    if (t === 'dmm') { const h = N.gesund(c, (q) => q.net), u = P.find(([a, b]) => N.volt(c.net.v(a) - c.net.v(b), h.v(a) - h.v(b), N.fein(a, b)) || c.running && /MAF:3|ECU:maf/.test(a + b) && N.dmm(c, 'vdc', a, b)); if (u) { assert.ok(N.dmm(c, 'vdc', ...u)); return [z, 'vdc', ...u].join(' '); } for (const m of ['ohm', 'vac']) { if (m === 'vac' && !/^(abs|ckp|hall|can)/.test(f) || m === 'ohm' && z !== 'aus') continue; const q = P.find(([a, b]) => ab(a) === ab(b) && N.dmm(c, m, a, b)); if (q) return [z, m, ...q].join(' '); } }
     else if (t === 'clamp') { const q = ['bat', 'genCable', 'FP', 'F18', 'HX', ...Object.keys(K.Car.FUSES)].find((x) => N.zange(c, x, true)); if (q) return z + ' ' + q; }
   }
   return '';
