@@ -67,5 +67,7 @@
  .kg-h dl{gap:13px}.kg-h .wrap{column-gap:14px}.kg-t p{font-size:12px}.kg-n .im{min-height:36px;padding:4px 10px}.kg-n .row{gap:4px}
  .mk-s{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.mk-f label{margin-left:auto}.bench.ev #ev-s text{font-size:17px}.kg-t p{font-size:11.5px}.kg-h dt{font-size:10.5px}
  /* Auftragswahl: mehr Symbole je Zeile, kompakte Karte */
- #jd h2{font-size:18px;margin:4px 0 5px}#jd p{font-size:13px;line-height:1.35}#jd>.ic,#jd .ic:first-child{max-width:34px;max-height:34px}.wort .jx{margin-bottom:29px}.jt9 .jx{width:66px;height:66px}.jt9 .jx .ic{width:28px;height:28px;margin-bottom:7px}.jt9 .jx .lv{bottom:9px}
+ #jd h2{font-size:18px;margin:4px 0 5px}#jd p{font-size:13px;line-height:1.35}#jd>.ic,#jd .ic:first-child{max-width:34px;max-height:34px}.wort .jx{margin-bottom:29px}.jt9 .jx{width:66px;height:66px}.wort .jt9 .jx::after{width:84px;font-size:11px}.jt9 .jx .ic{width:28px;height:28px;margin-bottom:7px}.jt9 .jx .lv{bottom:9px}
 }
+/* Schmale Telefone: Reiter schieben sich, statt unter „Tag beenden" zu geraten */
+@media(max-height:520px) and (max-width:830px){.kg-bar .kg-tabs,.wort .kg-bar .kg-tabs{flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kg-bar .kg-tabs .ib,.kg-d{flex:none}.kg-d .im{font-size:0;gap:0;padding:4px 11px}}
