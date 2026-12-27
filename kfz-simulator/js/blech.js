@@ -56,13 +56,15 @@
   /** Eindrücktiefe eines Schadens in m am Punkt; d zeigt ins Fahrzeug */
   function tiefe(D, x, y, z) { const a = x - D.x, b = y - D.y, c = z - D.z, s = a * D.dx + c * D.dz, px = a - D.dx * s, pz = c - D.dz * s, r2 = (px * px + b * b * 1.2 + pz * pz) / (D.r * D.r); if (r2 >= 1) return 0; const w = (1 - r2) * (1 - r2), h = 1 - clamp(s / (3 * D.t + 0.35), 0, 1); return D.t * w * h * (1 + Math.min(1, 0.25 + D.t * 9) * 0.75 * (falten(x, y, z, D.s) - 0.62)); }
   /** Summe aller Schäden, die im Bauteil i noch nicht behoben sind */
-  const feld = (B, x, y, z, i) => { let f = 0; for (const D of B.D) if (!(D.o || []).includes(i)) f += tiefe(D, x, y, z); return Math.min(0.3, f); };
+  /** Anteil der Tiefe, der nach teilweisem Ausbeulen im Bauteil i geblieben ist. D.k[i] zählt Sechzehntel, die schon heraus sind; blech3d.js rechnet im Shader gleich */
+  const rueck = (D, i) => 1 - (D.k?.[i] || 0) / 16;
+  const feld = (B, x, y, z, i) => { let f = 0; for (const D of B.D) if (!(D.o || []).includes(i)) f += tiefe(D, x, y, z) * rueck(D, i); return Math.min(0.3, f); };
   const neu = (f = null) => ({ v: 1, f, D: [], Z: {} });
   /** Stoß: Ort und Richtung im Fahrzeug, v Aufprallgeschwindigkeit in m/s. Liefert den eingetragenen Schaden oder null */
   function stoss(B, o, id) {
     const p = profil(id); if (!p || !(o.v > 1.3)) return null; const l = Math.hypot(o.dx, o.dz) || 1, tt = clamp(0.0075 * Math.pow(o.v - 0.7, 1.5), 0.004, 0.26), D = { x: clamp(o.x, -p.B / 2, p.B / 2), y: o.y ?? 0.56, z: clamp(o.z, p.v, p.e), dx: o.dx / l, dz: o.dz / l, t: tt, r: clamp(0.17 + 0.04 * o.v, 0.18, 0.75), s: Math.round((o.s ?? fr(o.x * 7.3 + o.z * 3.1 + o.v)) * 100) / 10 };
     for (const k of ['x', 'y', 'z', 'dx', 'dz', 't', 'r']) D[k] = Math.round(D[k] * 1e4) / 1e4;
-    const n = B.D.find((q) => Math.hypot(q.x - D.x, q.z - D.z, q.y - D.y) < 0.16 && q.dx * D.dx + q.dz * D.dz > 0.7 && !(q.o || []).length); if (n) { n.t = Math.min(0.28, Math.round(Math.hypot(n.t, D.t) * 1e4) / 1e4); n.r = Math.max(n.r, D.r); } else { if (B.D.length >= 12) { const k = B.D.reduce((a, q, i) => q.t < B.D[a].t ? i : a, 0); B.D.splice(k, 1); } B.D.push(D); } return n || D;
+    const n = B.D.find((q) => Math.hypot(q.x - D.x, q.z - D.z, q.y - D.y) < 0.16 && q.dx * D.dx + q.dz * D.dz > 0.7 && !(q.o || []).length && !q.k); if (n) { n.t = Math.min(0.28, Math.round(Math.hypot(n.t, D.t) * 1e4) / 1e4); n.r = Math.max(n.r, D.r); } else { if (B.D.length >= 12) { const k = B.D.reduce((a, q, i) => q.t < B.D[a].t ? i : a, 0); B.D.splice(k, 1); } B.D.push(D); } return n || D;
   }
   /** Schadenbild je Bauteil: t größte Tiefe in mm, a betroffener Anteil, art: kratzer, delle, kaputt */
   function bild(B, id) {
@@ -83,8 +85,17 @@
   }
   /** Gesamtschaden mit Einordnung nach der 130-Prozent-Grenze (BGH, § 249 BGB) */
   function gutachten(B, id, satz) { const L = bild(B, id).map((s) => ({ ...s, ...kalk(id, s, satz) })), sum = Math.round(L.reduce((a, s) => a + (s.rat === 'rep' ? s.rep : s.ers), 0)), w = wert(id), q = sum * 1.19 / w; return { L, sum, wert: w, q, stufe: !L.length ? 'ok' : q <= 1 ? 'rep' : q <= 1.3 ? 'grenze' : 'total', lack: Object.values(B.Z).filter((x) => x.st && x.st !== 'lack').length }; }
+  /** Abzug bis a voll, darüber immer schwächer bis höchstens b: So hebt auch bei einem Wrack jede Reparatur den Preis */
+  const sanft = (m, a, b, w = b) => (m <= a ? m : a + (b - a) * (m - a) / (m - a + w));
   /** Minderung des Verkaufswerts durch sichtbare Schäden und schlechte Lackarbeit */
-  const minder = (B, id) => { if (!B) return 0; const g = gutachten(B, id, 78); let m = g.sum * 0.95; for (const x of Object.values(B.Z)) m += x.st && x.st !== 'lack' ? 170 : x.st === 'lack' ? Math.max(0, 80 - (x.q ?? 80)) * wert(id) * 0.00022 : 0; return Math.round(Math.min(wert(id) * 0.75, m)); };
+  const OFFEN = { blank: 120, ktl: 120, grund: 90, basis: 60 };
+  const minder = (B, id) => Math.round(sanft(verlust(B, id), wert(id) * 0.75, wert(id)));
+  /** dasselbe ohne Obergrenze */
+  function verlust(B, id) {
+    if (!B) return 0; const w = wert(id), jetzt = bild(B, id), offen = {}; let m = 0; /* Kosten nach dem ursprünglichen Schaden; was schon ausgebeult ist, zählt bis auf den Lack nicht mehr mit */
+    for (const s of gutachten({ ...B, D: B.D.map(({ k, ...D }) => D) }, id, 78).L) { const q = jetzt.find((x) => x.id === s.id); if (!q) continue; const k = (s.rat === 'rep' ? s.rep : s.ers) * 0.95; offen[s.id] = 1; m += Math.max(k * (s.t ? 0.4 + 0.6 * Math.min(1, q.t / s.t) : 1), OFFEN[B.Z[s.id]?.st] || 0); }
+    for (const [z, x] of Object.entries(B.Z)) if (!offen[z]) m += OFFEN[x.st] || (x.st === 'lack' ? Math.max(0, 80 - (x.q ?? 80)) * w * 0.00022 : 0); return m;
+  }
 
   /* ---------- Handel: Internet etwas teurer, kommt ins Haus; Laden vor Ort sofort, aber nicht alles auf Lager ---------- */
   const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
@@ -96,7 +107,12 @@
   const baufarbe = (id) => (K.VEHICLES[id].color && !['sprinter', 'dafcf', 'lct', 'lct07'].includes(id) ? K.VEHICLES[id].color : undefined), farbe = (id) => profil(id)?.col || baufarbe(id) || K.FREMDE?.[id]?.col || K.VEHICLES[id].color || '#c9ccd0';
   const FARBEN = [['#f2f3f2', 'Reinweiß', 'Белый'], ['#0b0c0e', 'Tiefschwarz', 'Чёрный'], ['#c9ccd0', 'Silber metallic', 'Серебристый металлик', 1], ['#5d6268', 'Anthrazit metallic', 'Антрацит металлик', 1], ['#a8111a', 'Signalrot', 'Красный'], ['#5e1016', 'Dunkelrot metallic', 'Тёмно-красный металлик', 1], ['#16386f', 'Dunkelblau metallic', 'Тёмно-синий металлик', 1], ['#2f74c0', 'Himmelblau', 'Голубой'], ['#1d4a34', 'Tannengrün metallic', 'Тёмно-зелёный металлик', 1], ['#5a6b3f', 'Olivgrün', 'Оливковый'], ['#e2b007', 'Verkehrsgelb', 'Жёлтый'], ['#d95a10', 'Orange', 'Оранжевый'], ['#b8a98a', 'Beige', 'Бежевый'], ['#5a3a24', 'Braun metallic', 'Коричневый металлик', 1], ['#7b8f98', 'Graublau metallic', 'Серо-голубой металлик', 1], ['#5b2d6e', 'Violett metallic', 'Фиолетовый металлик', 1]].map(([h, de, ru, m]) => ({ h, n: t(de, ru), m: !!m }));
   /** Übergabe eines bearbeiteten Bauteils an das Fahrzeug. st: blank, grund, basis, lack */
-  function fertig(B, zid, o) { const i = NR[zid]; if (o.glatt) for (const D of B.D) { D.o = D.o || []; if (!D.o.includes(i)) D.o.push(i); } if (o.st) B.Z[zid] = { ...(o.neu ? { neu: 1 } : B.Z[zid]?.neu ? { neu: 1 } : {}), st: o.st, c: o.c, g: o.g ?? 1, p: o.p ?? 0, w: o.w ?? 0, ...(o.q !== undefined ? { q: o.q } : {}), ...(o.m ? { m: 1 } : {}) }; else if (o.weg === false) delete B.Z[zid]; B.D = B.D.filter((D) => { const n = ZONEN.filter((q) => q && !D.o?.includes(q.i)).length; return n > 0 && (!D.o || rest(D, B)); }); return B; }
+  /** Lage im Fleck s = [x, y, z, r, Dichte]: 0 Mitte, 1 Rand. Quer zur Fläche zählt der Abstand kaum, weil die Karosserie gewölbt ist */
+  const imFleck = (i, s, [x, y, z], fl) => Math.hypot((x - s[0]) * (i === 2 || i > 10 && i < 14 || i === 1 ? 1 : 0.2), (y - s[1]) * (i === 11 || i === 2 && !fl ? 0.2 : 1), (z - s[2]) * (i === 1 || i === 12 || i === 13 ? 0.2 : 1)) / s[3];
+  /** Ältere Spielstände: Ein Bauteil galt schon wegen einzelner Lackplatzer als ganz blank. Jetzt nur noch dort, wo der Stoß saß */
+  function flecken(B, id) { const p = profil(id); if (p && B?.Z) for (const [zid, Z] of Object.entries(B.Z)) { if (Z.st !== 'blank' || Z.s !== undefined || Z.neu) continue; const i = NR[zid], F = flaeche(i, p); let m = 0.0015, P = F.p(0.5, 0.5), r = 0.22; for (let a = 0; a <= 12; a++) for (let b = 0; b <= 8; b++) for (const D of B.D) { const q = F.p(a / 12, b / 8), f = tiefe(D, ...q); if (f > m) { m = f; P = q; r = clamp(D.r * 0.6, 0.15, 0.4); } } Z.s = [...P, r, 0.35].map((v) => Math.round(v * 1e3) / 1e3); Z.w = 0; Z.p = 0; } return B; }
+  /** o.rest: Anteil der Tiefe, der nach dem Ausbeulen übrig ist; o.s: Lack fehlt nur in diesem Fleck, o.u Farbe darum herum */
+  function fertig(B, zid, o) { const i = NR[zid]; if (!o.glatt && o.rest < 1) for (const D of B.D) if (!D.o?.includes(i)) { const l = clamp(Math.round((1 - rueck(D, i) * o.rest) * 16), 0, 15); if (l) (D.k ||= {})[i] = l; } if (o.glatt) for (const D of B.D) { D.o = D.o || []; if (!D.o.includes(i)) D.o.push(i); } if (o.st) B.Z[zid] = { ...(o.neu ? { neu: 1 } : B.Z[zid]?.neu ? { neu: 1 } : {}), st: o.st, c: o.c, g: o.g ?? 1, p: o.p ?? 0, w: o.w ?? 0, ...(o.q !== undefined ? { q: o.q } : {}), ...(o.m ? { m: 1 } : {}), ...(o.st === 'blank' ? { s: o.s || 0 } : {}), ...(o.s && o.u ? { u: o.u } : {}) }; else if (o.weg === false) delete B.Z[zid]; B.D = B.D.filter((D) => { const n = ZONEN.filter((q) => q && !D.o?.includes(q.i)).length; return n > 0 && (!D.o || rest(D, B)); }); return B; }
   /* Schaden ganz entfernen, sobald kein offenes Bauteil mehr getroffen ist */
   function rest(D, B) { const id = B.id; if (!id) return true; const p = profil(id); for (let i = 1; i < ZONEN.length; i++) { if (D.o.includes(i) || !gibts(i, p)) continue; const F = flaeche(i, p); const nu = Math.max(11, Math.ceil(F.w / 0.12)), nv = Math.max(7, Math.ceil(F.h / 0.12)); for (let a = 0; a <= nu; a++) for (let b = 0; b <= nv; b++) if (tiefe(D, ...F.p(a / nu, b / nv)) > 0.0015) return true; } return false; }
   /** Zufälliger Schaden für Kundenaufträge und Ankauf; r Zufallsfunktion, stufe 1 bis 3 */
@@ -104,5 +120,5 @@
     const p = profil(id), B = neu(); B.id = id; const n = stufe === 1 ? 1 : 1 + Math.floor(r() * stufe); for (let k = 0; k < n; k++) { const w = r(), v = [2.4, 3.6, 5.6][stufe - 1] * (0.75 + 0.5 * r()), s = r() < 0.5 ? -1 : 1; stoss(B, w < 0.3 ? { x: s * r() * p.B * 0.42, z: p.v, dx: 0, dz: 1, v, y: 0.5 + 0.2 * r() } : w < 0.45 ? { x: s * r() * p.B * 0.4, z: p.e, dx: 0, dz: -1, v, y: 0.55 + 0.2 * r() } : { x: s * p.B / 2, z: p.v + 0.5 + r() * (p.e - p.v - 1), dx: -s, dz: (r() - 0.5) * 0.5, v, y: 0.5 + 0.25 * r() }, id); } return B;
   }
   K.Karo = { key: null };
-  K.BLECH = { ZONEN, NR, MASS, zname, farbe, baufarbe, profil, zone, flaeche, ausschnitt, gibts, tiefe, feld, falten, neu, stoss, bild, kaputt, wert, teil, faktor, kalk, gutachten, minder, angebot, lager, FARBEN, fertig, zufall, hash, MAT, LACK_AW };
+  K.BLECH = { ZONEN, NR, MASS, zname, farbe, baufarbe, profil, zone, flaeche, ausschnitt, gibts, tiefe, feld, falten, neu, stoss, bild, kaputt, wert, teil, faktor, kalk, gutachten, minder, verlust, sanft, angebot, lager, FARBEN, fertig, imFleck, flecken, zufall, hash, MAT, LACK_AW };
 })(globalThis);

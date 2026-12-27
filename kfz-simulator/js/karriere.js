@@ -233,7 +233,7 @@
     /** Übergabe eines Kundenfahrzeugs. Rechnung nach Kostenvoranschlag, Abzug für schlechte Arbeit */
     karoAb(id) { const s = this.s, o = s.kb.find((x) => x.id === id), X = K.BLECH; if (!o) return null; const g = X.gutachten(o.bl, o.veh, s.rate); if (g.L.length || g.lack) return { offen: g.L.length + g.lack }; const Q = o.n.map((z) => o.bl.Z[z]?.q ?? 92), q = Q.reduce((a, b) => a + b, 0) / Q.length, late = Math.max(0, s.day - o.until), eur = Math.round(o.pay * (q >= 70 ? 1 : 0.55 + 0.45 * q / 70) * (1 - Math.min(0.3, late * 0.03))); this.book(t('Karosserieauftrag', 'Кузовной заказ'), eur, 'kunde'); s.yr += eur; const stars = clamp(0.8 + q / 100 * 4.4 - late * 0.1, 1, 5); s.ruf = clamp(s.ruf + (stars - s.ruf) * (0.16 / (1 + s.rn * 0.02) + 0.05), 1, 5); s.rn++; s.stat.karo = (s.stat.karo || 0) + 1; this.gain(Math.round(60 * o.n.length * q / 100)); s.kb = s.kb.filter((x) => x !== o); this.check(); return { eur, q: Math.round(q), stars: Math.round(stars * 2) / 2 }; }
     /** Verkaufswert eines eigenen Fahrzeugs mit seinen Karosserieschäden */
-    wertVon(c) { return Math.max(100, Math.round((c.val - (c.bl && K.BLECH ? Math.min(c.val * 0.7, K.BLECH.minder(c.bl, c.veh)) : 0)) / 10) * 10); }
+    wertVon(c) { return Math.max(100, Math.round((c.val - (c.bl && K.BLECH ? K.BLECH.sanft(K.BLECH.verlust(c.bl, c.veh), c.val * 0.7, c.val * 0.9) : 0)) / 10) * 10); }
     fixPrice(id) { return Math.round(GI[id].eur * 0.14); }
     mend(id) { const x = (this.s.own[id] || []).find((q) => q.def), p = this.fixPrice(id); if (!x || p > this.s.eur) return false; delete x.def; this.book(t('Reparatur: ' + GI[id].n.de, 'Ремонт: ' + GI[id].n.ru), -p, 'inv'); return true; }
     lend(id) { return Math.max(15, Math.round(GI[id].eur * 0.05)); }
