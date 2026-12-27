@@ -202,6 +202,8 @@ Controller: `js/pult.js` fragt die Gamepad-Schnittstelle je Bild ab. Beim Fahren
 
 Radaufhängung: `achse()` in `js/bauteile.js` setzt Achsschenkel, Spritzblech, Federbein, Querlenker, Spurstange, Antriebswelle und Träger zusammen; Optionen `ohne…` lassen Teile weg, die eine Szene selbst als Einzelteil führt. Alle Teile beziehen sich auf die Nabenmitte, Schraubpunkte der Szenen in `werkbau.js` müssen dazu passen. `freischnitt(c, g, f)` öffnet mit `f` ein Fenster im Kotflügel, damit Feder und Domlager zu sehen sind.
 
+Fahrverhalten (`js/fahrwerk.js`): `hr` gibt der Hinterachse Haftreserve je Antrieb, damit Serienwagen untersteuern. `dmax` rechnet mit der Haftung, die nach Bremsen, Gas und Reifenzustand übrig ist. `lenke` stellt losgelassene Räder in die Rutschrichtung (Nachlauf) und verhindert das Aufschaukeln beim Gegenlenken. Geprüft in `test/drift.test.js`.
+
 Fehler am Arbeitsplatz ausbessern (`js/handgriff.js`): `P.pruef(gut, id, …)` trägt einen Fehler ein oder nimmt ihn zurück, sobald der Schritt richtig wiederholt ist; `P.rat()` und `rat` je Arbeit nennen den Weg dahin. Beschädigte Gewinde schneidet `gbohr` nach. Beim Lenker sind Federentlastung (`halt`) und Fahrhöhe (`last`) umschaltbar, `z.x.gum` merkt sich hängend angezogene Lagerbolzen.
 
 Teilweise Karosseriearbeit (`js/blech.js`): `D.k[i]` zählt Sechzehntel der Tiefe, die im Bauteil i schon heraus sind. Fehlt der Lack nur stellenweise, steht in `Z[zone].s` der Fleck `[x, y, z, r, Dichte]`, `s: 0` heißt ganz blank; `blech3d.js` zeichnet beides im Shader. `verlust` rechnet den Abzug vom Marktwert so, dass jeder Arbeitsschritt den Preis hebt, `sanft` flacht ihn bei Wracks ab.
