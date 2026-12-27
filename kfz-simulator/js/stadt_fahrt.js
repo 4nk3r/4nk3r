@@ -273,7 +273,7 @@ function ort() {
 /* ---------- Technik, Tankstelle, Panne ---------- */
 /** Freie Fahrt: Technik und Karosserie auf einen Schlag, angefangene Arbeiten sind damit erledigt */
 function allesNeu() {
-  K.Instand.alles(G.id, G.Z); G.B = K.BLECH.neu(G.B?.f ?? null); G.B.id = G.id; if (G.c.blech) G.c.blech = G.B; { const M = store.get('blech', {}); delete M[G.id]; store.set('blech', M); } G.bl?.setze(G.B); G.nst = null; G.F.achs = null; TK.zuordnen(G); TK.sichern(G); G.c.Tc = Math.min(G.c.Tc, 90); if (!G.c.running && !G.S1) G.off = 1.5; K.sfx('ratsche4'); say(L('Der Wagen ist wie neu.', 'Машина как новая.'));
+  G.B = K.BLECH.neu(G.B?.f ?? null); G.B.id = G.id; if (G.c.blech) G.c.blech = G.B; { const M = store.get('blech', {}); if (G.B.f) M[G.id] = G.B; else delete M[G.id]; store.set('blech', M); } G.bl?.setze(G.B); G.nst = null; TK.neuwertig(G); G.c.Tc = Math.min(G.c.Tc, 90); if (!G.c.running && !G.S1) G.off = 1.5; K.sfx('ratsche4'); say(L('Der Wagen ist wie neu.', 'Машина как новая.'));
 }
 /** Zustand des Wagens. In der freien Fahrt steht die Werkstatt kostenlos bereit, in der Karriere wird in der eigenen Werkstatt repariert */
 function zustand() {
@@ -281,6 +281,8 @@ function zustand() {
   if ($('#zs-a')) $('#zs-a').onclick = () => { allesNeu(); app.closeDlg(); };
   $$('[data-zs]', $('#dlg')).forEach((b) => b.onclick = () => { const { _m, p, ...z0 } = G.Z; void _m; void p; TK.sichern(G); K.Arbeit = { art: 'fahrt', veh: G.id, teil: b.dataset.zs, z0 }; app.closeDlg(); location.hash = '#platz'; });
 }
+/** Aus der Karosseriewerkstatt: laufender oder gespeicherter Wagen */
+K.Stadt.allesNeu = (veh) => { if (G?.eig && !G.wag && G.id === veh && G.Z) allesNeu(); else K.Instand.allesGespeichert(veh); };
 /** Arbeit am Wagen der freien Fahrt abgeschlossen: Ergebnis in den laufenden oder gespeicherten Zustand */
 K.Stadt.repariert = (veh, teil, B) => { const V = K.VEHICLES[veh]; if (G?.eig && G.id === veh && G.Z) { const r = K.Instand.wirkung(G.Z, V, teil, B); G.Z._m = {}; TK.sichern(G); G.F.achs = null; TK.zuordnen(G); return r; } return K.Instand.gespeichert(veh, teil, B); };
 function tanken() {

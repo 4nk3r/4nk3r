@@ -219,7 +219,9 @@
   const zerlegt = (P) => P.B.teile.some((p) => p.typ !== 'flaeche' && p.pflicht !== 0 && (!P.s(p.id).da || p.typ === 'schraube' && P.s(p.id).fest <= 0)) || !!(P.z.x.raus || P.z.x.leer) && [P.B.F, P.B.O].some((F) => F && F.voll() < 0.6);
   /** Freie Fahrt: alles auf einmal instand setzen, auch angefangene Arbeiten. Kilometerstand bleibt */
   function alles(veh, Z) { const V = K.VEHICLES[veh], reihe = (L) => L.sort((a, b) => (b.id === 'motor') - (a.id === 'motor')); for (let n = 0; n < 2; n++) for (const b of reihe(X.befund(Z, V))) if (b.id !== 'motorg') X.behebe(Z, V, b.id); Z.tank = 1; Z._m = {}; for (const e of Object.values(mappe.alle())) if (e.q.art === 'fahrt' && e.q.veh === veh) mappe.merk(e.q, null); return Z; }
-  K.Instand = { arbeit, name, wirkung, alles, gespeichert, key, stand: mappe, zerlegt, /** Bausteine für tausch.js */ H: { stand, einf, peil, fuellEnde, kuehlwerk } };
+  /** Dasselbe für den gespeicherten Wagen, solange die Stadt nicht geladen ist; eine Umlackierung bleibt */
+  function allesGespeichert(veh) { const M = K.store.get('zustand', {}), B = K.store.get('blech', {}); if (M[veh]) { alles(veh, M[veh]); K.store.set('zustand', M); } if (B[veh]) { if (B[veh].f) B[veh] = K.BLECH.neu(B[veh].f); else delete B[veh]; K.store.set('blech', B); } }
+  K.Instand = { arbeit, name, wirkung, alles, allesGespeichert, gespeichert, key, stand: mappe, zerlegt, /** Bausteine für tausch.js */ H: { stand, einf, peil, fuellEnde, kuehlwerk } };
 
   /* ================= Karriere: eigene Wagen ================= */
   const TAGE = (b) => (b.aw <= 20 ? 1 : b.aw <= 60 ? 2 : 4);
