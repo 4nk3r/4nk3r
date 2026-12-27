@@ -70,3 +70,4 @@ body.stadt #toast{top:calc(var(--ro,12px) + 2px);bottom:auto;left:0;right:0;marg
 .st #st-place .btn.or+.btn.or{background:#0b1624a6;color:#fff;border:1px solid var(--kante)}.st #st-place .btn .ic{color:inherit!important;width:18px;height:18px}
 /* Fahrersitz: Zahlen neben die Lenkung, damit die Uhren der Tafel frei bleiben */
 .st.cab .st-i{left:calc(var(--rl) + 184px);transform:none;grid-template-columns:30px auto 34px;gap:0 8px}@media(pointer:coarse) and (min-width:701px){.st.cab .st-i{left:calc(var(--rl) + 226px)}}@media(pointer:coarse) and (min-width:900px) and (min-height:640px){.st.cab .st-i{left:calc(var(--rl) + 266px)}}@media(max-height:480px) and (pointer:coarse){.st.cab .st-i{left:calc(var(--rl) + 188px)}.st.cab .st-i>b{font-size:26px}}@media(max-width:700px) and (orientation:portrait){.st.cab .st-i{left:auto;right:var(--rr)}}
+.st:has(#st-pn:not([hidden])),.st:has(#st-start:not([hidden])){--pn:50px}

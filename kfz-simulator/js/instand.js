@@ -2,7 +2,7 @@
    Jeder Punkt aus dem Befund (zustand.js) hat hier seine Arbeit. Fehlt das Gerät, bleibt der Wagen einige Tage beim Partnerbetrieb.
    Ohne Oberfläche, in node prüfbar. Drehmomente, Füllmengen und Grenzwerte sind Übungswerte üblicher Größenordnung. */
 (function (G) {
-  const K = G.KFZ, X = K.Zustand, P = K.Kar.prototype, Pl = K.Platz, BAU = Pl.BAU, { sch, hoch, einmal, kart, rest, ok, nein, FALSCH } = Pl.H, t = (de, ru) => ({ de, ru }), { max, min, round } = Math, z1 = (x) => String(round(x * 10) / 10).replace('.', ',');
+  const K = G.KFZ, X = K.Zustand, A = K.KAR, P = K.Kar.prototype, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), Pl = K.Platz, BAU = Pl.BAU, { sch, hoch, einmal, kart, rest, ok, nein, FALSCH } = Pl.H, t = (de, ru) => ({ de, ru }), { max, min, round } = Math, z1 = (x) => String(round(x * 10) / 10).replace('.', ',');
   const LINKS = [t('vorn links', 'переднее левое'), t('vorn rechts', 'переднее правое'), t('hinten links', 'заднее левое'), t('hinten rechts', 'заднее правое')];
 
   /* ---------- Gemeinsames ---------- */
@@ -217,7 +217,9 @@
   const mappe = { alle: () => K.store.get('plaetze', null) || {}, hol: (q) => mappe.alle()[key(q)] || null, merk(q, e) { const M = mappe.alle(), k = key(q); if (e) M[k] = { ...e, n: Math.max(0, ...Object.values(M).map((x) => x.n || 0)) + 1 }; else delete M[k]; const L = Object.entries(M); if (L.length > 14) { L.sort((a, b) => a[1].n - b[1].n); delete M[L[0][0]]; } K.store.set('plaetze', M); } };
   /** Ist der Wagen in diesem Zustand nicht fahrbereit? Teil ausgebaut, Schraube lose oder Betriebsstoff abgelassen */
   const zerlegt = (P) => P.B.teile.some((p) => p.typ !== 'flaeche' && p.pflicht !== 0 && (!P.s(p.id).da || p.typ === 'schraube' && P.s(p.id).fest <= 0)) || !!(P.z.x.raus || P.z.x.leer) && [P.B.F, P.B.O].some((F) => F && F.voll() < 0.6);
-  K.Instand = { arbeit, name, wirkung, gespeichert, key, stand: mappe, zerlegt, /** Bausteine für tausch.js */ H: { stand, einf, peil, fuellEnde, kuehlwerk } };
+  /** Freie Fahrt: alles auf einmal instand setzen, auch angefangene Arbeiten. Kilometerstand bleibt */
+  function alles(veh, Z) { const V = K.VEHICLES[veh], reihe = (L) => L.sort((a, b) => (b.id === 'motor') - (a.id === 'motor')); for (let n = 0; n < 2; n++) for (const b of reihe(X.befund(Z, V))) if (b.id !== 'motorg') X.behebe(Z, V, b.id); Z.tank = 1; Z._m = {}; for (const e of Object.values(mappe.alle())) if (e.q.art === 'fahrt' && e.q.veh === veh) mappe.merk(e.q, null); return Z; }
+  K.Instand = { arbeit, name, wirkung, alles, gespeichert, key, stand: mappe, zerlegt, /** Bausteine für tausch.js */ H: { stand, einf, peil, fuellEnde, kuehlwerk } };
 
   /* ================= Karriere: eigene Wagen ================= */
   const TAGE = (b) => (b.aw <= 20 ? 1 : b.aw <= 60 ? 2 : 4);
@@ -236,11 +238,73 @@
     fwTage: TAGE,
     /** Angefangene Arbeit: Teile sind ausgebaut */
     zlGrund(c) { const n = name(c.zl[0], K.VEHICLES[c.veh]); return t(`Zerlegt: ${n.de}. Erst die Arbeit abschließen.`, `Разобрана: ${n.ru.charAt(0).toLowerCase() + n.ru.slice(1)}. Сначала закончите работу.`); },
-    fwGrund(c) { const n = c.fw.tag - this.s.day, b = name(c.fw.id, K.VEHICLES[c.veh]); return t(`Im Betrieb, ${b.de}: fertig ${n > 1 ? `in ${K.tg(n, 1)}` : 'morgen'}.`, `В сервисе, ${b.ru.charAt(0).toLowerCase() + b.ru.slice(1)}: готово ${n > 1 ? `через ${n} дня` : 'завтра'}.`); },
+    fwGrund(c) { const n = c.fw.tag - this.s.day; if (c.fw.L) { const o = c.fw.wo && A.OBJ[c.fw.wo], m = c.fw.L.length; return t(`${o ? `In der Filiale ${o.n.de}` : 'In einer anderen Werkstatt'}, ${m === 1 ? 'eine Arbeit' : m + ' Arbeiten'}: fertig ${n > 1 ? `in ${K.tg(n, 1)}` : 'morgen'}.`, `${o ? `В филиале «${o.n.ru}»` : 'В другой мастерской'}, работ: ${m}. Готово ${n > 1 ? `через ${n} дн.` : 'завтра.'}`); } const b = name(c.fw.id, K.VEHICLES[c.veh]); return t(`Im Betrieb, ${b.de}: fertig ${n > 1 ? `in ${K.tg(n, 1)}` : 'morgen'}.`, `В сервисе, ${b.ru.charAt(0).toLowerCase() + b.ru.slice(1)}: готово ${n > 1 ? `через ${n} дня` : 'завтра'}.`); },
   });
   const fa = P.faehrt; P.faehrt = function (c) { return c.fw ? this.fwGrund(c) : c.zl ? this.zlGrund(c) : fa.call(this, c); };
   for (const m of ['list', 'scrap']) { const f0 = P[m]; P[m] = function (id, ...a) { const c = this.s.cars.find((x) => x.id === id); return c?.fw ? this.fwGrund(c) : c?.zl ? this.zlGrund(c) : f0.call(this, id, ...a); }; }
-  const nd = P.nextDay; P.nextDay = function () { nd.call(this); for (const c of this.s.cars) if (c.fw && this.s.day >= c.fw.tag) { const V = K.VEHICLES[c.veh]; X.behebe(this.zustand(c), V, c.fw.id); delete c.fw; this.say?.(t(`${K.vname(c.veh, 'de')} ist aus dem Betrieb zurück.`, `${K.vname(c.veh, 'ru')} вернулась из сервиса.`)); } };
+  /* ---------- Wagen weggeben: andere Werkstatt oder eigene Filiale ---------- */
+  const SATZ = 98, KOLL = 82, TAG = 34, BLG = ['beul', 'schleif', 'pistole', 'komp', 'schutz'], ANTEIL = 0.6; /* Stundensätze des Partners für eigene Wagen und unter Kollegen, seine AW je Tag und Wagen; Anteil der Filiale für eigene Wagen */
+  const HEBT = { motor: ['motorg', 'zkd', 'oel', 'oelauf', 'wanne'], motorg: ['motor', 'zkd', 'oel', 'oelauf', 'wanne'], zkd: ['oel', 'oelauf'], wanne: ['oel', 'oelauf'], oel: ['oelauf'], kuehler: ['kwauf'] }; /* ist in der Arbeit links schon enthalten */
+  Object.assign(P, {
+    filGeraet(id, g) { return (this.im[id]?.own?.[g] || []).some((x) => !x.def); },
+    /** Wohin? Partnerbetrieb und die eigenen Filialen, e nennt den Hinderungsgrund */
+    fremdOrte() { return [{ id: 'partner', n: t('Andere Werkstatt', 'Другая мастерская') }, ...Object.entries(this.im).filter(([, o]) => o.st === 'fil').map(([id, o]) => ({ id, fil: 1, n: A.OBJ[id].n, e: !o.team.length ? t('Dort arbeitet noch niemand.', 'Там пока никто не работает.') : !this.leitung(id) ? t('Dort fehlt die Betriebsleitung.', 'Там нет руководителя.') : null }))]; },
+    /** Was ist am eigenen Wagen zu tun: Technik, unbekannter Defekt, Karosserie */
+    fremdPosten(c) {
+      const V = K.VEHICLES[c.veh], L = X.befund(this.zustand(c), V).filter((b) => b.id !== 'tank' && b.eur && b.st).map((b) => ({ id: b.id, n: b.n, w: b.w, st: b.st, eur: b.eur, aw: b.aw, g: b.g ? [b.g] : [], art: 'tech', gw: this.gewaehr?.(c, b.id) ? 1 : 0 }));
+      if (c.st === 'def' && c.fault) { const j = K.JOBS.find((q) => q.id === c.job), f = A.fixCost(c.fault); L.unshift({ id: 'fehler', n: j ? j.n : t('Defekt', 'Неисправность'), w: t('Ursache suchen und beheben', 'найти причину и устранить'), st: 2, eur: f.eur, aw: f.aw + 14, g: A.HEAVY.includes(A.fixOf(c.fault)[0]) ? ['lift'] : [], art: 'fehler', gw: this.gewaehr?.(c, 'fehler') ? 1 : 0 }); }
+      const B = K.BLECH; if (B && c.bl?.D?.length && B.profil(c.veh)) { const q = B.gutachten({ ...c.bl, id: c.veh }, c.veh, SATZ), aw = q.L.reduce((a, x) => a + (x.rat === 'rep' ? x.repAw : x.ersAw), 0), lohn = round(aw * SATZ / 10); if (q.L.length) L.push({ id: 'blech', n: t('Karosserie und Lack', 'Кузов и покраска'), w: t(q.L.map((x) => B.ZONEN[x.i].n.de).join(', '), q.L.map((x) => B.ZONEN[x.i].n.ru).join(', ')), st: 2, eur: max(20, q.sum - lohn), aw, g: BLG, art: 'blech', gw: 0 }); }
+      return L;
+    },
+    /** Kann der Ort diese Arbeit? null oder Grund */
+    fremdKann(p, wo) {
+      if (p.gw) return t('Gewährleistung: Der Händler macht es kostenlos.', 'Гарантия: торговец сделает бесплатно.'); if (wo === 'partner') return null; const kh = wo === 'kh'; if ((p.art === 'blech') !== kh) return kh ? t('Dort wird nur an Karosserie und Lack gearbeitet.', 'Там делают только кузов и покраску.') : t('Nur in einer Karosseriefiliale oder beim Partner.', 'Только в кузовном филиале или у партнёра.');
+      const f = [...(kh ? [] : ['wagen']), ...p.g].filter((g) => !this.filGeraet(wo, g)); return f.length ? t(`Dort fehlt: ${f.map((g) => A.GI[g].n.de).join(', ')}.`, `Там нет: ${f.map((g) => A.GI[g].n.ru.toLowerCase()).join(', ')}.`) : null;
+    },
+    /** Tage bis zur Fertigstellung. Die Filiale gibt höchstens 60 Prozent ihrer Zeit her und arbeitet der Reihe nach */
+    fremdTage(aw, wo) { return max(1, Math.ceil(wo === 'partner' ? aw / TAG : ((this.im[wo].eigaw || 0) + aw) / max(1, this.filiale(wo).cap * ANTEIL))); },
+    /** Angebot für ausgewählte Arbeiten: P Posten mit preis und grund, eur gesamt, ab Abschleppen, tage, verlust entgangener Umsatz der Filiale */
+    fremdAngebot(c, wo, ids) {
+      const alle = this.fremdPosten(c).map((p) => ({ ...p, grund: this.fremdKann(p, wo), preis: wo !== 'partner' ? round(p.eur) : p.art === 'fehler' ? round(p.eur * 1.4 + 180) : p.art === 'blech' ? round(p.eur + p.aw * SATZ / 10) : round(p.eur * 1.15 + p.aw * 9.8) }));
+      const an = new Set((ids || alle.filter((p) => p.st > 1 && p.id !== 'motorg').map((p) => p.id)).filter((id) => alle.some((p) => p.id === id && !p.grund))); if (an.has('motor') && an.has('motorg')) an.delete('motor'); for (const id of [...an]) for (const x of (an.has(id) && HEBT[id]) || []) an.delete(x);
+      for (const p of alle) { p.an = an.has(p.id); p.mit = !p.an && !/^motorg?$/.test(p.id) && [...an].some((id) => HEBT[id]?.includes(p.id)); } const W = alle.filter((p) => p.an), aw = W.reduce((a, p) => a + p.aw, 0), rollt = !this.faehrt(c) || c.st === 'sale', ab = W.length && !rollt ? A.KOST.abschlepp : 0, F = wo !== 'partner' && this.filiale(wo);
+      return { P: alle, ids: W.map((p) => p.id), aw, ab, eur: W.reduce((a, p) => a + p.preis, 0) + ab, tage: W.length ? this.fremdTage(aw, wo) : 0, verlust: F && F.cap ? round(aw / F.cap * F.eur) : 0 };
+    },
+    /** Eigenen Wagen weggeben */
+    fremdGeben(c, wo, ids) {
+      if (c.fw) return t('Der Wagen ist schon im Betrieb.', 'Машина уже в сервисе.'); if (c.zl) return this.zlGrund(c); if (c.leih) return t('Der Leihwagen gehört dem Vermieter.', 'Прокатная машина принадлежит прокату.'); if (c.st === 'sale') return t('Erst aus dem Verkauf nehmen.', 'Сначала снимите с продажи.'); if (this.s.cur?.id === c.id) return t('An diesem Wagen läuft ein Auftrag. Erst abschließen oder abbrechen.', 'С этой машиной идёт работа. Сначала закончите или прервите её.');
+      const o = this.fremdOrte().find((q) => q.id === wo); if (!o) return t('Diese Werkstatt gibt es nicht mehr.', 'Этой мастерской больше нет.'); if (o.e) return o.e; const q = this.fremdAngebot(c, wo, ids); if (!q.ids.length) return t('Keine Arbeit ausgewählt.', 'Не выбрано ни одной работы.'); if (q.eur > this.s.eur) return t('Zu wenig Geld.', 'Не хватает денег.');
+      const v = [K.vname(c.veh, 'de'), K.vname(c.veh, 'ru')]; if (q.eur - q.ab) this.book(o.fil ? t(`Teile für die Filiale: ${v[0]}`, `Детали для филиала: ${v[1]}`) : t(`Andere Werkstatt: ${v[0]}`, `Другая мастерская: ${v[1]}`), -(q.eur - q.ab), 'kfz'); if (q.ab) this.book(t('Abschleppen', 'Эвакуатор'), -q.ab, 'kfz');
+      c.fw = { L: q.ids, tag: this.s.day + q.tage, eur: q.eur - q.ab, ...(o.fil ? { wo } : {}) }; if (o.fil) this.im[wo].eigaw = (this.im[wo].eigaw || 0) + q.aw; this.spend(2); return null;
+    },
+    /** Arbeit erledigt: Zustand, Defekt und Blech in Ordnung bringen */
+    fremdFertig(c) { const V = K.VEHICLES[c.veh], Z = this.zustand(c); for (const id of [...c.fw.L].sort((a, b) => /^motor/.test(b) - /^motor/.test(a))) if (id === 'fehler') { c.st = 'ready'; delete c.job; delete c.fault; } else if (id === 'blech') c.bl = K.BLECH.neu(c.bl?.f ?? null); else X.behebe(Z, V, id); if (c.gwL) c.gwL = c.gwL.filter((x) => !c.fw.L.includes(x)); delete c.fw; },
+
+    /* ---------- Kundenauftrag weitergeben: Der Vertrag mit der Kundschaft bleibt beim eigenen Betrieb ---------- */
+    /** art sv: Servicearbeit, diag: Diagnoseauftrag. preis zahlt die Kundschaft, eur kostet es */
+    weiterAngebot(art, o, wo) {
+      const V = K.VEHICLES[o.veh], S = K.Service.ART[o.w], p = art === 'sv' ? { teile: S.teile(V), aw: S.aw } : (({ eur, aw }) => ({ teile: eur, aw }))(this.plan(o)), preis = art === 'sv' ? o.preis : round(p.teile + p.aw * this.s.rate / 10), g = art === 'sv' ? (S.g ? [S.g] : []) : A.HEAVY.includes(A.fixOf(o.fault)[0]) ? ['lift'] : [];
+      const e = wo === 'partner' ? null : o.veh === 'ev' ? t('Hochvolt nur beim Partner.', 'Высокое напряжение только у партнёра.') : this.fremdKann({ art: 'tech', g }, wo), tage = this.fremdTage(p.aw, wo), F = wo !== 'partner' && this.filiale(wo); return { e, preis, aw: p.aw, eur: round(wo === 'partner' ? p.teile + p.aw * KOLL / 10 : p.teile * this.buyF), tage, spaet: art === 'diag' && this.s.day + tage > o.until, verlust: F && F.cap ? round(p.aw / F.cap * F.eur) : 0 };
+    },
+    weiterGeben(art, id, wo) {
+      const s = this.s, o = art === 'sv' ? this.an.A.find((x) => x.id === id && x.st === 'da') : s.offers.find((x) => x.id === id && x.kind === 'kunde'); if (!o) return t('Der Auftrag ist nicht mehr da.', 'Этого заказа уже нет.'); const ort = this.fremdOrte().find((q) => q.id === wo); if (!ort) return t('Diese Werkstatt gibt es nicht mehr.', 'Этой мастерской больше нет.'); if (ort.e) return ort.e; const q = this.weiterAngebot(art, o, wo); if (q.e) return q.e; if (q.eur > s.eur) return t('Zu wenig Geld.', 'Не хватает денег.');
+      const n = this.weiterName({ art, o }); this.book(ort.fil ? t(`Teile für die Filiale: ${n.de}`, `Детали для филиала: ${n.ru}`) : t(`Fremdleistung: ${n.de}`, `Работы на стороне: ${n.ru}`), -q.eur, 'teile'); if (art === 'sv') this.an.A = this.an.A.filter((x) => x !== o); else s.offers = s.offers.filter((x) => x !== o); if (ort.fil) this.im[wo].eigaw = (this.im[wo].eigaw || 0) + q.aw; (s.weiter ||= []).push({ art, o, wo, tag: s.day + q.tage, preis: q.preis, eur: q.eur }); this.spend(1); return null;
+    },
+    weiterName(w) { const j = w.art === 'sv' ? K.Service.ART[w.o.w].n : K.JOBS.find((q) => q.id === w.o.job).n, v = (l) => (w.o.veh === 'ev' ? 'K-E400' : K.vname(w.o.veh, l)); return t(`${j.de}, ${v('de')}`, `${j.ru}, ${v('ru')}`); },
+    /** Fertig: abrechnen. Bewertung etwas unter eigener Bestleistung, zu spät kostet einen Stern */
+    weiterFertig(w) {
+      const s = this.s, n = this.weiterName(w), stern = clamp((w.wo === 'partner' ? 4.2 : 4.5) - (w.art === 'diag' && s.day > w.o.until ? 1.5 : 0), 1, 5), g = 0.16 / (1 + s.rn * 0.02) + 0.05; this.book(n, w.preis, 'kunde'); s.yr += w.preis; s.ruf = clamp(s.ruf + (stern - s.ruf) * g, 1, 5); s.rn++; if (w.o.geholt) s.bring.push({ id: w.o.id, veh: w.o.veh }); this.gain(4); this.say(t(`Zurück und abgerechnet: ${n.de}, ${w.preis} €.`, `Готово и оплачено: ${n.ru}, ${w.preis} €.`));
+    },
+    /** Umsatz der Filialen: Zeit für eigene Wagen und weitergegebene Aufträge fehlt für die Laufkundschaft */
+    filTag() { for (const [id, o] of Object.entries(this.im)) { if (o.st !== 'fil') { delete o.eigaw; continue; } const f = this.filiale(id), v = f.cap > 0 && this.leitung(id) ? min(o.eigaw || 0, f.cap * ANTEIL) : 0; o.kasse = Math.round(((o.kasse || 0) + f.eur * (f.cap > 0 ? 1 - v / f.cap : 1)) * 100) / 100; o.eigaw = Math.round((o.eigaw || 0) - v); if (!(o.eigaw > 0)) delete o.eigaw; } },
+  });
+  /** Steht die Filiale still, verschiebt sich der Termin; ist sie geschlossen, kommt der Wagen unrepariert zurück. true: heute nichts zu tun */
+  const stockt = (k, w) => { if (!w.wo || w.wo === 'partner') return 0; const o = k.im[w.wo]; if (o?.st !== 'fil') return 2; if (!k.leitung(w.wo) || !(k.filiale(w.wo).cap > 0)) { w.tag++; return 1; } return 0; };
+  const nd = P.nextDay; P.nextDay = function () {
+    nd.call(this); const s = this.s, v = (c) => [K.vname(c.veh, 'de'), K.vname(c.veh, 'ru')];
+    for (const c of s.cars) if (c.fw) { const q = stockt(this, c.fw), [a, b] = v(c); if (q === 2) { this.book(t(`Teile zurück: ${a}`, `Возврат деталей: ${b}`), c.fw.eur, 'kfz'); delete c.fw; this.say(t(`Filiale geschlossen: ${a} kommt unrepariert zurück.`, `Филиал закрыт: ${b} вернулась без ремонта.`), 1); } else if (!q && s.day >= c.fw.tag) { if (c.fw.L) this.fremdFertig(c); else { X.behebe(this.zustand(c), K.VEHICLES[c.veh], c.fw.id); delete c.fw; } this.say?.(t(`${a} ist aus dem Betrieb zurück.`, `${b} вернулась из сервиса.`)); } }
+    for (const w of [...(s.weiter || [])]) { const q = stockt(this, w); if (q === 2) { this.book(t(`Teile zurück: ${this.weiterName(w).de}`, `Возврат деталей: ${this.weiterName(w).ru}`), w.eur, 'teile'); if (w.art === 'sv') this.an.A.push({ ...w.o, st: 'da', tag: s.day }); else s.offers.push({ ...w.o, until: max(w.o.until, s.day + 2) }); s.weiter = s.weiter.filter((x) => x !== w); } else if (!q && s.day >= w.tag) { s.weiter = s.weiter.filter((x) => x !== w); this.weiterFertig(w); } }
+  };
   /* Wer im Betrieb steht oder zerlegt ist, fährt nicht: ein anderer Wagen rückt nach */
   const w0 = Object.getOwnPropertyDescriptor(P, 'wagen').get; Object.defineProperty(P, 'wagen', { get() { const c = w0.call(this); return c?.fw || c?.zl ? null : c; }, configurable: true });
   const ws = P.wagenSichern; P.wagenSichern = function (v) { ws.call(this, v); const s = this.s, c = w0.call(this); if (c?.fw || c?.zl) { const e = s.cars.find((q) => !q.fw && !q.zl && q.st !== 'sale' && !this.darf(q)); if (e) s.wag = e.id; } return this.wagen; };

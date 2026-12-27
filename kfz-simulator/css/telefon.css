@@ -71,3 +71,4 @@
 }
 /* Schmale Telefone: Reiter schieben sich, statt unter „Tag beenden" zu geraten */
 @media(max-height:520px) and (max-width:830px){.kg-bar .kg-tabs,.wort .kg-bar .kg-tabs{flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.kg-bar .kg-tabs .ib,.kg-d{flex:none}.kg-d .im{font-size:0;gap:0;padding:4px 11px}}
+@media(max-height:520px){.abg-f{bottom:-14px;margin-bottom:-14px;padding:6px 0 12px!important}.abg-f p{margin:0 0 4px;font-size:14px}}
