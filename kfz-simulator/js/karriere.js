@@ -4,21 +4,36 @@
 (function (G) {
   const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru }), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), MON = 21; /** Fahrzeugname in einer Sprache, für gespeicherte Texte */ K.vname = (id, l) => { const v = K.VEHICLES[id]; return v ? v.nt?.[l] ?? v.n : id; };
 
-  /* ---------- Laufbahn ---------- */
+  /* ---------- Laufbahn ----------
+     Ausbildung: Das Lehrjahr vergeht mit der Zeit, nicht mit Aufträgen (Regeldauer 3,5 Jahre, im Spiel gerafft: JAHR Arbeitstage). Aufträge bringen Erfahrung und Einträge im Berichtsheft.
+     Danach: Gesellenbrief; Servicetechniker freiwillig; Meisterprüfung in vier selbständigen Teilen (§ 45 HwO), Zulassung mit der Gesellenprüfung (§ 49 HwO) */
   const RANKS = [
-    { id: 'a1', xp: 0, n: t('Ausbildung, 1. Lehrjahr', 'Ученик, 1-й год'), pay: 1152 }, { id: 'a2', xp: 150, n: t('Ausbildung, 2. Lehrjahr', 'Ученик, 2-й год'), pay: 1210 },
-    { id: 'a3', xp: 400, need: 'gp1', n: t('Ausbildung, 3. Lehrjahr', 'Ученик, 3-й год'), pay: 1323 }, { id: 'a4', xp: 700, n: t('Ausbildung, 4. Lehrjahr', 'Ученик, 4-й год'), pay: 1385 },
-    { id: 'ges', xp: 1050, need: 'gp2', n: t('Kfz-Mechatroniker/in, Geselle', 'Kfz-Mechatroniker, подмастерье (Geselle)'), pay: 3241 }, { id: 'st', xp: 1800, need: 'st', n: t('Kfz-Servicetechniker/in', 'Сервис-техник (Servicetechniker)'), pay: 3864 },
-    { id: 'mei', xp: 2700, need: 'mp', n: t('Kfz-Techniker-Meister/in', 'Мастер (Kfz-Techniker-Meister)'), pay: 4582 }, { id: 'inh', xp: 4300, need: 'r4', n: t('Inhaber/in Kfz-Meisterbetrieb', 'Владелец Kfz-Meisterbetrieb'), pay: 0 },
-    { id: 'ob', xp: 6800, need: 'r5', n: t('Obermeister/in der Kfz-Innung', 'Старшина гильдии (Obermeister der Innung)'), pay: 0 },
+    { id: 'a1', xp: 0, n: t('Ausbildung, 1. Lehrjahr', 'Ученик, 1-й год'), pay: 1152 }, { id: 'a2', xp: 0, n: t('Ausbildung, 2. Lehrjahr', 'Ученик, 2-й год'), pay: 1210 },
+    { id: 'a3', xp: 0, n: t('Ausbildung, 3. Lehrjahr', 'Ученик, 3-й год'), pay: 1323 }, { id: 'a4', xp: 0, n: t('Ausbildung, 4. Lehrjahr', 'Ученик, 4-й год'), pay: 1385 },
+    { id: 'ges', xp: 0, need: 'gp2', n: t('Kfz-Mechatroniker/in, Geselle', 'Kfz-Mechatroniker, подмастерье (Geselle)'), pay: 3241 }, { id: 'st', xp: 0, need: 'st', frei: 1, n: t('Kfz-Servicetechniker/in', 'Сервис-техник (Servicetechniker)'), pay: 3864 },
+    { id: 'mei', xp: 0, need: 'mp', n: t('Kfz-Techniker-Meister/in', 'Мастер (Kfz-Techniker-Meister)'), pay: 4582 }, { id: 'inh', xp: 3000, need: 'r4', n: t('Inhaber/in Kfz-Meisterbetrieb', 'Владелец Kfz-Meisterbetrieb'), pay: 0 },
+    { id: 'ob', xp: 5500, need: 'r5', n: t('Obermeister/in der Kfz-Innung', 'Старшина гильдии (Obermeister der Innung)'), pay: 0 },
   ];
-  /* Prüfungen: q Fragen, praxis = Auftrag im Prüfungsmodus */
+  /** Ausbildungsplan je Lehrjahr: tage Arbeitstage, B Termine: ab Tag, f Fach (Berufsschule) oder w Arbeit (überbetriebliche Unterweisung bei der Handwerkskammer) */
+  const FRIST = 9, LEHRE = [
+    { tage: 50, B: [{ ab: 5, f: 'wart' }, { ab: 17, f: 'el' }, { ab: 29, f: 'mot' }, { ab: 40, w: 'oel', f: 'wart' }] }, { tage: 50, B: [{ ab: 5, f: 'fahr' }, { ab: 17, f: 'mot' }, { ab: 29, f: 'el' }, { ab: 40, w: 'bremsv', f: 'fahr' }] },
+    { tage: 50, B: [{ ab: 5, f: 'diag' }, { ab: 17, f: 'el' }, { ab: 29, f: 'fahr' }, { ab: 40, w: 'kerz', f: 'mot' }] }, { tage: 25, B: [{ ab: 2, f: 'hv' }, { ab: 13, f: 'diag' }] }];
+  /** Fächer. g Fragengruppen, l nur Fragen zu diesen Themen, heft: eigener Bereich im Berichtsheft */
+  const FACH = { wart: { n: t('Service und Arbeitssicherheit', 'Обслуживание и охрана труда'), g: ['wa'], heft: 1 }, el: { n: t('Elektrik und Elektronik', 'Электрика и электроника'), g: ['el'], heft: 1 }, mot: { n: t('Motor und Abgas', 'Двигатель и выхлоп'), g: ['en'], heft: 1 }, fahr: { n: t('Fahrwerk, Bremse, Antrieb', 'Подвеска, тормоза, привод'), g: ['ch'], heft: 1 }, diag: { n: t('Diagnose vernetzter Systeme', 'Диагностика связанных систем'), g: ['el', 'en', 'ch'], l: ['can', 'sleep', 'ckp', 'drop', 'trim', 'boost', 'abs'], heft: 1 }, hv: { n: t('Hochvolttechnik', 'Высоковольтная техника'), g: ['hv'] } };
+  const HEFT = 3, NOTE = (p) => (p >= 92 ? 1 : p >= 81 ? 2 : p >= 67 ? 3 : p >= 50 ? 4 : p >= 30 ? 5 : 6), GEW1 = 0.35;
+  /* Prüfungen: q Fragen aus den Gruppen g, teile t schriftlich, p Arbeitsauftrag im Prüfungsmodus, kurs Arbeitstage Lehrgang davor */
   const EXAMS = {
-    gp1: { n: t('Gesellenprüfung Teil 1', 'Gesellenprüfung, часть 1'), xp: 400, rank: 1, q: 10, eur: 0, d: t('Vor dem Ende des zweiten Ausbildungsjahres. Die Kosten trägt der Ausbildungsbetrieb. 10 Fragen und ein Arbeitsauftrag im Prüfungsmodus.', 'До конца второго года. Расходы несёт предприятие. 10 вопросов и один заказ в режиме экзамена.') },
-    gp2: { n: t('Gesellenprüfung Teil 2', 'Gesellenprüfung, часть 2'), xp: 1050, rank: 3, q: 15, eur: 0, d: t('Abschluss der Ausbildung. Enthält seit der Ausbildungsordnung 2013 die Fachkunde Hochvolt Stufe 2S. 15 Fragen und ein Arbeitsauftrag im Prüfungsmodus.', 'Завершение обучения. По программе 2013 года включает допуск Hochvolt 2S. 15 вопросов и один заказ в режиме экзамена.') },
-    st: { n: t('Fortbildung Servicetechniker/in', 'Курс сервис-техника'), xp: 1800, rank: 4, q: 15, eur: 1950, d: t('Aufbau auf der Gesellenprüfung: Diagnose komplexer Systeme. 3.900 €, davon 50 % Zuschuss über das Aufstiegs-BAföG.', 'Надстройка над экзаменом подмастерья: диагностика сложных систем. 3.900 €, из них 50 % субсидия Aufstiegs-BAföG.') },
-    mp: { n: t('Meisterprüfung, Teile I bis IV', 'Экзамен на мастера, части I–IV'), xp: 2700, rank: 5, q: 20, eur: 4500, back: 5750, d: t('Teil I Praxis, II Fachtheorie, III Betriebswirtschaft und Recht, IV Berufs- und Arbeitspädagogik. Lehrgang und Prüfung 9.000 €, davon 50 % Zuschuss über das Aufstiegs-BAföG. Nach dem Bestehen werden 2.250 € Darlehen erlassen, dazu kommen 3.500 € Aufstiegsprämie Hessen.', 'Часть I практика, II теория, III экономика и право, IV педагогика. Курс и экзамен 9.000 €, из них 50 % субсидия Aufstiegs-BAföG. После сдачи списывают 2.250 € займа и выплачивают премию земли Hessen 3.500 €.') },
+    gp1: { n: t('Gesellenprüfung Teil 1', 'Gesellenprüfung, часть 1'), teile: 'tp', rank: 1, q: 10, g: ['wa', 'el', 'en', 'ch'], lvl: 2, eur: 0, d: t('Im zweiten Lehrjahr. Zählt 35 % der Gesellenprüfung. Teil 1 lässt sich nicht einzeln wiederholen (§ 31 HwO): Die Punkte stehen fest, die Ausbildung geht weiter. 10 Fragen und ein Arbeitsauftrag.', 'На втором году. Это 35 % всего экзамена. Отдельно часть 1 не пересдают (§ 31 HwO): баллы остаются, обучение продолжается. 10 вопросов и один заказ.') },
+    gp2: { n: t('Gesellenprüfung Teil 2', 'Gesellenprüfung, часть 2'), teile: 'tp', rank: 3, q: 15, g: ['el', 'en', 'ch', 'hv'], lvl: 3, eur: 0, d: t('Abschluss der Ausbildung, 65 %. Nötig sind 50 Punkte in Teil 2 und im Gesamtergebnis. 15 Fragen und ein Arbeitsauftrag.', 'Завершение обучения, 65 %. Нужно 50 баллов и за часть 2, и в общем итоге. 15 вопросов и один заказ.') },
+    st: { n: t('Fortbildung Servicetechniker/in', 'Курс сервис-техника'), teile: 'tp', rank: 4, q: 15, g: ['el', 'en', 'ch', 'hv'], lvl: 3, eur: 1950, kurs: 10, d: t('Freiwillig: Diagnose komplexer Systeme. Mehr Lohn und 5 % weniger Arbeitszeit. Für die Meisterprüfung nicht nötig. 3.900 €, davon 50 % Zuschuss über das Aufstiegs-BAföG.', 'По желанию: диагностика сложных систем. Выше зарплата и на 5 % меньше времени на работу. Для экзамена на мастера не нужен. 3.900 €, из них 50 % субсидия Aufstiegs-BAföG.') },
+    mp1: { n: t('Meisterprüfung Teil I: Praxis', 'Экзамен на мастера, часть I: практика'), mp: 1, teile: 'p', rank: 4, lvl: 3, eur: 1600, kurs: 10, d: t('Ein schwerer Arbeitsauftrag im Prüfungsmodus.', 'Один сложный заказ в режиме экзамена.') },
+    mp2: { n: t('Meisterprüfung Teil II: Fachtheorie', 'Экзамен на мастера, часть II: теория'), mp: 1, teile: 't', rank: 4, q: 15, g: ['el', 'en', 'ch', 'hv'], eur: 1200, kurs: 10, d: t('15 Fachfragen.', '15 вопросов по специальности.') },
+    mp3: { n: t('Meisterprüfung Teil III: Betriebswirtschaft und Recht', 'Экзамен на мастера, часть III: экономика и право'), mp: 1, teile: 't', rank: 4, q: 10, g: ['bw'], eur: 900, kurs: 5, d: t('10 Fragen zu Kalkulation, Vertrag, Steuern und Handwerksrecht.', '10 вопросов: калькуляция, договоры, налоги, ремесленное право.') },
+    mp4: { n: t('Meisterprüfung Teil IV: Berufs- und Arbeitspädagogik', 'Экзамен на мастера, часть IV: педагогика'), mp: 1, teile: 't', rank: 4, q: 10, g: ['pa'], eur: 800, kurs: 5, d: t('10 Fragen zur Ausbildung. Entspricht der Ausbildereignung.', '10 вопросов об обучении учеников. Даёт право быть наставником.') },
   };
+  const MP = ['mp1', 'mp2', 'mp3', 'mp4'], MPBACK = 5750; /* Erlass des Darlehens und Prämie Hessen nach allen vier Teilen */
+  /** Arbeit einem Bereich im Berichtsheft zuordnen */
+  const HEFTL = { drop: 'el', sleep: 'el', charge: 'el', ckp: 'el', can: 'el', hv: 'el', abs: 'fahr', brake: 'fahr', drive: 'fahr' }, HEFTW = { rad: 'fahr', reifen: 'fahr', bremsv: 'fahr', bremsh: 'fahr', oel: 'wart', luft: 'wart', wisch: 'wart', batt: 'el', lampe: 'el', kerz: 'mot' }, HEFTT = (id) => (/^(motorg?|zkd|wanne|kuehler|front)$/.test(id) ? 'mot' : /^(oel|oelauf|kwauf)$/.test(id) ? 'wart' : 'fahr');
 
   /* ---------- Räume ---------- */
   const SITES = [
@@ -97,7 +112,7 @@
 
   class Kar {
     constructor(s) { this.s = s || Kar.fresh(''); this.s.best ||= []; this.s.teile ||= []; this.s.kb ||= []; this.s.bring ||= []; /* Ankerpunkt des Kalenders. Alte Spielstände: heute ist heute */ this.s.kal ||= [HEUTE.iso(), this.s.day]; }
-    static fresh(name, seed = Math.floor(Math.random() * 1e9)) { return { v: 1, name, seed, kal: [HEUTE.iso(), 0], day: 0, aw: 0, eur: 1800, xp: 0, rank: 0, ruf: 3, rn: 0, site: 0, own: { dmm: [{}] }, emp: true, q: [], ex: {}, retry: {}, loan: null, staff: [], rate: 65, offers: [], cars: [], cur: null, id: 1, led: [], m: { in: 0, out: 0 }, hist: [], yr: 0, stat: { n: 0, ok: 0, best: 0, sold: 0, seen: [] }, ach: [], ev: null, evDay: 3, news: [], rent: null }; }
+    static fresh(name, seed = Math.floor(Math.random() * 1e9)) { return { v: 1, name, seed, kal: [HEUTE.iso(), 0], day: 0, aw: 0, eur: 1800, xp: 0, rank: 0, lehre: { t: 0, mehr: 0, N: {}, z: [], heft: {} }, ruf: 3, rn: 0, site: 0, own: { dmm: [{}] }, emp: true, q: [], ex: {}, retry: {}, loan: null, staff: [], rate: 65, offers: [], cars: [], cur: null, id: 1, led: [], m: { in: 0, out: 0 }, hist: [], yr: 0, stat: { n: 0, ok: 0, best: 0, sold: 0, seen: [] }, ach: [], ev: null, evDay: 3, news: [], rent: null }; }
     rnd() { const s = this.s; s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0; return s.seed / 4294967296; }
     pick(a) { return a[Math.floor(this.rnd() * a.length)]; }
     get site() { return SITES[this.s.site]; }
@@ -267,7 +282,7 @@
     yield(hands) { let L = this.services(), left = hands, aw = 0; for (const x of L) { const k = Math.min(left, x.aw); aw += k; left -= k; } return { aw, eur: aw * this.s.rate / 10 * (1 + this.margin) * 0.8 }; }
     get margin() { return this.n('lager') ? 0.28 : 0.2; }
     get buyF() { return this.n('lager') ? 0.68 : 0.74; }
-    get tf() { return 1 - (this.n('wagen') ? 0.06 : 0) - (this.n('komp') ? 0.08 : 0) - (this.n('lift') ? 0.1 : 0) - (this.n('lager') ? 0.04 : 0); }
+    get tf() { return 1 - (this.n('wagen') ? 0.06 : 0) - (this.n('komp') ? 0.08 : 0) - (this.n('lift') ? 0.1 : 0) - (this.n('lager') ? 0.04 : 0) - (this.s.ex.st !== undefined ? 0.05 : 0); }
     get handAw() { return this.s.staff.reduce((a, k) => a + STAFF[k].cap, 0); }
     /** Eigener Servicetag */
     serviceDay() { const y = this.yield(this.cap); if (y.aw < 1) return null; const eur = Math.round(y.eur); this.book(t('Servicearbeiten', 'Сервисные работы'), eur, 'srv'); this.s.yr += eur; this.gain(Math.round(y.aw * 0.25)); this.spend(this.cap - this.s.aw); return { ...y, eur }; }
@@ -277,7 +292,7 @@
     wage() { return Math.round(this.rank.pay * (this.s.rank < 4 ? 0.36 : 0.3)); }
 
     nextDay() {
-      const s = this.s; s.day++; s.rent = s.cur ? s.rent : null; if (s.emp && this.rank.pay) this.book(t('Vom Lohn für die Werkstatt', 'Из зарплаты на мастерскую'), Math.round(this.wage() / MON * 100) / 100, 'lohn'); else if (!this.rank.pay) s.emp = false;
+      const s = this.s; s.day++; s.rent = s.cur ? s.rent : null; if (s.emp && this.rank.pay) this.book(t('Vom Lohn für die Werkstatt', 'Из зарплаты на мастерскую'), Math.round(this.wage() / MON * 100) / 100, 'lohn'); else if (!this.rank.pay) s.emp = false; this.lehrtag();
       if (s.staff.length) { const y = this.yield(this.handAw), e = Math.round(y.eur); if (e) { this.book(t('Umsatz Team', 'Выручка команды'), e, 'srv'); s.yr += e; } s.last = { aw: Math.round(y.aw), cap: this.handAw, eur: e }; }
       this.filTag(); s.offers = s.offers.filter((o) => o.until > s.day); this.liefern(); this.karoFill(); for (const c of s.cars) if (c.st === 'sale' && this.rnd() < c.p) this.sold(c); s.cars = s.cars.filter((c) => c.st !== 'gone');
       s.ruf += (3 - s.ruf) * 0.0015; if (this.date().m !== this.date(s.day - 1).m) this.month(); this.fill(); if (!s.ev && s.day >= s.evDay && this.rnd() < 0.2) { const E = EVENTS.filter((e) => e.id !== s.evLast && (!e.ok || e.ok(this))); if (E.length) { s.ev = this.pick(E).id; s.evLast = s.ev; s.evDay = s.day + 7; } } this.check();
@@ -324,7 +339,7 @@
         const lab = r.solved ? Math.round(Math.min(r.aw, p.aw * 1.2) * s.rate / 10) : 0, tl = r.solved ? p.eur : 0, tip = r.solved && r.score >= 95 ? (o.vip ? 40 : 15) : 0; if (lab) B.push([t(`Arbeit ${Math.min(r.aw, Math.round(p.aw * 1.2))} AW zu ${s.rate} €/h`, `Работа ${Math.min(r.aw, Math.round(p.aw * 1.2))} AW по ${s.rate} €/ч`), lab]); if (tl) B.push([t('Teile laut Auftrag', 'Детали по заказу'), tl]); if (tip) B.push([t('Trinkgeld', 'Чаевые'), tip]); if (!r.solved) B.push([t('Keine Rechnung: Werk mangelhaft (§ 633 BGB)', 'Счёта нет: работа с недостатком (§ 633 BGB)'), 0]);
         if (lab + tl + tip) this.book(t(T0(j.n).de + (v ? ', ' + v.n : ''), T0(j.n).ru + (v ? ', ' + v.n : '')), lab + tl + tip, 'kunde'); s.yr += lab + tl; const stars = r.solved ? clamp(1.5 + r.score / 100 * 3.6 - Math.max(0, r.aw / p.aw - 1.6) * 0.8, 1, 5) : 1, w = (0.16 / (1 + s.rn * 0.02) + 0.05) * (o.vip ? 1.8 : 1) * (this.n('sofa') && stars > s.ruf ? 1.3 : 1); s.ruf = clamp(s.ruf + (stars - s.ruf) * w, 1, 5); s.rn++; r.stars = Math.round(stars * 2) / 2;
       } else if (o.kind === 'eigen') { const c = s.cars.find((x) => x.id === o.id); if (c) { if (r.solved) { c.st = 'ready'; c.val = Math.round(c.val * (0.86 + 0.12 * r.score / 100) / 10) * 10; } B.push([r.solved ? t('Marktwert jetzt etwa', 'Рыночная цена теперь около') : t('Fahrzeug weiter defekt', 'Машина всё ещё неисправна'), r.solved ? c.val : 0, 1]); } }
-      const base = [0, 80, 120, 170][lvl], xp = Math.round(base * r.score / 100 * (r.exam ? 1.4 : 1)) + (first ? 40 : 0); s.stat.n++; if (r.solved) { s.stat.ok++; if (first) s.stat.seen.push(o.fault); } if (r.score === 100) s.stat.best++; this.gain(xp); const d0 = s.day; this.spend(aw); this.check(); return { B, xp, first, aw, days: s.day - d0, stars: r.stars, kind: o.kind, car: o.id, sum: B.filter((b) => !b[2]).reduce((a, b) => a + b[1], 0) };
+      const base = [0, 80, 120, 170][lvl], xp = Math.round(base * r.score / 100 * (r.exam ? 1.4 : 1)) + (first ? 40 : 0); s.stat.n++; if (r.solved) { s.stat.ok++; if (first) s.stat.seen.push(o.fault); } if (r.score === 100) s.stat.best++; if (r.solved) { this.heft('diag', r.score); this.heft(HEFTL[K.FAULTS[o.fault]?.lesson] || 'mot', r.score); } this.gain(xp); const d0 = s.day; this.spend(aw); this.check(); return { B, xp, first, aw, days: s.day - d0, stars: r.stars, kind: o.kind, car: o.id, sum: B.filter((b) => !b[2]).reduce((a, b) => a + b[1], 0) };
     }
     /** mode: -1 schnell, 0 normal, 1 teuer */
     list(id, mode) { const c = this.s.cars.find((x) => x.id === id); if (!c || c.st !== 'ready' && c.st !== 'sale') return; c.st = 'sale'; c.ask = Math.round(this.wertVon(c) * (1 + mode * 0.08) / 10) * 10; c.p = [0.6, 0.38, 0.16][mode + 1]; c.mode = mode; }
@@ -337,15 +352,54 @@
 
     /* ----- Erfahrung, Prüfungen, Auszeichnungen ----- */
     gain(xp) { this.s.xp += xp; }
-    /** Was fehlt zum nächsten Rang */
-    next() { const q = RANKS[this.s.rank + 1]; return q ? { ...q, miss: Math.max(0, q.xp - this.s.xp), ok: this.met(q.need) } : null; }
-    met(n) { const s = this.s; return !n || (n === 'r4' ? s.site >= 3 : n === 'r5' ? s.site >= 4 && s.ruf >= 4.3 : !!s.ex[n]); }
-    examCan(k) { const e = EXAMS[k], s = this.s; if (s.ex[k]) return t('Bestanden.', 'Сдан.'); if (s.rank < e.rank) return t('Rang fehlt: ' + RANKS[e.rank].n.de, 'Нужно звание: ' + RANKS[e.rank].n.ru); if (s.xp < e.xp) return t(`Noch ${e.xp - s.xp} EP.`, `Ещё ${e.xp - s.xp} опыта.`); if (s.day < (s.retry[k] || 0)) return t(`Wiederholung in ${K.tg(s.retry[k] - s.day, 1)}.`, `Пересдача через ${s.retry[k] - s.day} дн.`); if (!s.paid?.[k] && e.eur > s.eur) return t('Zu wenig Geld.', 'Не хватает денег.'); return null; }
-    examPay(k) { const e = EXAMS[k]; if (e.eur && !this.s.paid?.[k]) this.book(e.n, -e.eur); this.s.paid = { ...this.s.paid, [k]: 1 }; }
-    /** teil: 't' Theorie, 'p' Praxis; Punkte 0 bis 100, bestanden ab 50 */
-    examPart(k, teil, pt) { const s = this.s, x = (s.exr = s.exr || {})[k] = s.exr[k] || {}; if (pt < 50) { delete s.exr[k]; s.retry[k] = s.day + 10; this.say(t(`${EXAMS[k].n.de} nicht bestanden. Wiederholung nach 10 Arbeitstagen.`, `${EXAMS[k].n.ru}: не сдан. Пересдача через 10 рабочих дней.`), 1); return 'fail'; } x[teil] = pt; if (x.t === undefined || x.p === undefined) return 'part'; s.ex[k] = Math.round((x.t + x.p) / 2); delete s.exr[k]; if (EXAMS[k].back) this.book(t('Aufstiegs-BAföG und Prämie Hessen', 'Aufstiegs-BAföG и премия Hessen'), EXAMS[k].back); this.say(t(`${EXAMS[k].n.de} bestanden: ${s.ex[k]} Punkte.`, `${EXAMS[k].n.ru} сдан: ${s.ex[k]} баллов.`)); this.check(); return 'pass'; }
+    get azubi() { return this.s.rank < 4; }
+    /** Ausbildungsstand im laufenden Lehrjahr: t Arbeitstage, mehr Verlängerung durch Fehlzeiten, N Ergebnisse je Termin, z Zeugnisse, heft Einträge je Bereich [Anzahl, Punktsumme] */
+    get lehre() {
+      const s = this.s; if (s.lehre) return s.lehre; const alt = s.day > 0 || s.rank > 0, l = (s.lehre = { t: 0, mehr: 0, N: {}, z: [], heft: {} }); if (alt && s.rank < 4) { /* älterer Spielstand: Wer lange im selben Lehrjahr steckt, hat dessen Zeit hinter sich */ const P = LEHRE[s.rank]; l.t = s.xp >= [150, 400, 700, 1050][s.rank] ? P.tage - 10 : Math.min(P.tage - 15, s.day % 50); for (let i = 0; i < s.rank; i++) l.z.push(70); P.B.forEach((b, i) => { if (b.ab <= l.t) l.N[i] = 70; }); const n = Math.min(HEFT, Math.floor(s.xp / 200)); for (const f in FACH) if (FACH[f].heft && n) l.heft[f] = [n, n * 75]; } return l;
+    }
+    get lehrtage() { return LEHRE[this.s.rank].tage + this.lehre.mehr; }
+    /** Termine des Lehrjahrs mit Stand: spaeter, jetzt, versaeumt, fertig */
+    termine() { if (!this.azubi) return []; const l = this.lehre; return LEHRE[this.s.rank].B.map((b, i) => ({ ...b, i, pt: l.N[i], in: b.ab - l.t, rest: b.ab + FRIST - l.t, st: l.N[i] !== undefined ? 'fertig' : l.t < b.ab ? 'spaeter' : l.t <= b.ab + FRIST ? 'jetzt' : 'versaeumt' })); }
+    /** Ein Arbeitstag der Ausbildung */
+    lehrtag() {
+      const s = this.s; if (!this.azubi || s.vor) return; const l = this.lehre, post = (x) => (s.post ||= []).push(x); l.t++;
+      for (const b of this.termine()) { if (b.pt !== undefined) continue; if (l.t === b.ab) { post({ k: b.w ? 'uelu' : 'block', i: b.i }); this.say(b.w ? t('Einladung der Handwerkskammer: überbetrieblicher Lehrgang.', 'Приглашение из Handwerkskammer: межзаводской курс.') : t(`Berufsschule: Block „${FACH[b.f].n.de}“ beginnt.`, `Berufsschule: начинается блок «${FACH[b.f].n.ru}».`)); } else if (l.t === b.ab + FRIST + 1) { l.mehr += 5; post({ k: 'fehlt', i: b.i }); this.say(t('Termin versäumt: Das Lehrjahr verlängert sich um fünf Arbeitstage.', 'Занятие пропущено: год обучения продлён на пять рабочих дней.'), 1); } }
+      if (s.rank === 1 && l.t === 25 || s.rank === 3 && l.t === 12) post({ k: 'gp', id: s.rank === 1 ? 'gp1' : 'gp2' });
+    }
+    schnitt() { const L = Object.values(this.lehre.N); return L.length ? Math.round(L.reduce((a, b) => a + b, 0) / L.length) : null; }
+    /** Schulschnitt über alle Lehrjahre */
+    gesamt() { const l = this.lehre, L = [...l.z, ...(this.azubi && this.schnitt() !== null ? [this.schnitt()] : [])].filter((x) => x !== null); return L.length ? Math.round(L.reduce((a, b) => a + b, 0) / L.length) : 0; }
+    /** Termin wahrgenommen: pt Punkte. Kostet drei Arbeitstage */
+    terminFertig(i, pt) { const b = this.termine()[i]; if (!b || b.pt !== undefined || b.st === 'spaeter') return null; this.lehre.N[i] = Math.round(pt); this.heft(b.f, pt); this.gain(b.w ? 20 : 15); for (let d = 0; d < 3; d++) this.endDay(); return NOTE(pt); }
+    /** Eintrag im Berichtsheft (Ausbildungsnachweis): nur brauchbare Arbeit zählt */
+    heft(f, pt) { if (!this.azubi || !FACH[f]?.heft || pt < 50) return; const h = (this.lehre.heft[f] ||= [0, 0]); h[0]++; h[1] += Math.round(pt); }
+    /** Was als Nächstes kommt. In der Ausbildung zählt die Zeit; der Servicetechniker ist kein Pflichtschritt */
+    next() { const s = this.s, q = RANKS[s.rank + 1 + (RANKS[s.rank + 1]?.frei ? 1 : 0)]; return q ? { ...q, miss: Math.max(0, q.xp - s.xp), ok: this.met(q.need) } : null; }
+    met(n) { const s = this.s; return !n || (n === 'r4' ? s.site >= 3 : n === 'r5' ? s.site >= 4 && s.ruf >= 4.3 : n === 'mp' ? s.ex.mp !== undefined || MP.every((q) => s.ex[q] !== undefined) : s.ex[n] !== undefined); }
+    /** Zulassung zur Prüfung: Liste { n, ok } */
+    zulassung(k) {
+      const e = EXAMS[k], s = this.s, L = [], z = (de, ru, ok) => L.push({ n: t(de, ru), ok: !!ok }); if (this.azubi && (k === 'gp1' || k === 'gp2')) { const l = this.lehre;
+        if (k === 'gp1') { z('Zweites Lehrjahr, ab Tag 25', 'Второй год обучения, с 25-го дня', s.rank > 1 || s.rank === 1 && l.t >= 25); const n = Object.values(FACH).filter((f) => f.heft).length, h = Object.values(l.heft).filter((x) => x[0] > 0).length; z(`Berichtsheft: Einträge in 3 von ${n} Bereichen (${Math.min(h, n)})`, `Berichtsheft: записи в 3 разделах из ${n} (есть ${Math.min(h, n)})`, h >= 3); }
+        else { const gut = this.gesamt() >= 81 && (s.ex.gp1 || 0) >= 81; z('Teil 1 abgelegt', 'Часть 1 сдавалась', s.ex.gp1 !== undefined); if (s.rank < 3 && gut) z('Vorzeitig wegen guter Leistungen (§ 37 HwO): drittes Lehrjahr, ab Tag 35', 'Досрочно за хорошие оценки (§ 37 HwO): третий год, с 35-го дня', s.rank === 2 && l.t >= 35); else z('Viertes Lehrjahr, ab Tag 12', 'Четвёртый год обучения, с 12-го дня', s.rank === 3 && l.t >= 12); const off = Object.entries(FACH).filter(([f, x]) => x.heft && (l.heft[f]?.[0] || 0) < HEFT).map(([, x]) => x.n); z(off.length ? `Berichtsheft: noch offen ${off.map((x) => x.de).join(', ')}` : 'Berichtsheft vollständig (§ 36 HwO)', off.length ? `Berichtsheft: не хватает записей: ${off.map((x) => x.ru).join(', ')}` : 'Berichtsheft заполнен (§ 36 HwO)', !off.length); } }
+      else if (s.rank < e.rank) z('Gesellenprüfung bestanden', 'Сдан экзамен подмастерья', 0); if (e.kurs) z(`Lehrgang, ${e.kurs} Arbeitstage nebenher`, `Курс, ${e.kurs} рабочих дней параллельно`, s.kurs?.[k] !== undefined && s.day >= s.kurs[k]); return L;
+    }
+    /** Lehrgang buchen */
+    kursCan(k) { const e = EXAMS[k], s = this.s; if (s.ex[k] !== undefined) return t('Bestanden.', 'Сдан.'); if (s.rank < e.rank) return t('Erst die Gesellenprüfung.', 'Сначала экзамен подмастерья.'); if (s.kurs?.[k] !== undefined) return t('Schon gebucht.', 'Уже оплачен.'); return e.eur > s.eur ? t('Zu wenig Geld.', 'Не хватает денег.') : null; }
+    kursBuchen(k) { const e = this.kursCan(k); if (e) return e; const x = EXAMS[k], s = this.s; this.book(x.n, -x.eur); (s.kurs ||= {})[k] = s.day + x.kurs; return null; }
+    examCan(k) { const s = this.s; if (s.ex[k] !== undefined) return k === 'gp1' ? t('Abgelegt.', 'Сдавалась.') : t('Bestanden.', 'Сдан.'); const o = this.zulassung(k).find((x) => !x.ok); if (o) return s.kurs?.[k] > s.day && this.zulassung(k).filter((x) => !x.ok).length === 1 ? t(`Der Lehrgang läuft noch ${K.tg(s.kurs[k] - s.day, 1)}.`, `Курс идёт ещё ${s.kurs[k] - s.day} дн.`) : o.n; if (s.day < (s.retry[k] || 0)) return t(`Wiederholung in ${K.tg(s.retry[k] - s.day, 1)}.`, `Пересдача через ${s.retry[k] - s.day} дн.`); return null; }
+    /** Gesamtergebnis der Gesellenprüfung aus beiden Teilen */
+    gpNote(p2) { return Math.round(GEW1 * (this.s.ex.gp1 ?? 0) + (1 - GEW1) * p2); }
+    /** teil: 't' Theorie, 'p' Praxis; Punkte 0 bis 100. Teil 1 der Gesellenprüfung zählt, wie er ausfällt */
+    examPart(k, teil, pt) {
+      const s = this.s, E = EXAMS[k], x = ((s.exr ||= {})[k] ||= {}), fest = k === 'gp1', aus = (de, ru) => { delete s.exr[k]; s.retry[k] = s.day + 10; this.say(t(`${E.n.de} nicht bestanden${de}. Wiederholung nach 10 Arbeitstagen.`, `${E.n.ru}: не сдан${ru}. Пересдача через 10 рабочих дней.`), 1); return 'fail'; };
+      if (pt < 50 && !fest) return aus('', ''); x[teil] = pt; if ([...E.teile].some((q) => x[q] === undefined)) return 'part'; const erg = Math.round([...E.teile].reduce((a, q) => a + x[q], 0) / E.teile.length); if (k === 'gp2' && this.gpNote(erg) < 50) return aus(`: Gesamtergebnis ${this.gpNote(erg)} Punkte`, `: общий итог ${this.gpNote(erg)} баллов`); s.ex[k] = erg; delete s.exr[k]; if (k === 'gp2') s.ex.ges = this.gpNote(erg);
+      this.say(fest ? t(`Teil 1 abgelegt: ${erg} Punkte, sie zählen 35 %.`, `Часть 1 сдана: ${erg} баллов, это 35 % итога.`) : t(`${E.n.de} bestanden: ${k === 'gp2' ? s.ex.ges : erg} Punkte.`, `${E.n.ru} сдан: ${k === 'gp2' ? s.ex.ges : erg} баллов.`)); if (E.mp && s.ex.mp === undefined && MP.every((q) => s.ex[q] !== undefined)) { s.ex.mp = Math.round(MP.reduce((a, q) => a + s.ex[q], 0) / 4); this.book(t('Aufstiegs-BAföG und Prämie Hessen', 'Aufstiegs-BAföG и премия Hessen'), MPBACK); } this.check(); return 'pass';
+    }
+    /** Lehrjahr oder Rang wechseln */
     check() {
-      const s = this.s; for (;;) { const q = RANKS[s.rank + 1]; if (!q || s.xp < q.xp || !this.met(q.need)) break; s.rank++; this.say(t('Neuer Rang: ' + q.n.de, 'Новое звание: ' + q.n.ru)); (s.up = s.up || []).push(s.rank); if (!q.pay) s.emp = false; }
+      const s = this.s, auf = (i) => { s.rank = i; this.say(t((i < 4 ? 'Neues Lehrjahr: ' : 'Neuer Rang: ') + RANKS[i].n.de, (i < 4 ? 'Новый год обучения: ' : 'Новое звание: ') + RANKS[i].n.ru)); (s.up = s.up || []).push(i); if (!RANKS[i].pay) s.emp = false; };
+      while (s.rank < 3 && !s.vor && this.lehre.t >= this.lehrtage) { const l = this.lehre, z = this.schnitt() ?? 40; l.z.push(z); (s.post ||= []).push({ k: 'zeugnis', j: s.rank + 1, pt: z, N: LEHRE[s.rank].B.map((b, i) => [b.f, l.N[i] ?? 0, b.w ? 1 : 0]) }); Object.assign(l, { t: 0, mehr: 0, N: {} }); auf(s.rank + 1); }
+      for (;;) { if (s.rank < 4) { if (this.met('gp2')) auf(4); else break; continue; } const i = [s.rank + 2, s.rank + 1].find((q) => RANKS[q] && (q === s.rank + 1 || RANKS[s.rank + 1].frei) && s.xp >= RANKS[q].xp && this.met(RANKS[q].need)); if (!i) break; auf(i); }
       for (const a of ACH) if (!s.ach.includes(a.id) && a.ok(s, this)) { s.ach.push(a.id); this.say(t('Auszeichnung: ' + a.n.de, 'Награда: ' + a.n.ru)); (s.upA = s.upA || []).push(a.id); }
     }
     event(i) { const s = this.s, e = EVENTS.find((x) => x.id === s.ev); if (!e) return null; const o = e.o[i], r = o.go(this); s.ev = null; this.check(); return r; }
@@ -396,5 +450,5 @@
       { n: t('Selbst reparieren', 'Починить самому'), go: (k) => { eur(k, t('Einbruchschaden', 'Ущерб от взлома'), -430); k.spend(20); return t('430 € Material und zweieinhalb Stunden Arbeit pro Tür und Schloss.', '430 € на материалы и потраченное время.'); } }] },
   ];
 
-  Object.assign(K, { Kar, KAR: { RANKS, EXAMS, SITES, KH, OBJ, KAUF, FEST, FILG, FILK, FIL, GEAR, GI, QUAL, STAFF, LOANS, VALUE, ACH, EVENTS, MON, HEUTE, feiertage, AG, HEAVY, MINOR, fixOf, fixCost } });
+  Object.assign(K, { Kar, KAR: { RANKS, LEHRE, FACH, HEFT, NOTE, FRIST, MP, HEFTW, HEFTT, EXAMS, SITES, KH, OBJ, KAUF, FEST, FILG, FILK, FIL, GEAR, GI, QUAL, STAFF, LOANS, VALUE, ACH, EVENTS, MON, HEUTE, feiertage, AG, HEAVY, MINOR, fixOf, fixCost } });
 })(globalThis);

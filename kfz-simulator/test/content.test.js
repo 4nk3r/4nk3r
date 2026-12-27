@@ -7,7 +7,7 @@ test('Jedes Thema hat Film, Artikel und Fragen', () => {
   for (const l of K.LESSONS) { assert.ok(l.film && K.FILMS[l.film], l.id + ' ohne Film'); assert.ok(l.s.length >= 2 && l.s.every(([a, b]) => both(a) && both(b)), l.id); assert.ok(K.QUIZ.some((q) => q.l === l.id), l.id + ' ohne Frage'); }
 });
 test('Fragen: gültige Lösung, keine doppelten Antworten, Begründung in beiden Sprachen', () => {
-  for (const q of K.QUIZ) { assert.ok(q.a >= 0 && q.a < q.o.length, q.q.de); assert.equal(new Set(q.o.map((o) => JSON.stringify(o))).size, q.o.length, q.q.de); assert.ok(both(q.q) && both(q.w), q.q.de); assert.ok(K.LESSONS.some((l) => l.id === q.l), q.l); }
+  for (const q of K.QUIZ) { assert.ok(q.a >= 0 && q.a < q.o.length, q.q.de); assert.equal(new Set(q.o.map((o) => JSON.stringify(o))).size, q.o.length, q.q.de); assert.ok(both(q.q) && both(q.w), q.q.de); assert.ok(['wa', 'bw', 'pa'].includes(q.g) ? q.l === undefined : K.LESSONS.some((l) => l.id === q.l), q.l); }
   assert.equal(new Set(K.QUIZ.map((q) => q.q.de)).size, K.QUIZ.length);
 });
 test('Filme: Abschnitte aufsteigend, je Abschnitt ein vertonter Satz in beiden Sprachen', () => {

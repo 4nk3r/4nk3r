@@ -4,7 +4,7 @@
   const K = G.KFZ, { L, T, $, $$, store } = K, esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   let modus = store.get('modus', 'menue'), app = null; Object.defineProperty(K, 'modus', { get: () => modus, set: (m) => { modus = m; store.set('modus', m); } });
   /* Seiten je Ort. Der Ort wird beim Betreten gesetzt und beim Losfahren gelöscht */
-  const SEITEN = { werk: ['karriere', 'karosserie', 'platz'], teile: ['karriere'], handel: ['karriere'], kammer: ['karriere'], amt: ['karriere'], schule: ['karriere', 'lernen', 'test'], nfz: ['grube'] };
+  const SEITEN = { werk: ['karriere', 'karosserie', 'platz'], teile: ['karriere'], handel: ['karriere'], kammer: ['karriere', 'platz' /* überbetriebliche Unterweisung */], amt: ['karriere'], schule: ['karriere', 'lernen', 'test'], nfz: ['grube'] };
   /** Gehört die Seite h zum Modus und Ort? Liefert die Seite, die gezeigt wird */
   K.seite = (h) => {
     const top = h.split('-')[0]; if (!h || top === 'menue') return 'menue'; if (modus === 'menue') modus = 'x', K.modus = h === 'karriere' || h === 'markt' ? 'karriere' : 'frei';

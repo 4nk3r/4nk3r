@@ -121,5 +121,5 @@
     q('hv', 'Mindest-Isolationswiderstand nach UN R100 bei 400 V DC?', 'Минимальное сопротивление изоляции по UN R100 при 400 В DC?', ['400 Ω', '4 kΩ', '40 kΩ', '40 MΩ'], 2, '100 Ω/V · 400 V = 40 kΩ.', '100 Ом/В · 400 В = 40 кОм.', 'hv'),
     q('ex', 'Mit welchem Anteil zählt der Kundenauftrag in der Gesellenprüfung?', 'Какой вес имеет Kundenauftrag на экзамене?', ['10 %', '20 %', '35 %', '50 %'], 2, '§ 9 Abs. 1 der Ausbildungsverordnung.', '§ 9 абз. 1 положения об обучении.', 'exam'),
   ];
-  K.GROUPS = { el: t('Elektrik', 'Электрика'), en: t('Motor', 'Двигатель'), ch: t('Fahrwerk und Bremse', 'Ходовая и тормоза'), hv: t('Hochvolt', 'Высокое напряжение'), ex: t('Prüfung', 'Экзамен') };
+  K.GROUPS = { el: t('Elektrik', 'Электрика'), en: t('Motor', 'Двигатель'), ch: t('Fahrwerk und Bremse', 'Ходовая и тормоза'), hv: t('Hochvolt', 'Высокое напряжение'), wa: t('Service und Arbeitssicherheit', 'Обслуживание и охрана труда'), bw: t('Betriebswirtschaft und Recht (Meister)', 'Экономика и право (мастер)'), pa: t('Ausbildung anleiten (Meister)', 'Педагогика (мастер)'), ex: t('Prüfung', 'Экзамен') };
 })(globalThis);

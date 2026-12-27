@@ -234,7 +234,7 @@
     svEigen(c, teil, pl) {
       const V = K.VEHICLES[c.veh], Z = this.zustand(c), b = X.befund(Z, V).find((q) => q.id === teil), B = pl.bilanz(), n = name(teil, V), S = K.Service.ART[teil === 'bel0' ? 'bremsv' : 'bremsh'], sch = pl.sch ? round(S.scheiben(V) * this.buyF) : 0, ek = (b ? b.eur : 0) + sch, Q = [[t('Teile', 'Детали'), -ek]], aw = max(1, round((b ? b.aw : 4) * this.tf + pl.mehr));
       this.book(t(`${n.de}: ${K.vname(c.veh, 'de')}`, `${n.ru}: ${K.vname(c.veh, 'ru')}`), -ek, 'kfz'); if (pl.z.kost) { this.book(t('Fremdleistung: ' + n.de, 'Работы на стороне: ' + n.ru), -pl.z.kost, 'kfz'); Q.push([t('Fremdleistung', 'Работы на стороне'), -pl.z.kost]); }
-      const gut = wirkung(Z, V, teil, B), xp = round((6 + (b ? b.aw : 4) * 0.7) * B.score / 100); this.gain(xp); this.spend(aw); this.check(); return { Q, B, aw, xp, gut };
+      const gut = wirkung(Z, V, teil, B), xp = round((6 + (b ? b.aw : 4) * 0.7) * B.score / 100); this.gain(xp); if (gut) this.heft(A.HEFTT(teil), B.score); this.spend(aw); this.check(); return { Q, B, aw, xp, gut };
     },
     /** Wagen zum Partnerbetrieb oder zum Händler bringen: kostet Geld und Tage, der Wagen fehlt so lange */
     technik(c, id) {

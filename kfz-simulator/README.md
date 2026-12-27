@@ -202,6 +202,8 @@ Controller: `js/pult.js` fragt die Gamepad-Schnittstelle je Bild ab. Beim Fahren
 
 Radaufhängung: `achse()` in `js/bauteile.js` setzt Achsschenkel, Spritzblech, Federbein, Querlenker, Spurstange, Antriebswelle und Träger zusammen; Optionen `ohne…` lassen Teile weg, die eine Szene selbst als Einzelteil führt. Alle Teile beziehen sich auf die Nabenmitte, Schraubpunkte der Szenen in `werkbau.js` müssen dazu passen. `freischnitt(c, g, f)` öffnet mit `f` ein Fenster im Kotflügel, damit Feder und Domlager zu sehen sind.
 
+Ausbildung (`js/karriere.js`): Das Lehrjahr vergeht mit Arbeitstagen (`LEHRE`, gerafft auf 50 je Jahr), nie durch Aufträge. `termine()` liefert Berufsschulblöcke und überbetriebliche Lehrgänge, Fehlen verlängert das Jahr (`lehre.mehr`). `heft()` führt das Berichtsheft, `zulassung()` prüft die Voraussetzungen nach §§ 36, 36a und 37 HwO. Teil 1 der Gesellenprüfung zählt 35 Prozent und hält nichts auf. Die Meisterprüfung besteht aus vier selbständigen Teilen (`MP`), der Servicetechniker ist freiwillig.
+
 Fahrverhalten (`js/fahrwerk.js`): `hr` gibt der Hinterachse Haftreserve je Antrieb, damit Serienwagen untersteuern. `dmax` rechnet mit der Haftung, die nach Bremsen, Gas und Reifenzustand übrig ist. `lenke` stellt losgelassene Räder in die Rutschrichtung (Nachlauf) und verhindert das Aufschaukeln beim Gegenlenken. Geprüft in `test/drift.test.js`.
 
 Fehler am Arbeitsplatz ausbessern (`js/handgriff.js`): `P.pruef(gut, id, …)` trägt einen Fehler ein oder nimmt ihn zurück, sobald der Schritt richtig wiederholt ist; `P.rat()` und `rat` je Arbeit nennen den Weg dahin. Beschädigte Gewinde schneidet `gbohr` nach. Beim Lenker sind Federentlastung (`halt`) und Fahrhöhe (`last`) umschaltbar, `z.x.gum` merkt sich hängend angezogene Lagerbolzen.
