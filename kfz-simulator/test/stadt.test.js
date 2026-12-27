@@ -39,3 +39,16 @@ test('Dem Spieler wird die Vorfahrt nicht genommen; steht er und verzichtet, geh
     for (let i = 0; s < l.len; i++) { P(); V.step(0.05); s += v * 0.05; if (c.p === x) ein = 1; } assert.strictEqual(ein, 0, `Vorfahrt genommen: ${l.id} von ${x.A.id} ${x.turn}`);
     /* Spieler steht an der Kreuzung: nach kurzem Warten fährt der andere */ s = l.len - 2; const q = C.at(l, s); V.pl = { x: q[0], z: q[1], dx: l.d[0], dz: l.d[1], v: 0, L: 4.4, l, s }; for (let i = 0; i < 400 && c.p === x.A; i++) V.step(0.05); assert.notStrictEqual(c.p, x.A, `kommt nicht los: ${x.A.id} ${x.turn}`); V.clear(); } assert.ok(n0 > 20, String(n0));
 });
+/* ---------- Bremsverhalten ---------- */
+test('Verkehr: ein Spieler, der hinterherfährt, löst keine Bremsung aus, auch nicht beim Abbiegen', () => {
+  let ab = 0; for (const [D, k] of [[6, 1], [9, 1.5], [14, 1.5]]) for (const wer of [3, 20, 41]) { leer(); const V = new C.Verkehr(60, 11), z = V.cars[wer], T = [[z.x, z.z, z.dx, z.dz, 0]]; let weg = 0, war = 0;
+    for (let i = 0; i < 2400; i++) { let j = T.length - 1; while (j > 0 && weg - T[j][4] < D) j--; const t = T[j], n = C.near(t[0], t[1], t[2], t[3]), P = weg > D ? { x: t[0], z: t[1], dx: t[2], dz: t[3], v: z.v * k, L: 4.5, l: n.d < 3.4 ? n.l : null, s: n.s } : null; V.pl = null; const ohne = V.ahead(z)[0]; V.pl = P; assert.ok(V.ahead(z)[0] > ohne - 0.01, `bremst für den Hintermann: Abstand ${D}, Wagen ${wer}, Schritt ${i}`); V.step(0.05); weg += z.v * 0.05; T.push([z.x, z.z, z.dx, z.dz, weg]); const q = z.p.conn && z.p.turn !== 'g' ? 1 : 0; if (q && !war) ab++; war = q; } V.clear(); }
+  assert.ok(ab > 25, `nur ${ab} Abbiegevorgänge`);
+});
+test('Verkehr bremst für einen Spieler, der quer kommt und nicht mehr halten kann', () => {
+  leer(); const l = C.lanes.find((q) => q.len > 60), V = new C.Verkehr(0), c = { id: 1, p: l, s: 15, v: 10, f: 1, w: 0, L: 4.5, a: 0, nx: l.next[0], x: 0, z: 0, dx: 0, dz: 1, br: 0, bl: 0 }; l.cars.push(c); V.cars.push(c); V.pos(c); const q = C.at(l, 32);
+  for (const sg of [1, -1]) { V.pl = { x: q[0] - l.d[1] * sg * 14, z: q[1] + l.d[0] * sg * 14, dx: l.d[1] * sg, dz: -l.d[0] * sg, v: 14, L: 4.5, l: null, s: 0 }; assert.ok(V.ahead(c)[0] < 20, `Seite ${sg}`); } V.clear();
+});
+test('Verkehr bremst vor der Haltlinie gleichmäßig statt schlagartig', () => {
+  let hart = 0, km = 0; for (const seed of [11, 7]) { leer(); const V = new C.Verkehr(80, seed); for (let i = 0; i < 4800; i++) { V.step(0.05); for (const c of V.cars) { km += c.v * 0.05 / 1000; const h = V.T > 3 && c.a < -3.5 && c.v > 1.5; if (h && !c.hart) hart++; c.hart = h; } } V.clear(); } assert.ok(hart / km < 0.05, `${hart} Vollbremsungen auf ${km.toFixed(0)} km`);
+});
