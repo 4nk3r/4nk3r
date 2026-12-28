@@ -12,6 +12,10 @@
   }
   /** Haftpflicht mit Teilkasko je Monat, grob nach Leistung */
   const vers = (V) => Math.round(26 + V.kw * 0.28 + (V.zul >= 3500 ? 22 : 0));
+  /** Anlassen: bis zu zwölf Sekunden, ab der Hälfte mit etwas Gas, falls die Leerlaufabschaltung klemmt. Liefert, ob der Motor läuft */
+  K.starten = (c) => { const p = c.pedal; c.key = 2; for (let i = 0; i < 240 && !c.running; i++) { if (i === 120) c.pedal = 0.15; c.step(0.05); } c.key = 1; for (let i = 0; i < 20; i++) c.step(0.05); c.pedal = p; return c.running; };
+  /** Steht der Wagen? Bei Startbeschwerden immer, sonst entscheidet das Modell: auch ein CAN-Kurzschluss lässt den Motor nicht anspringen. Ergebnis je Fehler und Fahrzeug gemerkt */
+  const AN = new Map(), panne = (o) => { if (['nostart', 'start', 'drain'].includes(o.job)) return true; if (!o.fault || !K.FAULTS?.[o.fault] || !K.VEHICLES[o.veh]) return false; const k = o.fault + '|' + o.veh; if (!AN.has(k)) AN.set(k, K.starten(new K.Car([o.fault], { v: o.veh, Tc: 60 }))); return !AN.get(k); };
   Object.assign(P, {
     steuer, vers,
     /** Es gibt immer ein fahrbereites, zugelassenes Fahrzeug: alte Spielstände und Neuanfänge bekommen den Anfängerwagen */
@@ -24,7 +28,7 @@
     /** Darf der Wagen auf die Straße? null oder Grund */
     darf(c) { return c.zul || (c.kk ?? -1) >= this.s.day || this.s.q.includes('rot') ? null : t('Nicht zugelassen: Kurzzeitkennzeichen oder Zulassung nötig.', 'Не зарегистрирована: нужны краткосрочные номера или регистрация.'); },
     /** Springt an? Fahrzeuge mit Startproblem müssen erst instand gesetzt werden */
-    faehrt(c) { if (c.st === 'def' && ['nostart', 'start', 'drain'].includes(c.job)) return t('Springt nicht an: erst instand setzen.', 'Не заводится: сначала ремонт.'); const g = X.steht(this.zustand(c)); return g === 'leer' ? t('Der Tank ist leer.', 'Пустой бак.') : g ? t('Nicht fahrbereit: Motor oder Vorbau zerstört.', 'Не на ходу: разрушен мотор или передок.') : c.st === 'sale' ? t('Inseriert: erst aus dem Verkauf nehmen.', 'Выставлена на продажу: сначала снимите.') : null; },
+    faehrt(c) { if (c.st === 'def' && panne(c)) return t('Springt nicht an: erst instand setzen.', 'Не заводится: сначала ремонт.'); const g = X.steht(this.zustand(c)); return g === 'leer' ? t('Der Tank ist leer.', 'Пустой бак.') : g ? t('Nicht fahrbereit: Motor oder Vorbau zerstört.', 'Не на ходу: разрушен мотор или передок.') : c.st === 'sale' ? t('Inseriert: erst aus dem Verkauf nehmen.', 'Выставлена на продажу: сначала снимите.') : null; },
     nimm(id) { const c = this.s.cars.find((x) => x.id === id); if (!c) return null; const e = this.faehrt(c) || this.darf(c); if (e) return e; this.s.wag = id; return null; },
     /** Leihwagen vom Teilehändler, solange kein eigener Wagen fährt. Kosten je Arbeitstag */
     leihen() { const s = this.s; if (s.cars.some((c) => c.leih)) return null; if (s.eur < KOST.leih) return t('Zu wenig Geld.', 'Не хватает денег.'); const V = K.VEHICLES.milano, c = { id: s.id++, kind: 'eigen', veh: 'milano', st: 'ready', eur: 0, val: 0, zul: 1, hu: s.day + 400, leih: 1, km: V.km, km0: V.km }; c.z = X.neu(V, 0); c.z.km = V.km; s.cars.push(c); s.wag = c.id; this.book(t('Leihwagen', 'Прокат машины'), -KOST.leih, 'kfz'); return null; },
@@ -43,7 +47,7 @@
     tankPreis(Z, V, was) { const M = X.MENGE(V); if (was === 'tank') { const l = (1 - Z.tank) * M.tank; return { l, eur: r2(l * (V.fuel === 'diesel' ? KOST.diesel : KOST.otto)) }; } if (was === 'oel') { const l = Math.ceil((1 - Z.oel) * M.oel * 2) / 2; return { l, eur: r2(l * KOST.oel) }; } const l = Math.ceil((1 - Z.kw) * M.kw); return { l, eur: r2(l * KOST.kw) }; },
     tankstelle(Z, V, was) { const q = this.tankPreis(Z, V, was); let f = 1; if (q.eur > this.s.eur) { if (was !== 'tank' || this.s.eur < 5) return t('Zu wenig Geld.', 'Не хватает денег.'); f = this.s.eur / q.eur; } this.book({ tank: t('Kraftstoff', 'Топливо'), oel: t('Motoröl', 'Моторное масло'), kw: t('Kühlmittel', 'Антифриз') }[was], -r2(q.eur * f), 'kfz'); Z[was] += (1 - Z[was]) * f; Z._m = {}; return null; },
     /** Wo steht das Fahrzeug eines Kundenauftrags: hof, stadt (abholen) oder panne (springt nicht an, abschleppen) */
-    wo(o) { if (o.kind !== 'kunde' || o.geholt || o.veh === 'ev' || o.lock) return 'hof'; if (['nostart', 'start', 'drain'].includes(o.job)) return 'panne'; return hash(o.id * 3 + 1) < 0.55 ? 'stadt' : 'hof'; },
+    wo(o) { if (o.kind !== 'kunde' || o.geholt || o.veh === 'ev' || o.lock) return 'hof'; if (panne(o)) return 'panne'; return hash(o.id * 3 + 1) < 0.55 ? 'stadt' : 'hof'; },
     gebracht(id, err = 0) { const s = this.s, i = s.bring.findIndex((x) => x.id === id); if (i < 0) return; s.bring.splice(i, 1); this.book(t('Fahrzeug zum Kunden gebracht', 'Машина возвращена клиенту'), 25, 'kunde'); s.ruf = Math.min(5, Math.max(1, s.ruf + (err ? -0.02 : 0.05))); this.gain(err ? 8 : 15); this.spend(3); this.check(); },
   });
   /* Laufende Kosten der zugelassenen Fahrzeuge im Monat */
