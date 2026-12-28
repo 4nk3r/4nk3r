@@ -9,7 +9,7 @@
   const EAR = { m: [0.95, 0.3, 1, 1, 1, 0.7, 1], u: [0.25, 1.15, 0.55, 0.5, 0.5, 1, 1], i: [0.6, 0.55, 0.6, 0.2, 0.3, 0.6, 0.16] };
   const db = (x) => Math.pow(10, x / 20), dec = {}; let lad = null; const Kai = 1.4, Kzi = 2.5, Kpu = 0.04, Kge = 0.07;
   /** Aufnahme entpacken: mu-law nach Gleitkomma */
-  const bank = (f, i) => dec[f + i] || (dec[f + i] = (() => { const q = i < 0 ? { d: K.BANK[f] } : K.BANK[f][i], b = atob(q.d), z = new Float32Array(b.length); for (let k = 0; k < z.length; k++) { const y = b.charCodeAt(k) / 127.5 - 1; z[k] = Math.sign(y) * (Math.pow(256, Math.abs(y)) - 1) / 255; } return { ...q, z }; })());
+  const bank = (f, i) => dec[f + i] || (dec[f + i] = (() => { const q = i < 0 ? { d: K.BANK[f] } : K.BANK[f][i], z = K.mulaw(q.d); return { ...q, z }; })());
 
   /** Liest eine Schicht an der Kurbelwellenstellung P (in Zündungen). Springt in unregelmäßigen Abständen weich an eine andere Stelle, damit keine Schleife hörbar wird. */
   class Head {
@@ -39,7 +39,7 @@
         hiss: s.running ? Math.sqrt(s.leak || 0) * Math.max(0, P0 - s.map) / 70 * 0.12 + (s.map > P0 + 3 ? Math.sqrt(s.boostLeak || 0) * Math.sqrt((s.map - P0) / 60) * 0.055 : 0) : 0, exl: s.running ? (s.exLeak || 0) * 9 : 0, crank: s.key === 2 && !s.running && s.rpm > 5 ? 1 : 0, pump: s.pump ? 1 : 0, gen: s.genBad && s.running ? 1 : 0 };
       const M = this.mk; M.setz(this.rpm); const kl = 1 - Math.exp(-TAU * 160 / fs), kh = 1 - Math.exp(-TAU * 2200 / fs), k1 = 1 - Math.exp(-TAU * 900 / fs), k2 = 1 - Math.exp(-TAU * 260 / fs), fd = Math.exp(-1 / (0.4 * fs)), kt = 1 - Math.exp(-TAU * (9000 - 4200 * Math.min(1, Math.max(0, (this.rpm - v.idle) / (v.rpmP - v.idle)))) / fs);
       for (let i = 0; i < n; i++) {
-        for (const k in T) if (k !== 'rpm') this[k] += (T[k] - this[k]) * a; /* Drehzahl zweistufig glätten: Das Modell liefert sie nur alle 50 bis 100 ms, Stufen wären als Triller zu hören */ this.rg += (T.rpm - this.rg) * ar; this.rpm += (this.rg - this.rpm) * ar; for (let k = 0; k < 7; k++) this.ear[k] += (ear[k] - this.ear[k]) * a * 0.3;
+        /* ausgeschrieben statt als Schleife über Namen: das läuft 48000-mal je Sekunde */ this.fire += (T.fire - this.fire) * a; this.load += (T.load - this.load) * a; this.suck += (T.suck - this.suck) * a; this.boost += (T.boost - this.boost) * a; this.hiss += (T.hiss - this.hiss) * a; this.exl += (T.exl - this.exl) * a; this.crank += (T.crank - this.crank) * a; this.pump += (T.pump - this.pump) * a; this.gen += (T.gen - this.gen) * a; /* Drehzahl zweistufig glätten: Das Modell liefert sie nur alle 50 bis 100 ms, Stufen wären als Triller zu hören */ this.rg += (T.rpm - this.rg) * ar; this.rpm += (this.rg - this.rpm) * ar; { const E = this.ear; for (let k = 0; k < 7; k++) E[k] += (ear[k] - E[k]) * a * 0.3; }
         const nz = this.rnd() * 2 - 1; this.flare *= fd; this.drift += (nz * 0.15 - this.drift) * 0.0004;
         /* Kurbelwelle: Eine ausgefallene Verbrennung bremst, ein undichter Zylinder lässt den Anlasser durchrutschen */
         const slot = Math.round(this.P), d = this.P - slot, c = v.firing[((slot % N) + N) % N] - 1, w = Math.cos(Math.PI * d) ** 2, cp = s.comp ? s.comp[c] : 1;
@@ -55,7 +55,7 @@
         /* Ansaugung, Leck, Turbo, Pumpe, defekte Generatordiode */
         const ai = this.suck > 0.001 || this.boost > 0.001 ? this.tape('ai', 0.7 + rpm / 5000) * Kai : 0; this.n1 += (ai - this.n1) * k1; this.n2 += (this.n1 - this.n2) * k2; const inn = (this.n1 - this.n2) * this.suck * q.ein * (0.25 + this.load) * (0.7 + 0.3 * Math.cos(TAU * d)) * 0.05;
         const zi = this.hiss > 1e-4 || this.exl > 1e-4 ? this.tape('zi', 1) : 0, hi = zi * Kzi * this.hiss + this.exl * zi * w * w * 0.145;
-        /* Lader: Strömungsrauschen, kein Sinuston */ const tu = Math.pow(Math.min(1.2, this.boost), 1.3) * (this.n1 - this.n2) * 0.05;
+        /* Lader: Strömungsrauschen, kein Sinuston */ const tu = this.boost > 0 ? Math.pow(Math.min(1.2, this.boost), 1.3) * (this.n1 - this.n2) * 0.05 : 0;
         const pu = this.pump > 0.001 ? this.pump * this.tape('pu', 1 + this.drift * 2) * Kpu : 0, ge = this.gen > 0.001 ? this.gen * this.tape('ma', 0.35 + this.rpm / 2200) * Kge : 0;
         let z = e + st * E[2] * 0.72 + (inn + ge) * E[0] + hi * E[3] + tu * E[4] + pu * E[5]; this.cab += (z - this.cab) * E[6]; this.cab2 += (this.cab - this.cab2) * E[6]; z = this.cab2;
         const o = 0.997 * (this.dc + z - this.dx); this.dx = z; this.dc = o; /* bis 0,66 unverändert, darüber weich begrenzt */ const g = o * 0.95, h = Math.abs(g); out[i] = h < 0.66 ? g : Math.sign(g) * (0.66 + 0.22 * Math.tanh((h - 0.66) / 0.22));
@@ -89,7 +89,9 @@
       if (car.key !== this.key) { this.arm = car.key === 2 ? 12 : 0; this.key = car.key; } if (this.arm > 0 && this.arm-- && car.rpm > 4) { this.arm = 0; if (!car.running || car.runT < 0.3) this.engage(); }
       const s = K.soundState(car, view); if (s.rpm < 3 && this.syn.rpm < 3 && !s.pump) { this.next = 0; return; }
       if (this.next < c.currentTime + 0.01) this.next = c.currentTime + 0.04;
-      while (this.next < c.currentTime + 0.24) { const n = Math.round(c.sampleRate * 0.05), b = c.createBuffer(1, n, c.sampleRate); b.copyToChannel(this.syn.render(n, s), 0); const q = c.createBufferSource(); q.buffer = b; q.connect(this.gain); q.start(this.next); this.next += n / c.sampleRate; }
+      /* Stücke zu 20 ms. Wer in jedem Bild aufruft, füllt den Vorrat in kleinen Schritten nach, statt alle 100 ms zu rucken; wer selten kommt, füllt ihn ganz */
+      const jetzt = c.currentTime, selten = jetzt - this.zuletzt > 0.06, ziel = jetzt + (selten ? 0.24 : Math.min(0.24, Math.max(0.12, this.next - jetzt + 0.05))); this.zuletzt = jetzt;
+      while (this.next < ziel) { const n = Math.round(c.sampleRate * 0.02), b = c.createBuffer(1, n, c.sampleRate); b.copyToChannel(this.syn.render(n, s), 0); const q = c.createBufferSource(); q.buffer = b; q.connect(this.gain); q.start(this.next); this.next += n / c.sampleRate; }
     },
   };
 })(globalThis);

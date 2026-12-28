@@ -4,7 +4,8 @@
 (function (G) {
   const K = (G.KFZ = G.KFZ || {}), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   K.TON = K.TON || {}; K.tonStand = 0;
-  const mu = (d) => { const b = atob(d), z = new Float32Array(b.length); for (let k = 0; k < z.length; k++) { const y = b.charCodeAt(k) / 127.5 - 1; z[k] = Math.sign(y) * (Math.pow(256, Math.abs(y)) - 1) / 255; } return z; };
+  /* mu-law über eine Tafel der 256 möglichen Werte */ const MU = Float32Array.from({ length: 256 }, (_, i) => { const y = i / 127.5 - 1; return Math.sign(y) * (Math.pow(256, Math.abs(y)) - 1) / 255; });
+  const mu = (K.mulaw = (d) => { const b = atob(d), n = b.length, z = new Float32Array(n); for (let k = 0; k < n; k++) z[k] = MU[b.charCodeAt(k)]; return z; });
   /** Schicht auspacken: z Zündungen je Spiel, n Werte je Spiel, c Spiele, o Anfang, x Überblendung in Spielen, j Rücksprünge [von, nach, Ähnlichkeit], f Zündfrequenz der Aufnahme */
   const fertig = {}, schicht = (w) => { if (fertig[w]) return fertig[w]; const [k, r] = w.split('@'), t = K.TON[k]?.[r]; return t ? (fertig[w] = { ...t, w, a: mu(t.d), f: t.r * t.z / 120 }) : null; };
   /* Familien: Quelle@Drehzahl. u außen, m Motorraum, wo es eigene Aufnahmen gibt. *2: V12 aus einem Sechszylinder bei gleicher Drehzahl, ein Spiel deckt zwölf Zündungen */

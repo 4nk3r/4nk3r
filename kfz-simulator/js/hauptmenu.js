@@ -17,7 +17,7 @@
   };
   const tile = (k, ic, n, z = '', cls = '') => `<button type="button" class="hm-t ${cls}" data-hm="${k}">${K.ico(ic)}<b>${n}</b>${z ? `<small>${z}</small>` : ''}</button>`;
   function page(a) {
-    app = a; K.modus = 'menue'; const k = K.Werk.laden(), main = $('#main'), h = k && K.Werk.head(1);
+    app = a; K.modus = 'menue'; /* Stadtplan im Leerlauf vorbauen */ setTimeout(() => K.Stadt.vor(), 1200); const k = K.Werk.laden(), main = $('#main'), h = k && K.Werk.head(1);
     main.innerHTML = `<section class="hm"><div class="hm-k"><h1>Kfz-Simulator</h1><p>${L('Werkstatt, Straße und Ausbildung in Mainbrück', 'Мастерская, дорога и учёба в городе Mainbrück')}</p>
       <div class="hm-g">${h ? tile('weiter', 'karriere', L('Karriere fortsetzen', 'Продолжить карьеру'), `${esc(h.name)}. ${h.rank}, ${h.eur}`, 'gross') : tile('neu', 'karriere', L('Karriere beginnen', 'Начать карьеру'), L('Vom ersten Lehrjahr zum eigenen Betrieb', 'От ученика до своего предприятия'), 'gross')}</div>
       <h2>${L('Training ohne Karriere', 'Тренировка без карьеры')}</h2><div class="hm-g">${tile('stadt', 'stadt', L('Freie Fahrt', 'Свободная езда'))}${tile('werkstatt', 'werkstatt', L('Diagnoseaufträge', 'Заказы на диагностику'))}${tile('platz', 'rad', L('Räder, Bremsen, Service', 'Колёса, тормоза, сервис'))}${tile('karosserie', 'karosserie', L('Karosserie und Lack', 'Кузов и покраска'))}${tile('grube', 'grube', L('Lkw-Grube', 'Грузовики, яма'))}${tile('labor', 'labor', L('Fehlerlabor', 'Лаборатория'))}</div>
