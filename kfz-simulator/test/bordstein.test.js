@@ -13,3 +13,4 @@ test('Festsitzende Wagen verschwinden und erscheinen außer Sicht des Spielers',
   const V = new C.Verkehr(80, 4), P = { x: 300, z: 0, dx: 1, dz: 0, v: 0, L: 4.5 }; V.pl = P; for (const c of V.cars.slice(0, 30)) { V.versetze(c); assert.ok(Math.hypot(c.x - P.x, c.z - P.z) > 370, `${c.x}, ${c.z}`); }
   const c = V.cars.find((q) => Math.hypot(q.x - P.x, q.z - P.z) > 100) , m = []; V.versetze = (q) => m.push(Math.hypot(q.x - P.x, q.z - P.z)); void c; for (let i = 0; i < 2400; i++) V.step(0.05); for (const d of m) assert.ok(d > 200 || d < 9 || m.length < 4, String(d));
 });
+test('Kein Baum steht in einem Haus', () => { for (const [x, z] of C.trees) { const h = C.B.find((q) => { if (['windrad', 'pavillon', 'tankdach', 'solar', 'stand', 'brunnen'].includes(q.t)) return false; const n = q.f === 'n' || q.f === 's'; return Math.abs(x - q.x) < (n ? q.w : q.d) / 2 && Math.abs(z - q.z) < (n ? q.d : q.w) / 2; }); assert.ok(!h, `${h?.t} ${x.toFixed(1)}, ${z.toFixed(1)}`); } });

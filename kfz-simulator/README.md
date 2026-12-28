@@ -208,6 +208,8 @@ Stadtbild (`js/stadt_schmuck.js`, `js/stadt.js`): Der Nebel ist `FogExp2` mit ei
 
 Orte (`orte()` und `Punkte` in `js/stadt_schmuck.js`, `halle()` in `js/stadt.js`): Autohaus, Plätze, Tankstellen, Prüfstelle und Ämter haben eigene Baukörper; Einträge in `C.B` mit `selbst` zeichnet `houses()` nicht. Zwei sichtbare Flächen dürfen nie in einer Ebene liegen: Bodenlagen kommen über `stufe()` je 12 mm auseinander, der Bordstein liegt 13 mm über dem Gehweg. `Punkte` markiert jeden Ort mit einer Handlung (`handlungen()` in `js/stadt_fahrt.js`) dauerhaft.
 
+Bildtafeln (`HD`, `hv()`, `satz()`, `feinheit()` in `js/stadt_schmuck.js`): Straßen, Fassaden, Schilder und Laub zeichnet das Spiel selbst. `satz()` merkt sich den Zeichner, auf der hohen Grafikstufe entstehen die Tafeln zwei- bis viermal so groß. Zeichner müssen in Entwurfsmaßen arbeiten und bei jedem Aufruf dasselbe Bild liefern. Neue Grundrisse ohne Bewuchs kommen in `C.belegt`.
+
 Fahrverhalten (`js/fahrwerk.js`): `hr` gibt der Hinterachse Haftreserve je Antrieb, damit Serienwagen untersteuern. `dmax` rechnet mit der Haftung, die nach Bremsen, Gas und Reifenzustand übrig ist. `lenke` stellt losgelassene Räder in die Rutschrichtung (Nachlauf) und verhindert das Aufschaukeln beim Gegenlenken. Geprüft in `test/drift.test.js`.
 
 Fehler am Arbeitsplatz ausbessern (`js/handgriff.js`): `P.pruef(gut, id, …)` trägt einen Fehler ein oder nimmt ihn zurück, sobald der Schritt richtig wiederholt ist; `P.rat()` und `rat` je Arbeit nennen den Weg dahin. Beschädigte Gewinde schneidet `gbohr` nach. Beim Lenker sind Federentlastung (`halt`) und Fahrhöhe (`last`) umschaltbar, `z.x.gum` merkt sich hängend angezogene Lagerbolzen.
