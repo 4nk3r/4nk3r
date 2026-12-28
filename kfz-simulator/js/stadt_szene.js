@@ -2,7 +2,7 @@
 import { W, figur, rollstuhl, light } from './stadt.js'; import { orbit, sprechblase } from './stadt_treff.js';
 const K = globalThis.KFZ, C = K.CITY, { T, L, $, $$ } = K, Y = K.Story, esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), VAN = 'sprinter';
 let H = null, M = null; /* M: laufender Abschnitt */ export const init = (h) => { H = h; }; export const laeuft = () => M;
-const wer = (v) => (v === 't' ? Y.TANTE : Y.VATER), kar = () => K.Werk.k, hof = () => { const p = C.places.werk; return [p.x, p.z + 6, 0, 1]; };
+const wer = (v) => (v === 't' ? Y.TANTE : v === 'f' ? K.Amt.PRUEFER : Y.VATER), kar = () => K.Werk.k, hof = () => { const p = C.places.werk; return [p.x, p.z + 6, 0, 1]; };
 /* Winkel zur Wagennase, Abstand, Höhe, Zielhöhe, Versatz längs, Versatz seitlich */
 const BLICK = { person: [0.32, 4.1, 1.55, 1.15, 1.6, 1], wagen: [0.5, 5.6, 1.8, 1, 0.8, 0.5], front: [0.5, 5, 1.5, 0.8, 1.2, 0], heck: [2.45, 5.6, 1.6, 0.95, -1.4, 0], halle: [0.16, 8.2, 2.3, 1.7, -1, 0.6] };
 
@@ -63,6 +63,10 @@ export function fertig() { const k = kar(), G = H.G(); ende(); H.zeichneTafel();
 export function empfang(c) {
   const G = H.G(), k = kar(), V = K.VEHICLES[c.veh === 'ev' ? 'golf8' : c.veh]; if (M) ende(); else G.M?.weg?.(); G.M = null; const T0 = k.gespraech(c); K.Annahme.neuGp(); neu({ n: 'e', emp: 1 }); const r = (n) => K.Leute.hash(c.id, n), bl = r(40) < 0.3 && K.BLECH.profil(V.id) ? K.BLECH.zufall(V.id, ((q) => () => (q = q * 16807 % 2147483647) / 2147483647)(1 + Math.floor(r(41) * 1e9)), 1) : undefined; wagen(V.id, ...hof(), { km: c.km, bl }); steh(true); const p = T0.p, f = figur(p); f.userData.p = Y.VATER; /* spricht, wenn M.sprecher nicht die Tante ist */ hin(f, 1, 1.6);
   const fertigE = () => { K.Annahme.ende(T0); ende(); G.c = null; K.Werk.save(); K.Werk.hin('werk', T0.ok ? 'auf' : 'an'); }; M.zeichne = () => { const e = $('#st-tr'); e.hidden = false; e.classList.add('rede', 'emp'); H.box().classList.add('steh'); const m = M; K.Annahme.tafel(e, T0, fertigE, (s) => { if (M === m) m.redet = performance.now() + s * 1000; }); }; M.dia = { o: {} }; M.kunde = c; K.sfx('tuer_zu', { d: 0.3 }); H.zeichneTafel(); M.zeichne();
+}
+/** Der Betriebsprüfer am Tor: Begrüßung, danach geht es in der Werkstatt weiter */
+export function finanz() {
+  const G = H.G(), k = kar(), q = K.Amt.Y.S[Math.min(k.fa.n, 3)]; if (M) ende(); else G.M?.weg?.(); neu({ n: 'f' }); wetter('morgen'); wagen('golf2', ...hof(), { km: 412000, bl: { ...K.BLECH.neu(), f: '#8a8e90' } }); steh(true); hin(figur(K.Amt.PRUEFER), 1, 1.7); H.zeichneTafel(); K.sfx('tuer_zu', { d: 0.3 }); karte(q.karte, () => dialog(q.N, q, () => { ende(); wetter('tag'); G.M = G.nav = null; if (G.c?.road) G.c.endRoad(); G.c = null; k.faStart(); K.Werk.save(); K.Amt.offen = 1; K.Werk.hin('werk', 'kas'); }));
 }
 /** Wagen fährt nicht mehr oder steckt fest: Papa hilft, der Abschnitt beginnt neu */
 export function hilfe() { if (!M?.fahrt) return false; buchen(M.n); const n = M.n; H.G().M = null; fahrt(n); H.say(L('Papa ist mit dem Rad gekommen und hat geholfen. Der Abschnitt beginnt neu.', 'Отец приехал на велосипеде и помог. Отрезок начинается заново.')); return true; }
