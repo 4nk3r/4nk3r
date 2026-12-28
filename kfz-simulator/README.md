@@ -204,6 +204,8 @@ Radaufhängung: `achse()` in `js/bauteile.js` setzt Achsschenkel, Spritzblech, F
 
 Ausbildung (`js/karriere.js`): Das Lehrjahr vergeht mit Arbeitstagen (`LEHRE`, gerafft auf 50 je Jahr), nie durch Aufträge. `termine()` liefert Berufsschulblöcke und überbetriebliche Lehrgänge, Fehlen verlängert das Jahr (`lehre.mehr`). `heft()` führt das Berichtsheft, `zulassung()` prüft die Voraussetzungen nach §§ 36, 36a und 37 HwO. Teil 1 der Gesellenprüfung zählt 35 Prozent und hält nichts auf. Die Meisterprüfung besteht aus vier selbständigen Teilen (`MP`), der Servicetechniker ist freiwillig.
 
+Stadtbild (`js/stadt_schmuck.js`, `js/stadt.js`): Der Nebel ist `FogExp2` mit eigener Kurve; `nebel()` setzt die Sichtweite `W.sicht` je Grafikstufe und Wetter. Verkehr, Bäume und Laternen enden genau dort. Ab 170 m fahren Wagen als grobes Netz (`grob()`). `moebel()` verteilt Straßendeko, Gärten und Felder, `Gras` setzt Büschel kachelweise um den Spieler, `Wolken` zeichnet Reifenqualm, Staub und Gischt mit einem Aufruf.
+
 Fahrverhalten (`js/fahrwerk.js`): `hr` gibt der Hinterachse Haftreserve je Antrieb, damit Serienwagen untersteuern. `dmax` rechnet mit der Haftung, die nach Bremsen, Gas und Reifenzustand übrig ist. `lenke` stellt losgelassene Räder in die Rutschrichtung (Nachlauf) und verhindert das Aufschaukeln beim Gegenlenken. Geprüft in `test/drift.test.js`.
 
 Fehler am Arbeitsplatz ausbessern (`js/handgriff.js`): `P.pruef(gut, id, …)` trägt einen Fehler ein oder nimmt ihn zurück, sobald der Schritt richtig wiederholt ist; `P.rat()` und `rat` je Arbeit nennen den Weg dahin. Beschädigte Gewinde schneidet `gbohr` nach. Beim Lenker sind Federentlastung (`halt`) und Fahrhöhe (`last`) umschaltbar, `z.x.gum` merkt sich hängend angezogene Lagerbolzen.
