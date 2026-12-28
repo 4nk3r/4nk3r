@@ -66,7 +66,7 @@ export function empfang(c) {
 }
 /** Der Betriebsprüfer am Tor: Begrüßung, danach geht es in der Werkstatt weiter */
 export function finanz() {
-  const G = H.G(), k = kar(), q = K.Amt.Y.S[Math.min(k.fa.n, 3)]; if (M) ende(); else G.M?.weg?.(); neu({ n: 'f' }); wetter('morgen'); wagen('golf2', ...hof(), { km: 412000, bl: { ...K.BLECH.neu(), f: '#8a8e90' } }); steh(true); hin(figur(K.Amt.PRUEFER), 1, 1.7); H.zeichneTafel(); K.sfx('tuer_zu', { d: 0.3 }); karte(q.karte, () => dialog(q.N, q, () => { ende(); wetter('tag'); G.M = G.nav = null; if (G.c?.road) G.c.endRoad(); G.c = null; k.faStart(); K.Werk.save(); K.Amt.offen = 1; K.Werk.hin('werk', 'kas'); }));
+  const G = H.G(), k = kar(), q = K.Amt.szene(k); if (M) ende(); else G.M?.weg?.(); neu({ n: 'f' }); wetter('morgen'); wagen('golf2', ...hof(), { km: 412000, bl: { ...K.BLECH.neu(), f: '#8a8e90' } }); steh(true); hin(figur(K.Amt.PRUEFER), 1, 1.7); H.zeichneTafel(); K.sfx('tuer_zu', { d: 0.3 }); karte(q.karte, () => dialog(q.N, q, () => { ende(); wetter('tag'); G.M = G.nav = null; if (G.c?.road) G.c.endRoad(); G.c = null; k.faStart(); K.Werk.save(); K.Amt.offen = 1; K.Werk.hin('werk', 'kas'); }));
 }
 /** Wagen fährt nicht mehr oder steckt fest: Papa hilft, der Abschnitt beginnt neu */
 export function hilfe() { if (!M?.fahrt) return false; buchen(M.n); const n = M.n; H.G().M = null; fahrt(n); H.say(L('Papa ist mit dem Rad gekommen und hat geholfen. Der Abschnitt beginnt neu.', 'Отец приехал на велосипеде и помог. Отрезок начинается заново.')); return true; }

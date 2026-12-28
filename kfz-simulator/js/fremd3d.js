@@ -15,6 +15,8 @@ const LICHT = ['#000', '#ff2010', '#fff2d8', '#ff8a10', '#ffffff'];
 /** Lack in einer Mischtextur: Alpha 0 heißt einfärben */
 export const maske = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uLack = { value: m.userData.lack }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uLack;').replace('#include <map_fragment>', 'vec4 tx = texture2D(map, vMapUv); diffuseColor.rgb *= mix(tx.rgb * uLack, tx.rgb, tx.a);'); }; m.customProgramCacheKey = () => 'maske'; };
 const L = {};
+/** Spiegelungen aus der Szene E für S. Nach dem Verlust der Grafikausgabe (App im Hintergrund) ist das gerechnete Bild leer: neu rechnen, sonst bleibt die Halle dunkel */
+export function umgebung(R, S, E, unschaerfe) { const bau = () => { const P = new THREE.PMREMGenerator(R); S.environment = P.fromScene(E, unschaerfe).texture; P.dispose(); }; bau(); R.domElement.addEventListener('webglcontextrestored', bau); }
 /** Modell laden. Ergebnis: q Maße, bau(farbe) liefert { g, raeder, lenk, haube, licht } */
 export const fremd = (id) => (L[id] = L[id] || (async () => {
   if (!K.FREMD?.[id]) await script(`js/f/${id}.js`); const d = K.FREMD[id]; delete K.FREMD[id]; const farb = new Set(d.s.map((s) => s.t).filter((x) => x !== undefined)), T = await Promise.all(d.t.map((t, i) => bild(t, farb.has(i)))), N = d.p.map((p) => [p.r, p.s, netzT(p, d.k)]);
