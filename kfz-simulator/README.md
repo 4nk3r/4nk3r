@@ -206,6 +206,8 @@ Ausbildung (`js/karriere.js`): Das Lehrjahr vergeht mit Arbeitstagen (`LEHRE`, g
 
 Stadtbild (`js/stadt_schmuck.js`, `js/stadt.js`): Der Nebel ist `FogExp2` mit eigener Kurve; `nebel()` setzt die Sichtweite `W.sicht` je Grafikstufe und Wetter. Verkehr, Bäume und Laternen enden genau dort. Ab 170 m fahren Wagen als grobes Netz (`grob()`). `moebel()` verteilt Straßendeko, Gärten und Felder, `Gras` setzt Büschel kachelweise um den Spieler, `Wolken` zeichnet Reifenqualm, Staub und Gischt mit einem Aufruf.
 
+Orte (`orte()` und `Punkte` in `js/stadt_schmuck.js`, `halle()` in `js/stadt.js`): Autohaus, Plätze, Tankstellen, Prüfstelle und Ämter haben eigene Baukörper; Einträge in `C.B` mit `selbst` zeichnet `houses()` nicht. Zwei sichtbare Flächen dürfen nie in einer Ebene liegen: Bodenlagen kommen über `stufe()` je 12 mm auseinander, der Bordstein liegt 13 mm über dem Gehweg. `Punkte` markiert jeden Ort mit einer Handlung (`handlungen()` in `js/stadt_fahrt.js`) dauerhaft.
+
 Fahrverhalten (`js/fahrwerk.js`): `hr` gibt der Hinterachse Haftreserve je Antrieb, damit Serienwagen untersteuern. `dmax` rechnet mit der Haftung, die nach Bremsen, Gas und Reifenzustand übrig ist. `lenke` stellt losgelassene Räder in die Rutschrichtung (Nachlauf) und verhindert das Aufschaukeln beim Gegenlenken. Geprüft in `test/drift.test.js`.
 
 Fehler am Arbeitsplatz ausbessern (`js/handgriff.js`): `P.pruef(gut, id, …)` trägt einen Fehler ein oder nimmt ihn zurück, sobald der Schritt richtig wiederholt ist; `P.rat()` und `rat` je Arbeit nennen den Weg dahin. Beschädigte Gewinde schneidet `gbohr` nach. Beim Lenker sind Federentlastung (`halt`) und Fahrhöhe (`last`) umschaltbar, `z.x.gum` merkt sich hängend angezogene Lagerbolzen.
