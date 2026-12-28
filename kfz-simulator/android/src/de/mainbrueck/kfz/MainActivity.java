@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
   static final String HOST = "appassets.androidplatform.net", START = "https://" + HOST + "/index.html";
   static final Map<String, String> MIME = new HashMap<>();
   static {
-    String[][] m = {{"html", "text/html"}, {"js", "text/javascript"}, {"css", "text/css"}, {"webp", "image/webp"}, {"png", "image/png"}, {"jpg", "image/jpeg"}, {"svg", "image/svg+xml"}, {"ttf", "font/ttf"}, {"txt", "text/plain"}, {"json", "application/json"}, {"mp3", "audio/mpeg"}};
+    String[][] m = {{"html", "text/html"}, {"js", "text/javascript"}, {"css", "text/css"}, {"webp", "image/webp"}, {"png", "image/png"}, {"jpg", "image/jpeg"}, {"svg", "image/svg+xml"}, {"ttf", "font/ttf"}, {"woff2", "font/woff2"}, {"txt", "text/plain"}, {"json", "application/json"}, {"mp3", "audio/mpeg"}};
     for (String[] x : m) MIME.put(x[0], x[1]);
   }
   FrameLayout root; WebView web; View full; WebChromeClient.CustomViewCallback fullEnd;
