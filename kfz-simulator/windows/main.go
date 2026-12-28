@@ -27,6 +27,8 @@ func main() {
 	// Wails leert WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS; build.sh ergänzt dort das Lesen von KFZ_WEBVIEW_ARGS.
 	os.Setenv("KFZ_WEBVIEW_ARGS", os.Getenv("KFZ_WEBVIEW_ARGS")+" --force_high_performance_gpu --autoplay-policy=no-user-gesture-required")
 
+	daten := filepath.Join(base, name)
+	app := neueApp(daten)
 	var ctx context.Context
 	m := windows.DefaultMessages()
 	m.MissingRequirements = "WebView2"
@@ -42,6 +44,7 @@ func main() {
 		BackgroundColour: options.NewRGB(7, 41, 79),
 		AssetServer:      &assetserver.Options{Assets: www()},
 		OnStartup:        func(c context.Context) { ctx = c },
+		Bind:             []interface{}{app},
 		SingleInstanceLock: &options.SingleInstanceLock{UniqueId: "de.mainbrueck.kfz", OnSecondInstanceLaunch: func(options.SecondInstanceData) {
 			if ctx != nil {
 				runtime.WindowUnminimise(ctx)
@@ -50,7 +53,7 @@ func main() {
 		}},
 		Windows: &windows.Options{
 			WebviewBrowserPath:  os.Getenv("KFZ_WEBVIEW"), // nur zum Prüfen: Ordner einer mitgelieferten WebView2
-			WebviewUserDataPath: filepath.Join(base, name), Theme: windows.Dark, Messages: m, DisablePinchZoom: true,
+			WebviewUserDataPath: daten, Theme: windows.Dark, Messages: m, DisablePinchZoom: true,
 			CustomTheme: &windows.ThemeSettings{DarkModeTitleBar: windows.RGB(7, 41, 79), DarkModeTitleBarInactive: windows.RGB(7, 41, 79), DarkModeTitleText: windows.RGB(255, 255, 255), DarkModeTitleTextInactive: windows.RGB(170, 190, 210), DarkModeBorder: windows.RGB(7, 41, 79), DarkModeBorderInactive: windows.RGB(7, 41, 79)},
 		},
 	})

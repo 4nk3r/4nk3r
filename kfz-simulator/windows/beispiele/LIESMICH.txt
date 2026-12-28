@@ -1,0 +1,26 @@
+MODS / МОДЫ
+===========
+
+РУССКИЙ
+Меню открывается клавишей F9 или Insert. Файлы из этой папки включаются в разделе «Моды».
+
+1. Данные машин, файл .json
+   { "name": "Название", "fahrzeuge": { "golf2": { "nm": 290, "kw": 160 } } }
+   Поля: nm крутящий момент, kw мощность, rpmP обороты максимальной мощности, nk максимальные обороты,
+   mass масса в кг, cwa сопротивление воздуха (cw x площадь), ia главная передача, ig список передач,
+   sperr блокировка дифференциала 0..1, drive привод: fwd, rwd, awd.
+   Код машины виден в разделе «Характеристики»: измените значения и нажмите «Сохранить как мод».
+
+2. Программа, файл .js
+   Доступно: Mod.an('takt', (dt, G, W) => {}) каждый кадр поездки, Mod.knopf('текст', функция) кнопка в меню,
+   Mod.meldung('текст') сообщение, Mod.fahrzeug('golf2', { nm: 290 }) данные машины,
+   Mod.spielwerte значения меню, Mod.stadt() доступ к 3D-городу, K вся игра.
+   Программа может изменить всё, включая сохранения. Включайте только моды, которым доверяете.
+   Если мод помешал запуску, при следующем старте он отключится сам.
+
+DEUTSCH
+Das Menü öffnet F9 oder Einfg. Dateien aus diesem Ordner werden unter „Mods“ eingeschaltet.
+Felder und Funktionen wie oben: nm Drehmoment, kw Leistung, rpmP Drehzahl der Höchstleistung, nk Höchstdrehzahl,
+mass Leergewicht, cwa Luftwiderstand, ia Achsübersetzung, ig Gangübersetzungen, sperr Sperre 0..1, drive Antrieb.
+Programme (.js) können alles verändern, auch Spielstände. Nur einschalten, was aus vertrauenswürdiger Quelle kommt.
+Stört ein Mod den Start, ist er beim nächsten Mal ausgeschaltet.

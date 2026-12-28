@@ -1,0 +1,6 @@
+{
+  "name": "Golf II Turbo",
+  "fahrzeuge": {
+    "golf2": { "nm": 290, "kw": 160, "rpmP": 5800, "nk": 6800, "mass": 940, "drive": "awd", "sperr": 0.4 }
+  }
+}
