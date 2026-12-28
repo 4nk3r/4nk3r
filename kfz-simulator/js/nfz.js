@@ -2,7 +2,7 @@
    Prüfkriterien der Bremsanlage: DGUV Grundsatz 314-003, Anhang, V 1.6 bis V 1.7.4. Grube: DGUV Regel 109-009, 13.5 und 9.4.3.
    Verschleiß- und Anzugswerte sind Übungswerte eines typischen 18-t-Fahrzeugs; verbindlich ist die Herstellerangabe. Drücke in bar Überdruck, Kräfte in kN, Zeit in s. */
 (function (G) {
-  const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru }), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), R4 = ['VL', 'VR', 'HL', 'HR'], je = (x) => Object.fromEntries(R4.map((r) => [r, x])), { min, max, exp, abs } = Math;
+  const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru }), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), R4 = ['VL', 'VR', 'HL', 'HR'], je = (x) => Object.fromEntries(R4.map((r) => [r, x])), { min, max, abs } = Math;
   const SOLL = { ab: [9.5, 10.5], ein: [8, 9], voll: 480, dicht: 0.4, drei: 2.1, sich: 4.5, spiel: [0.6, 1.1], belag: 3, scheibe: 37, neuB: 21, neuS: 45, mutter: 600, zapfen: 0.6, lager: 0.15, kreuz: 0.2, batt: 12.4, diff: 0.3, start: 18, lade: [27.6, 28.8], bbA: 45, fbA: 16, seite: 25, abs: 0.4, oel: 0 };
   /* Achslasten im fahrbereiten Zustand ohne Auflieger, zulässige Gesamtmasse 18,6 t */
   const LAST = { VL: 24.5, VR: 24.5, HL: 11, HR: 11 }, ZGM = 18600 * 9.81 / 1000;

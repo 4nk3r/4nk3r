@@ -829,7 +829,6 @@ Letzter Preis steht hinter der Scheibe. Vorletzter auch. | Последняя ц
     { id: 'hafen', ort: 'platz3', n: { de: 'Export-Kfz Osthafen', ru: 'Export-Kfz Osthafen' }, h: 0.2, auf: 0.92, kl: 'kies' }];
 
   const FREAK = Object.keys(ART).filter((a) => ART[a].f), NORMAL = Object.keys(ART).filter((a) => !ART[a].f && !ART[a].gew), GEW = { rentner: 1.2, familie: 1.2, student: 1.2, sachlich: 1.4, muffel: 1, nett: 1.2, blender: 1.5, druck: 1, ahnungslos: 0.9 };
-  const zieh = (L, x) => L[Math.min(L.length - 1, Math.floor(x * L.length))];
   /** Person Nummer i. 1597 ist zu jeder Zahl der Namenspaare teilerfremd: kein Name kommt zweimal vor, bis alle Paare verbraucht sind */
   function person(i) {
     const r = (k) => hash(i + 1, k), w = i * 5 % 9 < 4 ? 1 : 0, V = w ? VW : VM, j = Math.floor(i / 9) * (w ? 4 : 5) + [...Array(i % 9).keys()].filter((q) => (q * 5 % 9 < 4 ? 1 : 0) === w).length, q = j * 1597 % (V.length * NN.length), vn = q % V.length, nn = Math.floor(q / V.length); let a; if (r(2) < 0.42) a = FREAK[Math.floor(r(3) * FREAK.length)]; else { let x = r(3) * NORMAL.reduce((q, k) => q + GEW[k], 0); a = NORMAL.find((k) => (x -= GEW[k]) <= 0) || NORMAL[0]; }

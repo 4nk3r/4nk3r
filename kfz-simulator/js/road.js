@@ -1,6 +1,6 @@
 /* Probefahrt: Strecke, Blick des Fahrers, Geräusche, Messfahrt. Die Fahrdynamik rechnet car.js (drive). */
 (function (G) {
-  const K = (G.KFZ = G.KFZ || {}), { T, L, fmt, $, $$, clamp } = K, t = (de, ru) => ({ de, ru });
+  const K = (G.KFZ = G.KFZ || {}), { T, L, fmt, $, clamp } = K, t = (de, ru) => ({ de, ru });
   /* ---------- Strecke: Länge m, Limit, Krümmung (1/m), Steigung %, Umgebung ---------- */
   const SEG = [
     { l: 60, v: 30, env: 'werk', task: 'start' }, { l: 260, v: 50, env: 'ort' }, { l: 80, v: 50, env: 'ort', task: 'ampel' }, { l: 120, v: 50, env: 'ort' }, { l: 45, v: 30, k: 0.028, env: 'ort', task: 'kurve' }, { l: 150, v: 50, env: 'ort' },
@@ -90,7 +90,7 @@
 
   /* ================= Oberfläche ================= */
   const lamps = (c) => [['mil', L('Motor', 'Двиг.'), c.mil], ['bat', L('Ladung', 'Заряд'), c.uBat < 12.6], ['abs', 'ABS', c.absLamp]].filter((q) => q[2]).map((q) => `<span>${q[1]}</span>`).join('');
-  const Road = K.Road = {
+  K.Road = {
     R: null,
     mount(app, st) {
       const S = app.S, c = S.car; if (!this.R) { this.R = newRun(); c.startRoad(); if (K.automat(c.V) && K.store.get('getriebe', 'auto') === 'auto') { c.road.A = new K.Automatik(c.V); c.road.A.n = c.rpm; this.R.aut = 1; } } const R = this.R; R.now = performance.now(); K.Sound.unlock();

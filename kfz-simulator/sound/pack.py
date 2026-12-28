@@ -1,6 +1,7 @@
 from prep import *
-import pickle, base64, json
-B = pickle.load(open('bank.pkl', 'rb'))
+import base64
+from bankdatei import setze
+B = {}
 # Anlassen: Takt aus der Huellkurve
 x = load(32416); a, b = 1.2, 8.4; y = sosfiltfilt(butter(2, 90 / (FS / 2), 'high', output='sos'), x)[int(a * FS):int(b * FS)]
 e = np.sqrt(np.maximum(1e-9, sosfiltfilt(butter(2, 25 / (FS / 2), output='sos'), y ** 2))); e = np.log(e + 1e-4); e -= e.mean(); f = 9.5
@@ -13,12 +14,5 @@ k = z[:n * 4 * (spc // 4)].reshape(-1, spc // 4) if spc % 4 == 0 else np.array([
 on = sosfiltfilt(butter(2, 90 / (FS / 2), 'high', output='sos'), x); g = np.sqrt(np.convolve(on ** 2, np.ones(240) / 240, 'same')); j = int(np.argmax(g > 0.25 * np.percentile(g, 99))); on = on[max(0, j - 60):j + int(0.16 * FS)]; on = on / np.abs(on).max() * 0.6; on *= np.minimum(1, np.arange(len(on))[::-1] / (0.06 * FS)); print('Einspuren bei', round(j / FS, 2), 's')
 def mu(z):
     z = np.clip(z, -1, 1); m = np.sign(z) * np.log1p(255 * np.abs(z)) / np.log(256); return base64.b64encode(np.round((m + 1) * 127.5).astype('uint8').tobytes()).decode()
-O = {}; tot = 0
-for fam, L in B.items():
-    O[fam] = []
-    for l in L:
-        z = np.array(l['z'], float); mc = max(3, int(2.0 * l['f'] / 4)); c = min(l['cyc'], max(mc, 8)) if fam != 'cr' else l['cyc']; z = z[:c * l['spc']]; pk = np.abs(z).max(); z = z if pk <= 1 else z / pk; O[fam].append(dict(f=l['f'], c=c, s=l['spc'], d=mu(z))); tot += len(z)
-    print(fam, [(l['f'], l['c'], round(l['c'] * l['s'] / FS, 2)) for l in O[fam]])
-U = json.load(open('quellen.json')); Q = [('32416', 'Anlassen'), ('162526', 'Leerlauf, Motorraum'), ('162525', 'Leerlauf, Auspuff'), ('162499', 'Hochdrehen, Motorraum'), ('162501', 'Hochdrehen, Auspuff'), ('370323', 'Leerlauf'), ('345557', 'Leerlauf'), ('381776', '2000 1/min'), ('370320', '2200 1/min'), ('386793', 'Diesel, Leerlauf'), ('401552', 'Diesel, Leerlauf'), ('401555', 'Diesel, 2000 1/min'), ('401551', 'Diesel, 3200 1/min')]
-src = [dict(t=U[i][3].strip(), by=U[i][5], lic={'zero/1.0/': 'CC0 1.0', 'by/3.0/': 'CC BY 3.0'}[U[i][4]], u=f'https://freesound.org/s/{i}/', use=w) for i, w in Q]
-open('../js/sounds.js', 'w').write('// Erzeugt aus freien Aufnahmen (Freesound, Datensatz FSD50K). d: mu-law, 24 kHz, Base64. f: Zündfrequenz Hz, c: Arbeitsspiele zu 4 Zündungen, s: Werte je Arbeitsspiel\nglobalThis.KFZ.BANK = ' + json.dumps({**O, 'on': mu(on), 'src': src}, ensure_ascii=False).replace('}, {', '},\n{') + ';\n'); print(round(tot / FS, 1), 's')
+l = B['cr'][0]; z = np.array(l['z'], float)[:l['cyc'] * l['spc']]; pk = np.abs(z).max(); z = z if pk <= 1 else z / pk
+setze('../js/sounds.js', {'cr': [dict(f=l['f'], c=l['cyc'], s=l['spc'], d=mu(z))], 'on': mu(on)})

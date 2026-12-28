@@ -51,7 +51,7 @@
     /** Takt der Anwendung */
     tick(app, drv) { if (app && app.S?.car) this.see(app, drv); else this.p = null; this.flush(); },
     /** Anlasser dreht den Motor bei ausgebauten Kerzen oder zur Rücklaufmessung: gleiche Rechnung wie beim Start */
-    crank(c, sec, open) { if (!this.ok()) return; const x = K.Sound.ctx, sy = new K.Synth(c.V, x.sampleRate, 11), st = K.soundState(c, 'm'), n = Math.round(x.sampleRate * sec), b = x.createBuffer(1, n, x.sampleRate), z = sy.render(n, { ...st, rpm: open ? 300 : 230, running: false, key: 2, pump: false, comp: c.cyls.map((k, i) => open ? 0.15 : c.P.comp[i]) }), f = Math.round(x.sampleRate * 0.12); for (let i = 0; i < f; i++) z[n - 1 - i] *= i / f; b.copyToChannel(z, 0); K.Sound.engage(); const s = x.createBufferSource(); s.buffer = b; s.connect(K.Sound.gain); s.start(x.currentTime + 0.05); },
+    crank(c, sec, open) { if (!this.ok()) return; if (!K.BANK) { K.Sound.laden(); return; } const x = K.Sound.ctx, sy = new K.Synth(c.V, x.sampleRate, 11), st = K.soundState(c, 'm'), n = Math.round(x.sampleRate * sec), b = x.createBuffer(1, n, x.sampleRate), z = sy.render(n, { ...st, rpm: open ? 300 : 230, running: false, key: 2, pump: false, comp: c.cyls.map((k, i) => open ? 0.15 : c.P.comp[i]) }), f = Math.round(x.sampleRate * 0.12); for (let i = 0; i < f; i++) z[n - 1 - i] *= i / f; b.copyToChannel(z, 0); K.Sound.engage(); const s = x.createBufferSource(); s.buffer = b; s.connect(K.Sound.gain); s.start(x.currentTime + 0.05); },
   };
   K.sfx = (n, o) => S.play(n, o);
   /** Passendes Geräusch zu einem Schritt der Arbeitskarte (deutscher Text) */

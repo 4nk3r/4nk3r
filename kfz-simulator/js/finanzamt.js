@@ -151,7 +151,7 @@
   FEST[3][1].n = t('Fehlender Cent', 'Недостающий цент');
 
   /* ================= Oberfläche ================= */
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), S0 = () => K.Werk.save(), geld = (x) => (x < 0 ? '−' : '') + Math.abs(x).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const S0 = () => K.Werk.save(), geld = (x) => (x < 0 ? '−' : '') + Math.abs(x).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
   const Amt = (K.Amt = { PRUEFER, Y, FRAGEN, FEST, est, last, nd, offen: 0,
     /** Hinweis über den Reitern, solange er wartet */
     band(k) { const { L } = K, p = k.fa.plan; if (!p?.da) return ''; return `<div class="wrap"><div class="kg-n an-b" role="status"><p>${p.a ? L('Die Betriebsprüfung läuft.', 'Идёт налоговая проверка.') : L('Der Betriebsprüfer wartet am Tor. Er zählt schon die Pflastersteine.', 'Налоговый ревизор ждёт у ворот. Он уже считает брусчатку.')}</p><div class="row">${p.a ? `<button type="button" class="btn or" data-amt="weiter">${L('Prüfung fortsetzen', 'Продолжить проверку')}</button>` : `<button type="button" class="btn or" data-amt="hof">${L('Hinausgehen', 'Выйти во двор')}</button><button type="button" data-amt="weiter">${L('Hereinbitten', 'Пригласить войти')}</button>`}</div></div></div>`; },

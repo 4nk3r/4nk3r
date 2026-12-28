@@ -53,7 +53,7 @@
   const RADN = [t('vorn links', 'переднее левое'), t('vorn rechts', 'переднее правое'), t('hinten links', 'заднее левое'), t('hinten rechts', 'заднее правое')];
   /** q Maße {L, B, wb}, s { x, z Trefferpunkt, dx, dz Stoßrichtung, v eigener Anteil der Geschwindigkeitsänderung in m/s }. x rechts, -z vorn */
   function stoss(Z, V, q, s) {
-    const E = [], v = s.v * clamp((1500 / (V.mass || 1500)) ** 0.3, 0.5, 1.15), ax = q.wb / 2, breit = q.B / 2, vorn = s.dz > 0.6 && s.z < -ax * 0.8, hinten = s.dz < -0.6 && s.z > ax * 0.8; if (v < 3.2) return E;
+    const E = [], v = s.v * clamp((1500 / (V.mass || 1500)) ** 0.3, 0.5, 1.15), ax = q.wb / 2, breit = q.B / 2, vorn = s.dz > 0.6 && s.z < -ax * 0.8; if (v < 3.2) return E;
     if (vorn) {
       if (v > 4.6 && abs(s.x) < breit * 0.8) { const h = v - 4.6; Z.lkw = min(0.12, Z.lkw + 0.0012 * h * h + 0.0006); if (v > 9) Z.kw = max(0, Z.kw - (v - 9) * 0.09); E.push('kuehler'); } if (v > 7.5) Z.lue = 1; if (v > 10.5) { Z.lko = min(0.05, Z.lko + 0.0016 * (v - 10)); E.push('oelwanne'); } if (v > 15) { Z.front = 1; E.push('front'); }
     }
@@ -71,7 +71,7 @@
   const klasse = (V) => (lkw(V) ? 3.6 : V.kl === 'bus' ? 1.35 : (V.kw > 170 ? 1.7 : 1) * (V.y > 2014 ? 1.25 : 1));
   /** Mängel und fällige Arbeiten: id, Name, Messwert, st 0 gut, 1 bald, 2 mangelhaft, 3 nicht fahrbereit; eur Teile, aw Arbeit, g nötiges Gerät */
   function befund(Z, V) {
-    const f = klasse(V), M = MENGE(V), L = [], P0 = PROFIL(V), add = (id, n, w, st, eur, aw, g) => L.push({ id, n, w, st, eur: round(eur * f / 5) * 5, aw, g }), pz = (x) => round(x * 100) + ' %', mm = (x) => String(round(x * 10) / 10).replace('.', ',') + ' mm', km = (x) => round(x).toLocaleString('de-DE') + ' km', ge = V.fuel !== 'el';
+    const f = klasse(V), M = MENGE(V), L = [], add = (id, n, w, st, eur, aw, g) => L.push({ id, n, w, st, eur: round(eur * f / 5) * 5, aw, g }), pz = (x) => round(x * 100) + ' %', mm = (x) => String(round(x * 10) / 10).replace('.', ',') + ' mm', km = (x) => round(x).toLocaleString('de-DE') + ' km', ge = V.fuel !== 'el';
     if (ge) {
       const mz = Z.fest ? 3 : Z.lag > 0.4 || Z.fress > 0.5 || Z.mot > 0.92 ? 2 : Z.mot > 0.7 ? 1 : 0; add('motor', t('Motor', 'Двигатель'), Z.fest ? t(Z.fress >= 1 ? 'fest, Kolbenfresser' : 'fest, Lagerschaden', Z.fress >= 1 ? 'заклинил, задиры поршней' : 'заклинил, разрушены вкладыши') : t(`Verschleiß ${pz(Z.mot)}${Z.lag > 0.4 ? ', Lager klopfen' : ''}`, `износ ${pz(Z.mot)}${Z.lag > 0.4 ? ', стучат вкладыши' : ''}`), mz, 2400 + V.kw * 9, 130, 'lift'); if (mz > 1) add('motorg', t('Gebrauchtmotor vom Verwerter', 'Мотор с разборки'), t('etwa halbe Restlaufzeit, ein Jahr Gewährleistung', 'примерно половина ресурса, год гарантии'), mz, 520 + V.kw * 4, 110, 'lift');
       add('zkd', t('Zylinderkopfdichtung', 'Прокладка ГБЦ'), Z.zkd >= 1 ? t('durchgebrannt', 'пробита') : t(Z.zkd > 0.5 ? 'thermisch geschädigt' : 'dicht', Z.zkd > 0.5 ? 'повреждена перегревом' : 'герметична'), Z.zkd >= 1 ? 3 : Z.zkd > 0.5 ? 1 : 0, 190 + V.cyl * 18, 70, '');

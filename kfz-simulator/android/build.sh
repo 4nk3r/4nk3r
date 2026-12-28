@@ -5,8 +5,8 @@ set -e
 A=$(cd "$(dirname "$0")" && pwd); W=$(dirname "$A"); B=$1/build-tools/35.0.0; J=$1/platforms/android-35/android.jar; KS=$2; O=$3; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/assets/www" "$T/c" "$T/d" "$T/g"
 cp -r "$W/index.html" "$W/css" "$W/js" "$W/img" "$T/assets/www/"; mkdir "$T/assets/www/fonts"; cp "$A"/fonts/* "$T/assets/www/fonts/"
-# Schrift aus dem Paket statt aus dem Netz
-sed -i 's#https://fonts.googleapis.com/css2[^"]*#fonts/barlow.css#' "$T/assets/www/index.html"; grep -q fonts/barlow.css "$T/assets/www/index.html"
+# Schrift aus dem Paket statt aus dem Netz. Nach bau/buendel.js steckt sie schon in css/start.css
+sed -i 's#https://fonts.googleapis.com/css2[^"]*#fonts/barlow.css#' "$T/assets/www/index.html"; grep -q 'fonts/barlow.css\|css/start.css' "$T/assets/www/index.html"
 "$B/aapt2" compile --dir "$A/res" -o "$T/res.zip"
 "$B/aapt2" link -o "$T/u.apk" -I "$J" --manifest "$A/AndroidManifest.xml" --java "$T/g" -A "$T/assets" --min-sdk-version 29 --target-sdk-version 35 --version-code "${CODE:-1}" --version-name "${NAME:-1.0}" "$T/res.zip"
 javac -nowarn -source 11 -target 11 -classpath "$J" -d "$T/c" $(find "$A/src" "$T/g" -name '*.java')

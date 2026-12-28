@@ -15,7 +15,19 @@
     L('Der Fehlercode sagt, wo man suchen soll, nicht was kaputt ist.', 'Код ошибки говорит, где искать, а не что сломано.'),
     L('Bremsen für Kunden nur mit Eintragung in die Handwerksrolle.', 'Тормоза клиентам можно делать только с записью в Handwerksrolle.')];
   let e = null, letzt = -1, t0 = 0;
+  /* Alle Module je 3D-Seite. Sonst fände der Browser sie erst nacheinander über die import-Zeilen (Prüfung in test/start.test.js) */
+  const TEILE = {
+    stadt: 'stadt_fahrt stadt lib/three.module.min auto3d blech3d fremd3d stadt_schmuck cockpit3d stadt_technik stadt_treff stadt_szene'.split(' '),
+    platz: 'platz lib/three.module.min raum3d fremd3d auto3d modelle bauteile werkbau tauschbau motoren heckmotor'.split(' '),
+    grube: 'grube lib/three.module.min fremd3d'.split(' '),
+    karosserie: 'karosserie lib/three.module.min fremd3d auto3d blech3d tafel3d modelle raum3d'.split(' ') };
+  const da = new Set();
   K.Lade = {
+    TEILE,
+    /** Dateien anfordern, bevor sie gebraucht werden. art: script, image oder module; leise: hinter allem anderen */
+    vorab(L, art = 'script', leise = false) { for (const u of L) { if (da.has(u)) continue; da.add(u); const l = document.createElement('link'); if (art === 'module') l.rel = 'modulepreload'; else { l.rel = 'preload'; l.as = art; } if (leise) l.fetchPriority = 'low'; l.href = u; document.head.append(l); } },
+    /** Alles, was eine 3D-Seite zum Start braucht, gleichzeitig holen */
+    seite(s) { this.vorab(TEILE[s].map((n) => `js/${n}.js`), 'module'); if (s === 'stadt') { if (!K.MODELLE) this.vorab(['js/modelle.js']); this.vorab(['img/c/felgen.webp'], 'image'); } },
     an: () => !!e,
     auf(titel) {
       if (!e) { e = document.createElement('div'); e.id = 'lade'; e.setAttribute('role', 'progressbar'); e.setAttribute('aria-valuemin', 0); e.setAttribute('aria-valuemax', 100); const T = TIPP(); let i; do i = Math.floor(Math.random() * T.length); while (i === letzt); letzt = i; e.innerHTML = `<div><h1></h1><div class="ld-p"><i></i></div><p class="ld-t"></p><p class="ld-k">${T[i]}</p></div>`; document.body.append(e); document.body.classList.add('laedt'); this.w = 0; t0 = performance.now(); }

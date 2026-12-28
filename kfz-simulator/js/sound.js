@@ -1,4 +1,4 @@
-/* Motorgeräusch aus echten Aufnahmen (sounds.js), gesteuert vom Fahrzeugmodell. Die Aufnahmen sind an den Zündungen ausgerichtet
+/* Motorgeräusch aus echten Aufnahmen (js/ton, Bausteine in sounds.js, beides erst bei Bedarf geladen), gesteuert vom Fahrzeugmodell. Die Aufnahmen sind an den Zündungen ausgerichtet
    und laufen starr mit der Kurbelwelle: Drehzahl, Last, Zylinderzahl, Aussetzer und Kompressionsverlust kommen aus dem Modell.
    KFZ.Synth ist reine Signalrechnung und läuft auch in node, KFZ.Sound spielt sie im Browser ab. */
 (function (G) {
@@ -7,7 +7,7 @@
   const TONE = { v8: [2, 0, 1.1], v8r: [1, 1, 1.15], v8n: [1, 0, 1.05], v12: [0, 1, 1.05], r6: [1, 0, 1], vr6: [1, 0, 1.05], r3: [1, 0, 0.95], turbo4: [1, -1.5, 0.9], neu4: [0, -1, 0.92], ke: [1, -1, 0.95], diesel: [0, 0, 1], lkw4: [2, 0, 1.15], lkw6: [3, -2.5, 1.15], dv8: [3, 0, 1.15] };
   /* Hörort: Anteil Motorraum, Auspuff, Anlasser, Zischen, Turbo, Pumpe; lp Tiefpass der Karosserie */
   const EAR = { m: [0.95, 0.3, 1, 1, 1, 0.7, 1], u: [0.25, 1.15, 0.55, 0.5, 0.5, 1, 1], i: [0.6, 0.55, 0.6, 0.2, 0.3, 0.6, 0.16] };
-  const db = (x) => Math.pow(10, x / 20), dec = {}, Kai = 1.4, Kzi = 2.5, Kpu = 0.04, Kge = 0.07;
+  const db = (x) => Math.pow(10, x / 20), dec = {}; let lad = null; const Kai = 1.4, Kzi = 2.5, Kpu = 0.04, Kge = 0.07;
   /** Aufnahme entpacken: mu-law nach Gleitkomma */
   const bank = (f, i) => dec[f + i] || (dec[f + i] = (() => { const q = i < 0 ? { d: K.BANK[f] } : K.BANK[f][i], b = atob(q.d), z = new Float32Array(b.length); for (let k = 0; k < z.length; k++) { const y = b.charCodeAt(k) / 127.5 - 1; z[k] = Math.sign(y) * (Math.pow(256, Math.abs(y)) - 1) / 255; } return { ...q, z }; })());
 
@@ -77,11 +77,14 @@
     halt(an) { const c = this.ctx; if (!c || this.hp === an) return; this.hp = an; if (an) c.suspend(); else c.resume(); },
     /** Motor leiser, solange der Sprecher redet */
     duck(q) { if (this.gain) this.gain.gain.setTargetAtTime(this.on ? this.vol * (q ? 0.12 : 1) : 0, this.ctx.currentTime, 0.08); },
+    /** Bausteine der Motorrechnung beim ersten Motorgeräusch laden. Bis dahin bleibt der Motor stumm */
+    laden() { if (K.BANK || lad || !G.document) return; const s = document.createElement('script'); lad = s; s.src = 'js/sounds.js'; s.onerror = () => { s.remove(); setTimeout(() => { lad = null; }, 3000); }; document.head.append(s); },
     /** Einrücken des Anlassers, echte Aufnahme */
-    engage() { const c = this.ctx, z = bank('on', -1).z, b = c.createBuffer(1, z.length, FS), s = c.createBufferSource(); b.copyToChannel(z, 0); s.buffer = b; s.connect(this.gain); s.start(); },
+    engage() { if (!K.BANK) return; const c = this.ctx, z = bank('on', -1).z, b = c.createBuffer(1, z.length, FS), s = c.createBufferSource(); b.copyToChannel(z, 0); s.buffer = b; s.connect(this.gain); s.start(); },
     /** car = null: Stille */
     feed(car, view) {
       const c = this.ctx; if (!c || !this.on || c.state !== 'running') return; if (!car) { this.car = null; return; }
+      if (!K.BANK) { this.laden(); K.tonLaden(car.V); return; }
       if (car !== this.car) { this.car = car; K.tonLaden(car.V); this.syn = new Synth(car.V, c.sampleRate); this.key = car.key; this.next = 0; }
       if (car.key !== this.key) { this.arm = car.key === 2 ? 12 : 0; this.key = car.key; } if (this.arm > 0 && this.arm-- && car.rpm > 4) { this.arm = 0; if (!car.running || car.runT < 0.3) this.engage(); }
       const s = K.soundState(car, view); if (s.rpm < 3 && this.syn.rpm < 3 && !s.pump) { this.next = 0; return; }

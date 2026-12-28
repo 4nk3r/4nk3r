@@ -1,7 +1,7 @@
 /* Fachprüfung des Modells: rechnet jeden Messwert, jedes Signal und jede Kennlinie direkt aus dem Fahrzeugmodell nach und stellt den Sollbereich daneben.
    Für Lehrkräfte, die Physik, Schaltpläne und Messungen ohne Spielablauf beurteilen. Ohne Oberfläche, in node prüfbar. Anzeige: pruefung_ui.js */
 (function (G) {
-  const K = G.KFZ, t = (de, ru) => ({ de, ru }), { abs, min, max, sqrt } = Math, DT = 0.05;
+  const K = G.KFZ, t = (de, ru) => ({ de, ru }), { abs, min, max } = Math, DT = 0.05;
 
   /* ---------- Betriebszustände ---------- */
   const ZUST = {
@@ -153,7 +153,7 @@
   function fahrt(veh) {
     const V = K.VEHICLES[veh], c = new K.Car([], { v: veh, Tc: 88 }), R = []; an(c); c.startRoad(); c.pedal = 1; let s = 0; const T = {}; while (c.road.v * 3.6 < 100 && s < 45) { c.step(DT); s += DT; for (const z of [50, 80]) if (!T[z] && c.road.v * 3.6 >= z) T[z] = s; }
     R.push({ id: 't100', n: t('0 bis 100 km/h', '0–100 км/ч'), v: s, e: 's', nk: 1, lo: V.t100 * 0.7, hi: V.t100 * 1.35, werk: V.t100, warum: t('Schaltgetriebe, trocken; Werksangabe ± 35 %', 'Механика, сухо; данные завода ± 35 %') });
-    c.pedal = 0; if (c.road.brk !== undefined) { c.road.v = 100 / 3.6; c.road.brk = 1; const x0 = c.road.v; let w1 = 0, n = 0; while (c.road.v > 0.2 && n++ < 400) { c.step(DT); w1 += c.road.v * DT; } void x0; const a = (100 / 3.6) ** 2 / (2 * w1), ab = V.abs !== 'none'; R.push({ id: 'brw', n: t('Bremsweg aus 100 km/h', 'Тормозной путь со 100 км/ч'), v: w1, e: 'm', nk: 1, lo: V.y >= 2005 ? 33 : V.y >= 1980 ? 36 : 44, hi: V.y >= 2005 ? 45 : V.y >= 1980 ? 52 : 62, warum: t(`s = v² / (2 · a), mittlere Verzögerung ${a.toFixed(1)} m/s². Bereich üblicher Messungen für das Baujahr`, `s = v² / (2 · a), среднее замедление ${a.toFixed(1)} м/с². Обычный диапазон измерений для года выпуска`) }); R.push({ id: 'verz', n: t('Mittlere Vollverzögerung', 'Среднее замедление'), v: a, e: 'm/s²', nk: 1, lo: V.y >= 1990 ? 5.8 : 5, hi: 11, warum: t('§ 41 StVZO: mindestens 5,0 m/s² für Pkw (ältere Erstzulassung), 5,8 nach der Bremsenrichtlinie', '§ 41 StVZO: не менее 5,0 м/с² для старых машин, 5,8 по тормозной директиве') }); }
+    c.pedal = 0; if (c.road.brk !== undefined) { c.road.v = 100 / 3.6; c.road.brk = 1; const x0 = c.road.v; let w1 = 0, n = 0; while (c.road.v > 0.2 && n++ < 400) { c.step(DT); w1 += c.road.v * DT; } void x0; const a = (100 / 3.6) ** 2 / (2 * w1); R.push({ id: 'brw', n: t('Bremsweg aus 100 km/h', 'Тормозной путь со 100 км/ч'), v: w1, e: 'm', nk: 1, lo: V.y >= 2005 ? 33 : V.y >= 1980 ? 36 : 44, hi: V.y >= 2005 ? 45 : V.y >= 1980 ? 52 : 62, warum: t(`s = v² / (2 · a), mittlere Verzögerung ${a.toFixed(1)} m/s². Bereich üblicher Messungen für das Baujahr`, `s = v² / (2 · a), среднее замедление ${a.toFixed(1)} м/с². Обычный диапазон измерений для года выпуска`) }); R.push({ id: 'verz', n: t('Mittlere Vollverzögerung', 'Среднее замедление'), v: a, e: 'm/s²', nk: 1, lo: V.y >= 1990 ? 5.8 : 5, hi: 11, warum: t('§ 41 StVZO: mindestens 5,0 m/s² für Pkw (ältere Erstzulassung), 5,8 nach der Bremsenrichtlinie', '§ 41 StVZO: не менее 5,0 м/с² для старых машин, 5,8 по тормозной директиве') }); }
     return R;
   }
 

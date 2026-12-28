@@ -39,7 +39,6 @@
   ]);
 
   /* ---------- Kraftstoff ---------- */
-  const FS = [[70, 120], [190, 120], [330, 120], [470, 120], [590, 120]];
   const circ = (x, s, on, cur, open) => { const p = [[70, 120], [650, 120], [650, 210], [70, 210], [70, 150]]; ln(x, p, C.dim, 4); if (cur) dots(x, p, s, 80, C.ye, 24); box(x, 36, 100, 68, 50, '12 V'); box(x, 156, 104, 68, 32, 'F15'); box(x, 292, 96, 76, 48, ''); tx(x, 'K17', 330, 88, C.dim, 15, 'center'); ln(x, on ? [[300, 120], [360, 120]] : [[300, 120], [352, 100]], C.ink, 4); rc(x, 446, 106, 48, 28, C.or, C.ink); tx(x, L('Stecker', 'Разъём'), 470, 92, C.dim, 15, 'center'); ci(x, 590, 120, 30, on && cur ? '#14603a' : C.dk, C.ink); tx(x, 'M', 590, 128, C.ink, 22, 'center'); tx(x, L('Pumpe', 'Насос'), 590, 80, C.dim, 15, 'center'); if (open) { rc(x, 604, 112, 14, 16, C.bg); cross(x, 611, 120, 9); } ln(x, [[360, 210], [360, 226]], C.dim, 4); ln(x, [[344, 226], [376, 226]], C.dim, 4); };
   film('fuel', t('Kraftstoffpumpe: Strom, Spannung, Druck', 'Топливный насос: ток, напряжение, давление'), [
     [9, t('Zündung ein: Das Relais zieht an, die Pumpe läuft etwa 2 s und baut Druck auf.', 'Зажигание включено: реле срабатывает, насос работает около 2 с и создаёт давление.'), (x, u, s) => { const c = s % 5, on = c > 0.8 && c < 2.9; circ(x, s, on, on); const p = c < 0.8 ? 0 : c < 2.9 ? 3.8 * (1 - Math.exp(-(c - 0.8) * 2.4)) : 3.75; clock(x, 360, 312, 62, p, 6, 'bar'); tx(x, num(p, 1) + ' bar', 480, 320, C.ye, 26); tx(x, on ? L('Relais ein', 'Реле включено') : L('Relais aus', 'Реле выключено'), 90, 320, on ? C.gr : C.dim, 19); }],

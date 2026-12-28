@@ -2,6 +2,33 @@
    Meter; x nach Osten, z nach Süden. Rechtsverkehr. Alle Straßen verlaufen auf einem Raster, Ecken und Kreisel sind ausgerundet. */
 (function (G) {
   const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru });
+  K.Stadt = { mod: null, hol: null }; // Darstellung wird erst mit #stadt geladen
+  const klemm = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+  /* Heiße Schleifen stehen außerhalb von baue(): kleine Funktionen übersetzt die Maschine in schnellen Code, die große nicht */
+  /** Bereiche, in denen sich zwei je Meter abgetastete Wege näher als 2,5 m kommen: [von, bis, von, bis] oder null */
+  function beruehrung(p, r) {
+    const X = r.x, Z = r.z, n = r.n; let a0 = -1, a1 = 0, b0 = 1e9, b1 = 0;
+    for (let i = 0; i < p.n; i++) {
+      const x = p.x[i], z = p.z[i]; if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) continue;
+      for (let q = 0; q < n;) { const dx = x - X[q], dz = z - Z[q], d = dx * dx + dz * dz; if (d < 6.25) { if (a0 < 0) a0 = i; a1 = i; if (q < b0) b0 = q; if (q > b1) b1 = q; q++; } else /* je Schritt ändert sich der Abstand höchstens um 1 m */ q += Math.max(1, Math.floor(Math.sqrt(d) - 2.5001)); }
+    }
+    return a0 < 0 ? null : [a0, a1, b0, b1];
+  }
+  /** Quadrat des Abstands von (x, z) zur Strecke a, b */
+  function strecke(x, z, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, u = klemm(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)), px = x - ax - dx * u, pz = z - az - dz * u; return px * px + pz * pz; }
+  function linienzug(x, z, P) { let q = 1e18; for (let i = 1; i < P.length; i++) q = Math.min(q, strecke(x, z, P[i - 1][0], P[i - 1][1], P[i][0], P[i][1])); return Math.sqrt(q); }
+  /** Abstand zum nächsten Fahrbahnrand, Kreuzungen eingeschlossen; Straßen über 60 m entfernt zählen nicht */
+  function randabstand(x, z, nodes, edges, conns) {
+    let m = 1e9;
+    for (const e of edges) { const A = nodes[e.a], B = nodes[e.b], ax = A.x - x, bx = B.x - x, az = A.z - z, bz = B.z - z; if (ax > 60 && bx > 60 || ax < -60 && bx < -60 || az > 60 && bz > 60 || az < -60 && bz < -60) continue; m = Math.min(m, Math.sqrt(strecke(x, z, A.x, A.z, B.x, B.z)) - e.half); }
+    for (const c of conns) { const p = c.P[0]; if (Math.abs(p[0] - x) < 45 && Math.abs(p[1] - z) < 45) m = Math.min(m, linienzug(x, z, c.P) - 2.6); }
+    return m;
+  }
+  function inKasten(x, z, H) { for (let i = 0; i < H.length; i += 4) if (Math.abs(x - H[i]) < H[i + 2] && Math.abs(z - H[i + 1]) < H[i + 3]) return true; return false; }
+
+  /* Der Plan entsteht beim ersten Zugriff. Menü, Lernbereich und Prüfung brauchen ihn nicht */
+  let plan = null; Object.defineProperty(K, 'CITY', { configurable: true, get: () => (plan ||= baue()) });
+  function baue() {
   /* Altstadt bis 440, danach Landschaft mit Bundesstraßen, ab 860 der Ostteil mit Hafen, Spedition und Wohngebiet */ const X = [-430, -310, -195, -95, 0, 100, 205, 320, 440, 860, 985, 1105, 1230], Z = [-400, -300, -185, -95, 0, 90, 185, 290], NX = X.length, NZ = Z.length;
   /* half: halbe Fahrbahnbreite, ln: Versatz der Fahrspurmitte, sw: Gehweg, v: km/h, pr: Vorrang */
   const TY = { h: { half: 6, ln: 2.1, sw: 4, v: 50, pr: 2 }, w: { half: 6, ln: 1.9, sw: 2.6, v: 30, pr: 0, park: 1 }, g: { half: 4.9, ln: 2.3, sw: 2.6, v: 50, pr: 1 }, l: { half: 5, ln: 2.35, sw: 0, v: 70, pr: 3 }, b: { half: 5.6, ln: 2.45, sw: 0, v: 100, pr: 2.5 } };
@@ -39,7 +66,10 @@
       const c = { id: conns.length, n: n.id, A, B, turn, conn: true, v: n.kr ? 6.5 : n.eck ? 13 : turn === 'g' ? A.v : turn === 'r' ? 5.2 : 6.6, ...path(P), conf: [], cars: [] }; conns.push(c); A.next.push(c);
     }
   }
-  for (const n of nodes) { const C = conns.filter((c) => c.n === n.id); for (const a of C) for (const b of C) { if (a.A === b.A) continue; let a0 = null, a1 = 0, b0 = 1e9, b1 = 0; for (let i = 0; i <= a.len; i += 1) { const p = at(a, i); for (let q = 0; q <= b.len; q += 1) { const r = at(b, q); if (Math.hypot(p[0] - r[0], p[1] - r[1]) < 2.5) { a0 ??= i; a1 = i; b0 = Math.min(b0, q); b1 = Math.max(b1, q); } } } if (a0 !== null) a.conf.push({ c: b, a0, a1, b0, b1 }); } }
+  /* Berührungsbereiche: jeder Weg wird einmal je Meter abgetastet, Paare ohne gemeinsamen Umkreis fallen vorab weg */
+  const probe = new Map(conns.map((c) => { const n = Math.floor(c.len) + 1, x = new Float64Array(n), z = new Float64Array(n); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < n; i++) { const p = at(c, i); x[i] = p[0]; z[i] = p[1]; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } return [c, { n, x, z, x0: x0 - 2.5, x1: x1 + 2.5, z0: z0 - 2.5, z1: z1 + 2.5 }]; }));
+  const jeKnoten = nodes.map(() => []); for (const c of conns) jeKnoten[c.n].push(c);
+  for (const C of jeKnoten) for (const a of C) { const p = probe.get(a); for (const b of C) { if (a.A === b.A) continue; const q = beruehrung(p, probe.get(b)); if (q) a.conf.push({ c: b, a0: q[0], a1: q[1], b0: q[2], b1: q[3] }); } }
   /* Vorrang je Abbiegeweg (StVO §§ 8, 9, 37): x.vor nennt die Spuren, deren Verkehr zuerst fährt, mit den Berührungsbereichen. Ampel: Linksabbieger wartet auf den Gegenverkehr. Zeichen 205 gegen 306, sonst rechts vor links. Im Kreisel hat Vorfahrt, wer schon drin ist */
   for (const x of conns) { const n = nodes[x.n], A = x.A; x.vor = []; if (n.eck || n.kr) continue; for (const l of n.in) { if (l === A) continue; const cr = A.d[0] * l.d[1] - A.d[1] * l.d[0], links = cr === 0 && x.turn === 'l'; if (!(n.sig ? links : l.e.pr !== A.e.pr ? l.e.pr > A.e.pr : cr < 0 || links)) continue; const k = new Map(x.conf.filter((q) => q.c.A === l).map((q) => [q.c, q])); if (k.size) x.vor.push({ l, k, b0: Math.min(...[...k.values()].map((q) => q.b0)), a1: Math.max(...[...k.values()].map((q) => q.a1)) }); } }
   for (const l of lanes) l.vorh = []; for (const c of conns) c.B.vorh.push(c);
@@ -137,9 +167,8 @@
   /* Feste Messstellen: Geschwindigkeit und Rotlicht */
   const blitz = [[4, 3], [1, 2], [7, 5], [9, 4]].map(([i, j], q) => { const L0 = lanes.filter((l) => l.e.ty === (q === 3 ? 'b' : 'h') && (l.a === nid(i, j) || l.b === nid(i, j)) && l.len > 45), l = L0[q % Math.max(1, L0.length)], s = l.len * 0.55, p = at(l, s), r = [-l.d[1], l.d[0]], o = l.e.half + 1 - l.e.ln; return { l, s, x: p[0] + r[0] * o, z: p[1] + r[1] * o, d: l.d }; });
   /* Lichtraum frei halten (RASt 06: 4,50 m über der Fahrbahn, 2,50 m über dem Gehweg): Abstand jedes Baums zum Fahrbahnrand, Kurven und Kreuzungen eingeschlossen */
-  const zug = (x, z, P) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz || 1, u = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l, 0, 1); m = Math.min(m, Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u)); } return m; };
-  const frei = (x, z) => { let m = 1e9; for (const e of edges) { const A = nodes[e.a], B = nodes[e.b]; m = Math.min(m, zug(x, z, [[A.x, A.z], [B.x, B.z]]) - e.half); } for (const c of conns) { const p = c.P[0]; if (Math.abs(p[0] - x) < 45 && Math.abs(p[1] - z) < 45) m = Math.min(m, zug(x, z, c.P) - 2.6); } return m; };
-  { const T = trees.splice(0); for (const [x, z, s, k] of T) { /* kein Baum in einem Haus */ if (B.some((h) => { const q = h.f === 'n' || h.f === 's'; return h.t !== 'pavillon' && h.t !== 'windrad' && Math.abs(x - h.x) < (q ? h.w : h.d) / 2 + 0.6 && Math.abs(z - h.z) < (q ? h.d : h.w) / 2 + 0.6; })) continue; const d = frei(x, z); if (d < 0.5) continue; if (d > (k ? 2.1 : 2.6) * s + 0.4) trees.push([x, z, s, k]); /* schmaler Straßenbaum mit hohem Stamm */ else trees.push([x, z, clamp(0.92 + (s - 0.7) * 0.25, 0.88, 1.08), 2]); } }
+  const frei = (x, z) => randabstand(x, z, nodes, edges, conns);
+  { const T = trees.splice(0), H = []; for (const h of B) if (h.t !== 'pavillon' && h.t !== 'windrad') { const q = h.f === 'n' || h.f === 's'; H.push(h.x, h.z, (q ? h.w : h.d) / 2 + 0.6, (q ? h.d : h.w) / 2 + 0.6); } for (const [x, z, s, k] of T) { /* kein Baum in einem Haus */ if (inKasten(x, z, H)) continue; const d = frei(x, z); if (d < 0.5) continue; if (d > (k ? 2.1 : 2.6) * s + 0.4) trees.push([x, z, s, k]); /* schmaler Straßenbaum mit hohem Stamm */ else trees.push([x, z, clamp(0.92 + (s - 0.7) * 0.25, 0.88, 1.08), 2]); } }
   for (let i = hedges.length - 1; i >= 0; i--) if (frei(hedges[i][0], hedges[i][1]) < 1.2) hedges.splice(i, 1);
   /* Zufahrt eines Ziels: nächste Spur */
   const near = (x, z, hx, hz) => { let b = null, bd = 1e9; for (const l of lanes) { const a = l.P[0], s = clamp((x - a[0]) * l.d[0] + (z - a[1]) * l.d[1], 0, l.len), d = Math.hypot(x - a[0] - l.d[0] * s, z - a[1] - l.d[1] * s) + (hx === undefined ? 0 : (1 - (hx * l.d[0] + hz * l.d[1])) * 4); if (d < bd) { bd = d; b = { l, s, d }; } } return b; };
@@ -198,7 +227,6 @@
   }
   /* ---------- Verwarnungs- und Bußgeld innerorts, Pkw (Stand ADAC 30.06.2026) ---------- */
   const FINE = [[10, 30, 0, 0], [15, 50, 0, 0], [20, 70, 0, 0], [25, 115, 1, 0], [30, 180, 1, 0], [40, 260, 2, 1], [50, 400, 2, 1], [60, 560, 2, 2], [70, 700, 2, 3], [999, 800, 2, 3]], AUSSER = [[10, 20, 0, 0], [15, 40, 0, 0], [20, 60, 0, 0], [25, 100, 1, 0], [30, 150, 1, 0], [40, 200, 1, 0], [50, 320, 2, 1], [60, 480, 2, 1], [70, 600, 2, 2], [999, 700, 2, 3]], fine = (over, ausser) => { const q = (ausser ? AUSSER : FINE).find((f) => over <= f[0]); return { eur: q[1], pt: q[2], fv: q[3] }; };
-  K.Stadt = { mod: null, hol: null }; // Darstellung wird erst mit #stadt geladen
   /** Liegt der Punkt außerhalb der gerundeten Ecke eines Blocks? Gleiche Rundung wie outline(), sonst stünde ein unsichtbarer Bordstein auf der Fahrbahn */
   const eckeAb = (b, x, z) => { for (let i = 0; i < 4; i++) { const c = b.c[i]; if (c.t === 'k') { if (Math.hypot(x - c.n.x, z - c.n.z) < RK + 0.3) return true; continue; } const r = c.r, lx = i === 1 || i === 2 ? b.x1 - x : x - b.x0, lz = i > 1 ? b.z1 - z : z - b.z0; if (lx < r && lz < r && Math.hypot(r - lx, r - lz) > r - 0.3) return true; } return false; };
   const flaechen = blocks.concat(banks);
@@ -209,5 +237,6 @@
   };
   /** Anteil der Fahrgeschwindigkeit, der auf einen Bordstein bei x, z wirkt: quer 1, streifend 0,4 */
   const steil = (x, z, fx, fz) => { const d = 0.35, gx = boden(x + d, z)[0] - boden(x - d, z)[0], gz = boden(x, z + d)[0] - boden(x, z - d)[0], l = Math.hypot(gx, gz); return l < 0.01 ? 1 : 0.4 + 0.6 * Math.abs(gx * fx + gz * fz) / l; };
-  K.CITY = { boden, steil, X, Z, TY, nodes, edges, lanes, conns, blocks, banks, RIV, B, trees, hedges, lots, posts, parked, zuf, linien, stelen, masten, zaun, lichter, leit, planke, signs, places, kunden, solid, blitz, rampe, outline, trim, DIR, OP, RC, RK, RF, deg, at, axis, SIG, near, route, Verkehr, fine, mul, clamp, name: 'Mainbrück' };
+  return { boden, steil, X, Z, TY, nodes, edges, lanes, conns, blocks, banks, RIV, B, trees, hedges, lots, posts, parked, zuf, linien, stelen, masten, zaun, lichter, leit, planke, signs, places, kunden, solid, blitz, rampe, outline, trim, DIR, OP, RC, RK, RF, deg, at, axis, SIG, near, route, Verkehr, fine, mul, clamp, name: 'Mainbrück' };
+  }
 })(globalThis);

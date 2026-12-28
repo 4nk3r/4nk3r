@@ -33,8 +33,8 @@
     },
     spricht: () => !!lauf,
   };
-  /* Seite gewechselt: niemand redet weiter. Auf dem Weg in die Stadt oder die Werkstatt schon laden */
-  if (G.document) G.addEventListener('hashchange', () => { S.still(); if (S.an() && /^#(stadt|karriere|markt)/.test(location.hash)) S.laden().catch(() => {}); });
+  /* Seite gewechselt: niemand redet weiter. In Werkstatt und Markt laden, sobald die Seite steht; in der Stadt ruft stadt_fahrt.js nach den Fahrzeugen */
+  if (G.document) G.addEventListener('hashchange', () => { S.still(); if (S.an() && /^#(karriere|markt)/.test(location.hash)) setTimeout(() => S.laden().catch(() => {}), 1200); });
   /** Gezeichnetes Gesicht bewegt sich, solange gesprochen wird */
   let mu = 0; function mund(s) { if (!G.document) return; clearTimeout(mu); document.documentElement.classList.toggle('spricht', s > 0); if (s > 0) mu = setTimeout(() => document.documentElement.classList.remove('spricht'), s * 1000); }
 })(globalThis);

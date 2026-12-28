@@ -80,7 +80,7 @@
     if (hook && hook.site === s) {
       for (const [a, n, , ,] of hook.spots) { const p = A[a]; if (p) h += (Object.values(hook.get()).includes(a) ? '' : tag(p[0], p[1], T(n), /^kv\d$/.test(a) ? (p[0] < 600 ? -1 : 1) : p[0] < 760 ? 1 : -1)) + `<g class="tp" data-spot="${a}" data-node="${a}" transform="translate(${p[0]} ${p[1]})" tabindex="0" role="button" aria-label="${T(n)}">${aim === a ? '<circle r="34" class="aim"/>' : ''}<circle r="46" class="hit"/><circle r="13" class="pt"/></g>`; }
     } else if (plan !== false) {
-      const N = K.siteNodes(s, c), P = PIN(s, V);
+      const N = K.siteNodes(s, c);
       N.forEach(([n, a, p]) => { const l = lab(s, a, V); if (l) h += PLUGS.test(s) && a !== 'gp' ? `<text class="pno" x="${p[0]}" y="${p[1] + (a.endsWith('c') ? 62 : K.siteState(s, c) ? 74 : 96)}" text-anchor="middle">${l}</text>` : tag(p[0], p[1], l, s === 'obd' || s === 'ecu' || s === 'abs' ? 1 : p[0] < 800 ? 1 : -1); });
       h += N.map(([n, a, p]) => `<g class="tp" data-node="${n}" transform="translate(${p[0]} ${p[1]})" tabindex="0" role="button" aria-label="${L('Messpunkt', 'Точка')} ${K.nodeName(n)}">${aim === a ? '<circle r="30" class="aim"/>' : ''}<circle r="${s === 'fuse' ? 24 : 40}" class="hit"/><circle r="${s === 'fuse' ? 8 : 11}" class="pt"/></g>`).join('');
     }

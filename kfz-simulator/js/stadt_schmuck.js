@@ -35,10 +35,16 @@ const laubBild = () => hv(512, 512, (g) => {
   /* dichtes Laub */ g.fillStyle = '#3f522c'; g.fillRect(256, 256, 256, 256); g.save(); g.beginPath(); g.rect(256, 256, 256, 256); g.clip(); for (let i = 0; i < 620; i++) blatt(256 + r() * 256, 256 + r() * 256, 9 + r() * 7, 4 + r() * 3, r() * 7, gr(-0.16)); g.restore();
 });
 const UV = { rinde: [0.01, 0.51, 0.49, 0.99], laub: [0.505, 0.505, 0.995, 0.995], nadel: [0.005, 0.005, 0.495, 0.495], kern: [0.51, 0.01, 0.99, 0.49] };
-class Netz {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; }
-  v(p, n, u, c) { this.p.push(p[0], p[1], p[2]); this.n.push(n[0], n[1], n[2]); this.u.push(u[0], u[1]); this.c.push(c.r, c.g, c.b); }
-  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); return g; }
+/** Eckenliste in wachsenden Zahlenfeldern: spart beim Aufbau der Stadt Millionen einzelner Listeneinträge */
+export class Ecken {
+  constructor() { this.z = 0; this.p = new Float64Array(768); this.n = new Float64Array(768); this.u = new Float64Array(512); this.c = new Float64Array(768); }
+  v(p, n, u, c) {
+    if (this.z * 3 === this.p.length) for (const k of ['p', 'n', 'u', 'c']) { const a = new Float64Array(this[k].length * 2); a.set(this[k]); this[k] = a; }
+    const z = this.z++, i = z * 3, j = z * 2, P = this.p, N = this.n, C = this.c; P[i] = p[0]; P[i + 1] = p[1]; P[i + 2] = p[2]; N[i] = n[0]; N[i + 1] = n[1]; N[i + 2] = n[2]; this.u[j] = u[0]; this.u[j + 1] = u[1]; C[i] = c.r; C[i + 1] = c.g; C[i + 2] = c.b;
+  }
+  geo() { const g = new THREE.BufferGeometry(); for (const [n, k, s] of [['position', 'p', 3], ['normal', 'n', 3], ['uv', 'u', 2], ['color', 'c', 3]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(this[k].subarray(0, this.z * s)), s)); return g; }
+}
+class Netz extends Ecken {
   /** Stamm oder Ast von a nach b, Halbmesser ra und rb */
   ast(a, b, ra, rb, n = 6, k = col('#8f7a62')) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A).normalize(), s = new THREE.Vector3(Math.abs(d.y) > 0.9 ? 1 : 0, Math.abs(d.y) > 0.9 ? 0 : 1, 0).cross(d).normalize(), t = d.clone().cross(s), R = UV.rinde, Q = (i, P, r) => { const w = i / n * 2 * PI, m = s.clone().multiplyScalar(Math.cos(w)).addScaledVector(t, Math.sin(w)); return [P.clone().addScaledVector(m, r).toArray(), m.toArray(), [R[0] + (R[2] - R[0]) * i / n, P === A ? R[1] : R[3]]]; }; for (let i = 0; i < n; i++) { const q = [Q(i, A, ra), Q(i + 1, A, ra), Q(i + 1, B, rb), Q(i, B, rb)]; for (const j of [0, 2, 1, 0, 3, 2]) this.v(...q[j], k); } }
 }
@@ -99,7 +105,8 @@ function fahrrad(T, u, v, k) { const g = '#2b2f33'; T.ring(u - 0.52, 0.34, v, 0.
 /* ================= Verteilung ================= */
 export function moebel(S, { Tafel, liste }) {
   const H = new Haufen(), r = mul(4711), fest = (C.kreise ||= []), B = [], voll = [];
-  const zuNah = (x, z, a) => voll.some((q) => Math.hypot(q[0] - x, q[1] - z) < a + q[2]) || C.posts.some((p) => Math.hypot(p[1] - x, p[2] - z) < a) || C.trees.some((t) => Math.abs(t[0] - x) < 2 && Math.hypot(t[0] - x, t[1] - z) < a + 0.2) || C.signs.some((s) => Math.hypot(s.x - x, s.z - z) < a + 0.5) || C.zuf.some((q) => Math.abs(x - q.x) < q.hb + 2.2 + a && Math.abs(z - q.z) < 8) || C.kunden.some((k) => Math.abs(x - k.x) < 4 && Math.abs(z - k.z) < 9);
+  /* erst der billige Vergleich, dann die Wurzel */ const nah = (dx, dz, r) => dx < r && dx > -r && dz < r && dz > -r && Math.hypot(dx, dz) < r;
+  const zuNah = (x, z, a) => voll.some((q) => nah(q[0] - x, q[1] - z, a + q[2])) || C.posts.some((p) => nah(p[1] - x, p[2] - z, a)) || C.trees.some((t) => Math.abs(t[0] - x) < 2 && nah(t[0] - x, t[1] - z, a + 0.2)) || C.signs.some((s) => nah(s.x - x, s.z - z, a + 0.5)) || C.zuf.some((q) => Math.abs(x - q.x) < q.hb + 2.2 + a && Math.abs(z - q.z) < 8) || C.kunden.some((k) => Math.abs(x - k.x) < 4 && Math.abs(z - k.z) < 9);
   const inBlock = (x, z) => C.blocks.find((b) => !b.land && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1), eng = (b, x, z) => Math.min(x - b.x0, b.x1 - x) < 14 && Math.min(z - b.z0, b.z1 - z) < 14 /* Ecke: Sicht frei halten */;
   const setze = (l, s, o, a, f, sperr) => { const p = C.at(l, s), rr = [-l.d[1], l.d[0]], x = p[0] + rr[0] * (l.e.half + o - l.e.ln), z = p[1] + rr[1] * (l.e.half + o - l.e.ln), b = inBlock(x, z); if (!b || eng(b, x, z) || zuNah(x, z, a)) return false; voll.push([x, z, a]); f(platz(H, x, z, l.d), b, x, z); if (sperr) fest.push([x, z, sperr]); return true; };
   const eimer = (T) => T.rohr(0, 0, 0, 0.035, 0.035, 1.15, '#6b7378', 6).box(0, 0.62, 0.02, 0.36, 0.52, 0.3, '#d9731a').box(0, 1.14, 0.02, 0.38, 0.05, 0.32, '#3a4147').box(0, 0.98, -0.14, 0.24, 0.09, 0.02, '#1d2226');

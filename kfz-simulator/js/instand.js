@@ -3,7 +3,6 @@
    Ohne Oberfläche, in node prüfbar. Drehmomente, Füllmengen und Grenzwerte sind Übungswerte üblicher Größenordnung. */
 (function (G) {
   const K = G.KFZ, X = K.Zustand, A = K.KAR, P = K.Kar.prototype, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), Pl = K.Platz, BAU = Pl.BAU, { sch, hoch, einmal, kart, rest, ok, nein, FALSCH } = Pl.H, t = (de, ru) => ({ de, ru }), { max, min, round } = Math, z1 = (x) => String(round(x * 10) / 10).replace('.', ',');
-  const LINKS = [t('vorn links', 'переднее левое'), t('vorn rechts', 'переднее правое'), t('hinten links', 'заднее левое'), t('hinten rechts', 'заднее правое')];
 
   /* ---------- Gemeinsames ---------- */
   /** Füllstand: key Speicherplatz, M Füllmenge, start Anteil zu Beginn */
@@ -22,7 +21,6 @@
   const mitte = (P, vor, M, id, n) => () => { const R = P.z.reihe.filter((q) => q.startsWith(vor)); if (R.length <= M.length && !M.includes(R.at(-1))) P.fehl(id, M.length > 1 && vor === 'kb' ? 2 : 1, n); };
   /** Über Kreuz: zwei benachbarte von n nacheinander sind falsch */
   const kreuz = (P, vor, n, name) => () => { const R = P.z.reihe.filter((q) => q.startsWith(vor)), a = +R.at(-1)?.slice(vor.length), b = +R.at(-2)?.slice(vor.length); if (R.length > 1 && a !== b && R.length <= n && R.length % 2 === 0) { const d = Math.abs(a - b); if (d === 1 || d === n - 1) P.fehl('kreuz_' + vor, 1, name); } };
-  const erst = (P, ids, m) => () => (P.weg(...ids) ? null : m);
   const kuehlwerk = (P, F, zu) => [einmal(P, 'entl', t('Warmlaufen lassen, Heizung auf, entlüften', 'Прогреть с открытой печкой, выгнать воздух'), t('Blasen steigen auf, der Stand sinkt. Nachfüllen.', 'Пузыри выходят, уровень падает. Долейте.'), 'motor', () => { const e = zu(); if (e) return e; if (F.voll() < 0.8) return nein('So nicht: Das System ist fast leer.', 'Так нельзя: система почти пустая.'); if (!P.z.x.entl) F.zu(-0.14 * F.M); return null; }), einmal(P, 'druck', t('Kühlsystem abdrücken, 1 bar', 'Опрессовать систему, 1 бар'), t('Der Druck hält. Alles dicht.', 'Давление держится. Всё герметично.'), 'luft', zu)];
 
   /* ---------- Betriebsstoffe auffüllen ---------- */

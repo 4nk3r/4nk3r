@@ -3,7 +3,7 @@
    Recht: nach dem Merkblatt der IHK Darmstadt für Hessen sind Öl- und Filterwechsel, Zündkerzen, Reifen, Glühlampen, Wischerblätter und Batteriepflege ohne Eintragung in die Handwerksrolle möglich, Arbeiten an der Bremse nicht.
    § 649 BGB Kostenanschlag, §§ 633, 634 BGB Mängel am Werk, § 8 AltölV Rücknahme, § 117 HwO Ordnungswidrigkeit. Preise, Zeiten und Wahrscheinlichkeiten sind Spielwerte. */
 (function (G) {
-  const K = G.KFZ, A = K.KAR, P = K.Kar.prototype, U = K.Leute, X = K.Zustand, t = (de, ru) => ({ de, ru }), { max, min, round, floor, abs } = Math, clamp = (x, a, b) => min(b, max(a, x)), H = U.hash;
+  const K = G.KFZ, A = K.KAR, P = K.Kar.prototype, U = K.Leute, X = K.Zustand, t = (de, ru) => ({ de, ru }), { max, min, round, floor } = Math, clamp = (x, a, b) => min(b, max(a, x)), H = U.hash;
   const benz = (V) => V.fuel !== 'diesel' && V.fuel !== 'el', kl = (V) => (V.kw > 170 ? 1.7 : 1) * (V.y > 2014 ? 1.25 : 1) * (V.zul >= 3500 ? 1.35 : 1), r5 = (x) => round(x / 5) * 5;
   /* ---------- Katalog ----------
      aw Vorgabezeit, teile Einkauf plus Aufschlag, rolle Eintragung nötig, g Ausrüstung, m Gewicht je Monat, w Beschreibung aus Kundensicht */

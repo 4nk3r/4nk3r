@@ -6,7 +6,7 @@
   /* Werte heiler Wagen für Modelle ohne Diagnoseaufträge */
   const MEHR = { felicia: 1100, bmw1: 6900, kiri10: 3900, sigil: 5600, ace: 3200, compact: 2700, urban: 7900, vwt3: 13500, lasley: 11500, asti: 14500, libeccio: 12500, sialia: 9500, negot: 9000, fairh: 9800, riverside: 4200, conquer: 6500, lightb: 7200, exterm: 6800, doutrive: 7400, frvan: 15500, mustang: 42000, eugene: 19000, shvan: 8900, ambulanz: 9900 }; for (const [id, w] of Object.entries(MEHR)) A.VALUE[id] ??= w;
   const TYPEN = Object.keys(A.VALUE).filter((id) => K.VEHICLES[id]), HAEUFIG = { golf2: 4, golf3: 5, milano: 5, felicia: 4, kiri86: 3, golf4: 2, e46: 4, astra: 4, focus: 4, ace: 4, compact: 3, kiri10: 3, sigil: 3, a4: 2, bmw1: 3, urban: 2, octavia: 3, w124: 2, sprinter: 2, ducato: 1, riverside: 1.5 };
-  const folge = (s) => { let q = floor(s) % 2147483647 || 1; return () => (q = q * 16807 % 2147483647) / 2147483647; }, name = (id, l = K.lang) => K.vname(id, l).replace(/, \d{4}.*/, ''), mz = (d) => floor(d / MON);
+  const folge = (s) => { let q = floor(s) % 2147483647 || 1; return () => (q = q * 16807 % 2147483647) / 2147483647; }, name = (id, l = K.lang) => K.vname(id, l).replace(/, \d{4}.*/, '');
   const diag = (id) => Object.prototype.propertyIsEnumerable.call(K.VEHICLES, id);
 
   /* ---------- Texte der Inserate ---------- */
