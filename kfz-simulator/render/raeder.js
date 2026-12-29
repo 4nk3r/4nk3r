@@ -53,13 +53,13 @@ function neuesRad(r, b, rf, sp, farbe) {
 }
 const SONDER = {
   golf4: (G) => G.forEach((g) => rund(g[1])), v_golf4: (G) => G.forEach((g) => rund(g[1])), mustang: (G) => G.forEach((g) => rund(g[1])),
-  m3: (G) => { saeubern(G[0][1]); G[0][1] = G[0][1].filter((N) => N.i.length); }, post: (G) => viertel(G[0][1][0]), v_post: (G) => viertel(G[0][1][0]),
+  e46: (G) => SONDER.m3(G), m3: (G) => { saeubern(G[0][1]); G[0][1] = G[0][1].filter((N) => N.i.length); }, post: (G) => viertel(G[0][1][0]), v_post: (G) => viertel(G[0][1][0]),
   muell: (G, D) => { const q = G[0][1][0]; saeubern([q]); richte([q]); zwilling(q, G[1][1][0], 1, [0.04, -0.29]); /* das Netz enthielt die inneren Hälften zweier Achsen */ const a = D.q.ax.find((x) => x[2] === 1); D.q.ax.push([a[0] + 0.585, a[1], 1, a[3]]); a[0] -= 0.585; G[1][2] = D.q.ax.filter((x) => x[2] === 1); }, v_muell: (G, D) => SONDER.muell(G, D)
 };
 /** Vorlagen mit Bremssattel im Radnetz */
 const SATTEL = ['astra', 'golf4', 'ducato', 'focusst'];
 /** Verkehrsstufen, deren Räder beim Vereinfachen zerfallen sind: [Halbmesser, Breite, Felge, Speichen, Farbe] je Achse */
-const ERSATZ = { v_m3: [[0.32, 0.25, 0.236, 10, [150, 118, 40, 80, 190, 0, 0, 0, 255]]], v_mustang: [[0.327, 0.25, 0.225, 14, [150, 152, 155, 70, 215, 0, 0, 0, 255]], [0.333, 0.3, 0.225, 14, [150, 152, 155, 70, 215, 0, 0, 0, 255]]] };
+const ERSATZ = { v_golf2: [[0.303, 0.2, 0.2, 8, [168, 171, 175, 75, 190, 0, 0, 0, 255]]], v_e46: [[0.32, 0.25, 0.236, 10, [168, 171, 175, 70, 215, 0, 0, 0, 255]]], v_m3: [[0.32, 0.25, 0.236, 10, [150, 118, 40, 80, 190, 0, 0, 0, 255]]], v_mustang: [[0.327, 0.25, 0.225, 14, [150, 152, 155, 70, 215, 0, 0, 0, 255]], [0.333, 0.3, 0.225, 14, [150, 152, 155, 70, 215, 0, 0, 0, 255]]] };
 /** Alle Radnetze unter js/f und js/m: { datei, name, L Netze, ax zugehörige Achsen, frei(K) } */
 function* alle(J) {
   const K = (globalThis.KFZ = globalThis.KFZ || {}), T = (d) => fs.existsSync(path.join(J, d)) ? fs.readdirSync(path.join(J, d)).filter((f) => f.endsWith('.js') && f !== 'liste.js').sort() : [];
@@ -67,6 +67,6 @@ function* alle(J) {
 }
 module.exports = { mess, richte, alle, lies, schreib };
 if (require.main === module) { const J = process.argv[2] || path.join(__dirname, '../js'), an = process.argv[3] === 'richten', Z = (m) => `r ${m.r.toFixed(3)} Versatz ${(m.versatz * 1000).toFixed(1)} mm, schräg ${m.schraeg.toFixed(1)} Grad, oval ${(m.oval * 1000).toFixed(1)} mm`;
-  for (const { datei, id, txt, D, G } of alle(J)) { let neu = 0; const vor = G.map((g) => mess(g[1])), krumm = (m) => m.versatz > 0.003 || m.schraeg > 1 || m.oval > 0.004; const sat = D.p && SATTEL.includes(id) && !D.p.some((p) => p.r[0] === 'b'); if (!vor.some(krumm) && !sat) continue; if (!an) { G.forEach((g, i) => krumm(vor[i]) && console.log(id, g[0], Z(vor[i]))); continue; }
+  for (const { datei, id, txt, D, G } of alle(J)) { let neu = 0; const vor = G.map((g) => mess(g[1])), krumm = (m) => m.versatz > 0.003 || m.schraeg > 1 || m.oval > 0.004; const sat = D.p && SATTEL.includes(id) && !D.p.some((p) => p.r[0] === 'b'); if (!vor.some(krumm) && !sat && !(ERSATZ[id] && !D.r[0].c)) continue; if (!an) { G.forEach((g, i) => krumm(vor[i]) && console.log(id, g[0], Z(vor[i]))); continue; }
     if (ERSATZ[id]) { ERSATZ[id].forEach((e, i) => { D.r[i] = neuesRad(...e); for (const a of D.q.ax) if (a[2] === i) a[3] = e[0]; }); neu = 1; console.log(id, 'neu gebaut'); } else { SONDER[id]?.(G, D); for (const g of G) { const [w, L, ax] = g, m = vor[G.indexOf(g)]; if (!krumm(m)) continue; const [, vz] = SONDER[id] && /^golf4|mustang/.test(id) ? [0, 0] : richte(L), n = mess(L); L.forEach(schreib); if (D.p) D.p = D.p.filter((p) => p.r !== w || L.some((N) => N.q === p)); for (const a of ax) { a[0] = +(a[0] + vz).toFixed(4); a[3] = +n.r.toFixed(4); } neu = 1; console.log(id, w, Z(m), '->', Z(n)); } if (sat) for (const g of G) { neu = 1; console.log(id, g[0], 'fest:', festes(g, D)); } }
     if (neu) { const i = txt.indexOf(' = {', txt.indexOf('|| {})')); fs.writeFileSync(datei, txt.slice(0, i + 3) + JSON.stringify(D) + ';\n'); } } }

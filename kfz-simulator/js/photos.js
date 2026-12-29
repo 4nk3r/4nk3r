@@ -17,14 +17,17 @@ globalThis.KFZ.PHOTO = {
  },
  "x_w124": {
   "f": "p_x_w124.webp",
-  "w": 983,
-  "h": 599,
-  "t": "Mercedes-Benz 230 E (W 124)",
-  "by": "nakhon100",
+  "w": 1000,
+  "h": 650,
+  "t": "Mercedes-Benz 230 CE (C 124)",
+  "by": "Rutger van der Maar",
   "lic": "CC BY 2.0",
   "licurl": "https://creativecommons.org/licenses/by/2.0/",
-  "url": "https://www.flickr.com/photos/8058098@N07/8462185629",
-  "cap": null,
+  "url": "https://www.flickr.com/photos/rutgervandermaar/51381166919/",
+  "cap": {
+   "de": "230 CE, Baujahr 1993",
+   "ru": "230 CE, 1993 год"
+  },
   "s": []
  },
  "x_golf3": {
@@ -45,27 +48,30 @@ globalThis.KFZ.PHOTO = {
  "x_e46": {
   "f": "p_x_e46.webp",
   "w": 1000,
-  "h": 585,
-  "t": "BMW 320i (E46)",
-  "by": "nakhon100",
-  "lic": "CC BY 2.0",
-  "licurl": "https://creativecommons.org/licenses/by/2.0/",
-  "url": "https://www.flickr.com/photos/8058098@N07/13649097955",
-  "cap": null,
+  "h": 588,
+  "t": "BMW 320Ci (E46)",
+  "by": "OSX",
+  "lic": "Public Domain",
+  "licurl": "https://commons.wikimedia.org/wiki/File:2000-2003_BMW_320Ci_(E46)_coupe_01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:2000-2003_BMW_320Ci_(E46)_coupe_01.jpg",
+  "cap": {
+   "de": "320Ci, rechtsgelenkte Ausführung",
+   "ru": "320Ci, праворульная версия"
+  },
   "s": []
  },
  "x_a4": {
   "f": "p_x_a4.webp",
   "w": 1000,
-  "h": 562,
-  "t": "Audi A4 quattro (B8)",
-  "by": "Michael Sheehan",
-  "lic": "CC BY 2.0",
-  "licurl": "https://creativecommons.org/licenses/by/2.0/",
-  "url": "https://www.flickr.com/photos/hightechdad/7590855558",
+  "h": 594,
+  "t": "Audi A4 Avant 1.8 T quattro (B5)",
+  "by": "OSX",
+  "lic": "Public Domain",
+  "licurl": "https://commons.wikimedia.org/wiki/File:1998-1999_Audi_A4_(8D)_1.8T_quattro_Avant_01.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:1998-1999_Audi_A4_(8D)_1.8T_quattro_Avant_01.jpg",
   "cap": {
-   "de": "A4 quattro (B8), Modelljahr 2012",
-   "ru": "A4 quattro (B8), модельный год 2012"
+   "de": "A4 Avant 1.8 T quattro, Modelljahr 1998/99, rechtsgelenkt",
+   "ru": "A4 Avant 1.8 T quattro, модельный год 1998/99, правый руль"
   },
   "s": []
  },

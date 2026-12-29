@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert'), path = requi
 const G = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'canvas' ? { width: 256, height: 128 } : /ImageData$/.test(k) && k !== 'putImageData' ? (a, b, c, d) => { const w = c ?? a, h = d ?? b; return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; } : k === 'measureText' ? () => ({ width: 10 }) : () => ({ addColorStop() {} }), set: (o, k, v) => { o[k] = v; return true; } });
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => G }) };
 globalThis.KFZ = globalThis.KFZ || {}; const J = path.join(__dirname, '../js'); for (const f of ['circuit', 'vehicles', 'f/liste', 'modelle', 'flotte']) require(`${J}/${f}.js`);
-const K = globalThis.KFZ, NICHT = new Set(['muell', 'post', 'bus']); /* nur im Verkehr */
+const K = globalThis.KFZ, NICHT = new Set(['muell', 'post', 'bus', 'ev']); /* nur im Verkehr */
 const daten = (id) => { const t = fs.readFileSync(`${J}/f/${id}.js`, 'utf8'), i = t.indexOf(`.${id} = `); return JSON.parse(t.slice(i + id.length + 4).trim().replace(/;$/, '')); };
 test('Jedes fahrbare Modell hat Fahrerplatz, Lenkrad und laufende Anzeigen', async () => {
   const I = await import(`${J}/innenraum.js`), ids = [...new Set([...Object.keys(K.FREMDE), ...Object.keys(K.MODELLE)])].filter((id) => !NICHT.has(id)); let n = 0;

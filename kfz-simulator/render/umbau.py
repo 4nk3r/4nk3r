@@ -1,6 +1,6 @@
 """Vorlagen vor dem Umrechnen umbauen: Teile aus mehreren Fassungen zusammensetzen, Lenkrad abtrennen, Verirrtes entfernen.
 Jede Funktion bekommt die Dreieckslisten aus fremd.lesen (P je Ecke, Blender-Achsen der Vorlage) und den Stoffnamen je Liste und liefert neue Listen."""
-import re, io
+import re, io, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -111,6 +111,29 @@ def leuchtenbild(reihen, n=256):
     z = io.BytesIO(); Image.fromarray(a.clip(0, 255).astype('u1')).save(z, 'PNG'); return z.getvalue()
 
 
+def deckel(T, cfg, name):
+    """deckel: Bauteile (Kiemen im Kotflügel) durch eine glatte Platte in Wagenfarbe ersetzen: konvexe Hülle der Seitenansicht auf der Außenfläche"""
+    if 'deckel' not in cfg: return T
+    R, S = [], {-1: [], 1: []}
+    for t in T:
+        if not re.search(cfg['deckel'], t['o'] + ' '): R.append(t); continue
+        for s in (-1, 1): S[s].append(t['P'][np.sign(t['P'][:, 0]) == s])
+        vor = t
+    for s, L in S.items():
+        P = np.concatenate(L); q = P[:, 1:]; A = np.c_[np.ones(len(q)), q]; k = np.ones(len(q), bool)
+        for _ in range(4): w = np.linalg.lstsq(A[k], np.abs(P[k, 0]), rcond=None)[0]; k = np.abs(P[:, 0]) > A @ w - 1e-4
+        o = sorted(set(map(tuple, q.round(4)))); h = []
+        for folge in (o, o[::-1]):
+            n0 = len(h)
+            for p in folge:
+                while len(h) - n0 > 1 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0: h.pop()
+                h.append(p)
+            h.pop()
+        H = np.array(h); m = H.mean(0); H = m + (H - m) * 1.14; x = lambda Q: np.c_[s * (np.c_[np.ones(len(Q)), Q] @ w + .0015 * cfg.get('deckelhub', 1)), Q]; F = [np.stack([m, H[i], H[(i + 1) % len(H)]]) for i in range(len(H))]; X = np.concatenate([x(f) for f in F]); n = np.cross(X[1] - X[0], X[2] - X[0]); X = X if n[0] * s > 0 else X.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)
+        N = np.array([s, -s * 0 - w[1], -w[2]], float); N /= np.linalg.norm(N); R.append(dict(vor, o='deckel', P=X, N=np.tile(N, (len(X), 1)), U=np.zeros((len(X), 2))))
+    return R
+
+
 def spiegeln(T, name):
     """Rechtslenker mit Türen links: an der Längsebene spiegeln"""
     m = np.array([-1, 1, 1])
@@ -137,7 +160,10 @@ def stoffe(T, cfg, j, bilder):
     if 'schild' in cfg:  # fremde Kennzeichen durch ein deutsches ersetzen
         for m in mt:
             b = (m.get('pbrMetallicRoughness', {}).get('baseColorTexture') or {}).get('index')
-            if b is not None and re.search(cfg['schild'], m['name']): z = io.BytesIO(); q = Image.new('RGB', (1024, 1024), '#f4f4f1'); q.paste(kennzeichen('KS', 'IM 214').resize((994, 190), Image.LANCZOS).transpose(Image.FLIP_TOP_BOTTOM), (16, 416)); q.save(z, 'PNG'); bilder[j['textures'][b]['source']] = z.getvalue()
+            if b is not None and re.search(cfg['schild'], m['name']):
+                i = j['textures'][b]['source']; q = Image.open(io.BytesIO(bilder[i])).convert('RGB'); K_ = kennzeichen(*cfg.get('kz', ('KS', 'IM 214'))); z = io.BytesIO()
+                for x0, y0, x1, y1, r in cfg.get('schildkasten', [(0, 0, 1, 1, 0)]): W, H = q.size; w, h = round((x1 - x0) * W), round((y1 - y0) * H); p = K_.resize((h, w) if r else (w, h), Image.LANCZOS).transpose(Image.FLIP_TOP_BOTTOM); q.paste(p.transpose(Image.ROTATE_90) if r else p, (round(x0 * W), round(y0 * H)))
+                q.save(z, 'PNG'); bilder[i] = z.getvalue()
     for m in mt:  # Innenraumstoffe: nie metallisch, dunkle Bilder aufhellen
         if re.search(cfg.get('innen', r'interior'), m['name'], re.I) and m.get('alphaMode') != 'BLEND':
             p = m.setdefault('pbrMetallicRoughness', {}); p['metallicFactor'] = 0; p['roughnessFactor'] = max(.62, p.get('roughnessFactor', 1)); p.pop('metallicRoughnessTexture', None); b = (p.get('baseColorTexture') or {}).get('index')
@@ -147,6 +173,7 @@ def stoffe(T, cfg, j, bilder):
             if p.get('baseColorFactor') and max(p['baseColorFactor'][:3]) < 1: p['baseColorFactor'] = [1, 1, 1, 1]
     for t in T:
         n = t['o'] + ' ' + mt[t['m']]['name']
+        if 'zulack' in cfg and re.search(cfg['zulack'], n): t['m'] = next(i for i, m in enumerate(mt) if re.search(cfg['lack'], m['name'], re.I)); continue
         for i, (r, f, me, ro, al, li, ka) in enumerate(cfg.get('ueber', [])):
             if not re.search(r, n): continue
             if i not in neu:
@@ -235,4 +262,89 @@ def fenster(T, cfg, j, bilder):
             if k.any(): im = np.asarray(Image.open(io.BytesIO(bilder[j['textures'][b]['source']])).convert('L')).astype(float); u = t['U'].reshape(-1, 3, 2).mean(1); k &= im[((1 - u[:, 1]) % 1 * im.shape[0]).astype(int).clip(0, im.shape[0] - 1), (u[:, 0] % 1 * im.shape[1]).astype(int).clip(0, im.shape[1] - 1)] < 80
         if k.any(): R.append(teil(t, k, m=neu))
         if (~k).any(): R.append(teil(t, ~k))
+    return R
+
+
+def fugen(T, cfg, j, lack):
+    """Fugen, Griffe und Seitenleisten für Vorlagen mit glatter Haut, auf die Oberfläche projiziert (m, Wagenachsen).
+    fugen: dict seite=[[(z, y), ...]], rechts=[...], oben=[[(x, z), ...]], hinten=[[(x, y), ...]]; griffe=[(z, y)]; leiste=(z0, z1, y0, y1, Farbe)"""
+    if 'fugen' not in cfg: return T
+    from mathutils.bvhtree import BVHTree
+    mt = j['materials']; F = cfg['fugen']; A = [t for t in T if lack.search(mt[t['m']]['name']) or re.search(F.get('auch', 'x^'), mt[t['m']]['name'])]; P = np.concatenate([t['P'] for t in A]); B = BVHTree.FromPolygons(P.tolist(), np.arange(len(P)).reshape(-1, 3).tolist())
+    def stoff(name, c, ro, me=0): mt.append(dict(name=name, pbrMetallicRoughness=dict(baseColorFactor=[*c, 1], metallicFactor=me, roughnessFactor=ro))); return len(mt) - 1
+    fuge, griff = stoff('Fuge', (.004, .004, .005), .9), stoff('Griff', (.02, .021, .023), .5); R = list(T)
+    def treffer(o, d):
+        h, n, _, _ = B.ray_cast(o, d, 6)
+        if h is None: return None
+        n = np.array(n); return np.array(h), n if n @ np.array(d) < 0 else -n
+    strahl = dict(seite=lambda q, s: ((s * 2, q[1], q[0]), (-s, 0, 0)), oben=lambda q, s: ((s * q[0], 3, q[1]), (0, -1, 0)), hinten=lambda q, s: ((s * q[0], q[1], 4), (0, 0, -1)))
+    def ab(P3, N3, m): R.append(dict(o='Fuge', m=m, P=np.array(P3), N=np.array(N3), U=np.zeros((len(P3), 2))))
+    def band(H, w, m, hub=.0012):
+        P3, N3 = [], []
+        for (a, na), (b, nb) in zip(H[:-1], H[1:]):
+            d = b - a; l = np.linalg.norm(d)
+            if l < 1e-5 or l > .2: continue
+            qa, qb = [np.cross(n, d / l) * w / 2 for n in (na, nb)]; e = [a - qa + na * hub, a + qa + na * hub, b + qb + nb * hub, b - qb + nb * hub]
+            for k in ((0, 2, 1), (0, 3, 2)): P3 += [e[i] for i in k]; N3 += [(na, na, nb, nb)[i] for i in k]
+        if P3: ab(P3, N3, m)
+    def weg(L, schritt=.02):
+        o = [L[0]]
+        for a, b in zip(L[:-1], L[1:]): n = max(1, round(np.hypot(b[0] - a[0], b[1] - a[1]) / schritt)); o += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(1, n + 1)]
+        return o
+    for art, LL in F.items():
+        if art not in ('seite', 'rechts', 'oben', 'hinten'): continue
+        for L in LL:
+            for s in ((1,) if art == 'rechts' else (-1, 1)):
+                f = strahl['seite' if art == 'rechts' else art]; H = [treffer(*f(q, s)) for q in weg(L)]; band([h for h in H if h], F.get('breit', .0055), fuge)
+    for z, y in F.get('griffe', []):  # abgerundeter Bügel
+        for s in (-1, 1):
+            h = treffer(*strahl['seite']((z, y), s))
+            if not h: continue
+            c, n = h; P3, N3 = [], []; nu, nv = 10, 14; G = lambda a, b: (lambda ca, sa, cb, sb: np.array([np.sign(sa) * abs(sa) ** .4 * .017, np.sign(sb) * abs(sb) ** .5 * abs(ca) ** .5 * .0145, np.sign(cb) * abs(cb) ** .35 * abs(ca) ** .3 * .088]))(np.cos(a), np.sin(a), np.cos(b), np.sin(b))
+            g = np.array([[c + n * .012 + G(-np.pi / 2 + np.pi * i / nu, 2 * np.pi * k / nv) for k in range(nv + 1)] for i in range(nu + 1)]); du = np.gradient(g, axis=0); dv = np.gradient(g, axis=1); m = np.cross(du, dv); m /= np.maximum(np.linalg.norm(m, axis=2, keepdims=True), 1e-9); m *= np.sign(((g - g.mean((0, 1))) * m).sum(2, keepdims=True)); 
+            for i in range(nu):
+                for k in range(nv):
+                    for q in (((i, k), (i + 1, k), (i + 1, k + 1)), ((i, k), (i + 1, k + 1), (i, k + 1))): P3 += [g[x] for x in q]; N3 += [m[x] for x in q]
+            ab(P3, N3, griff)
+    for z0, z1, y0, y1, farbe, *hub in F.get('leisten', []):  # Kunststoffleiste mit umgelegtem Rand
+        m = stoff('Leiste', farbe, .55); hub = hub[0] if hub else .007
+        for s in (-1, 1):
+            nz, ny = max(2, round((z1 - z0) / .03)), 6; g = [[treffer(*strahl['seite']((z0 + (z1 - z0) * i / nz, y0 + (y1 - y0) * k / ny), s)) for k in range(ny + 1)] for i in range(nz + 1)]
+            if any(q is None for r in g for q in r): g = [r for r in g if all(r)]
+            nz = len(g) - 1; W = lambda i, k: 0 if i in (0, nz) or k in (0, ny) else 1; Q = np.array([[g[i][k][0] + g[i][k][1] * hub * W(i, k) for k in range(ny + 1)] for i in range(nz + 1)]); N_ = np.array([[g[i][k][1] for k in range(ny + 1)] for i in range(nz + 1)])
+            for k, y in ((1, .12), (ny - 1, .88)): Q[1:-1, k] = Q[1:-1, k] * .35 + Q[1:-1, 0 if k == 1 else ny] * .65 + N_[1:-1, k] * hub * .65
+            P3, N3 = [], []
+            for i in range(nz):
+                for k in range(ny):
+                    for q in (((i, k), (i + 1, k), (i + 1, k + 1)), ((i, k), (i + 1, k + 1), (i, k + 1))): P3 += [Q[x] for x in q]; N3 += [N_[x] for x in q]
+            ab(P3, N3, m)
+    return R
+
+
+def glaetten(bpy, cfg, stufen=2):
+    """glatt: grobe Blechteile zu runden Flächen verfeinern. Dreiecke zu Vierecken, Knicke über 'knick' Grad bleiben scharf, dann Unterteilung nach Catmull-Clark"""
+    import bmesh, math
+    for o in list(bpy.data.objects):
+        if o.type != 'MESH' or not any(m and re.search(cfg['glatt'], m.name) for m in o.data.materials) or len(o.data.polygons) < 12 or re.search(cfg.get('glattohne', 'x^'), o.name + ' '): continue
+        b = bmesh.new(); b.from_mesh(o.data); g = max(o.dimensions) / max(1e-9, max(abs(x) for x in o.matrix_world.to_scale())); bmesh.ops.remove_doubles(b, verts=b.verts, dist=g * 2e-4)
+        bmesh.ops.join_triangles(b, faces=b.faces, cmp_seam=False, cmp_sharp=False, cmp_uvs=False, cmp_vcols=False, cmp_materials=True, angle_face_threshold=math.radians(float(os.environ.get('GA', 8))), angle_shape_threshold=math.radians(float(os.environ.get('GB', 40)))); la = b.edges.layers.float.get('crease_edge') or b.edges.layers.float.new('crease_edge')
+        for e in b.edges:
+            w = e.calc_face_angle(None) if len(e.link_faces) == 2 else None; e[la] = 1.0 if w is None or w > math.radians(cfg.get('knick', 34)) else max(0, (math.degrees(w) - 22) / 14) if w > math.radians(22) else 0
+        for f in b.faces: f.smooth = True
+        b.to_mesh(o.data); b.free(); m = o.modifiers.new('s', 'SUBSURF'); m.levels = m.render_levels = stufen; m.use_limit_surface = True; m.boundary_smooth = 'ALL'; 
+        with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o]):
+            bpy.context.view_layer.objects.active = o
+            for q in ('s',): bpy.ops.object.modifier_apply(modifier=q)
+        o.data.set_sharp_from_angle(angle=math.radians(30))
+
+
+def schilder(T, cfg, j, bilder):
+    """kzn: ((Ort, Rest), Höhe vorn, Höhe hinten): Euro-Kennzeichen 520 x 110 mm vor die Außenfläche setzen (m, Wagenachsen)"""
+    if 'kzn' not in cfg: return T
+    from mathutils.bvhtree import BVHTree
+    mt = j['materials']; P = np.concatenate([t['P'] for t in T]); B = BVHTree.FromPolygons(P.tolist(), np.arange(len(P)).reshape(-1, 3).tolist()); z = io.BytesIO(); kennzeichen(*cfg['kzn'][0]).save(z, 'PNG'); bilder.append(z.getvalue()); j['images'].append({}); j['textures'].append(dict(source=len(bilder) - 1)); mt.append(dict(name='Kennzeichen', pbrMetallicRoughness=dict(baseColorTexture=dict(index=len(j['textures']) - 1), metallicFactor=0, roughnessFactor=.45))); R = list(T)
+    for s, y in ((-1, cfg['kzn'][1]), (1, cfg['kzn'][2])):
+        if y is None: continue
+        H = [(dy, B.ray_cast((x, y + dy, s * 6), (0, 0, -s), 12)[0]) for dy in (-.05, 0, .05) for x in (-.24, -.12, 0, .12, .24)]; q = np.array([(dy, h[2] * s) for dy, h in H if h]); oben, unten = [q[q[:, 0] == d, 1].max() for d in (.05, -.05)]; k = np.clip((oben - unten) / .1, -.45, .45); c = max(oben - .05 * k, unten + .05 * k, q[q[:, 0] == 0, 1].max()) + .006
+        e = lambda x, v: (x, y + v, s * (c + k * v)); a, b, d, f = e(-.26 * s, -.055), e(.26 * s, -.055), e(.26 * s, .055), e(-.26 * s, .055); n = np.array([0, -k, s]) / np.hypot(1, k); R.append(dict(o='Kennzeichen', m=len(mt) - 1, P=np.array([a, b, d, a, d, f], float), N=np.tile(n, (6, 1)), U=np.array([(0, 0), (1, 0), (1, 1), (0, 0), (1, 1), (0, 1)], float)))
     return R

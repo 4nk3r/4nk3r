@@ -4,6 +4,7 @@ Alle Modelle stehen unter der Lizenz CC BY 4.0 (https://creativecommons.org/lice
 
 | Kennung | Titel | Urheber | Quelle |
 |---|---|---|---|
+| `a4` | Audi A4 B5.5 Avant | Tomaso | https://sketchfab.com/3d-models/audi-a4-b55-avant-2f6aea1435bd4ad093146c019c8e0fb6 |
 | `abschlepp` | Generic civil service vehicles pack | Comrade1280 | https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465 |
 | `ace` | Modern Hatchback - Low Poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/modern-hatchback-low-poly-model-055ff8a21b8d4d279debca089e2fafcd |
 | `ambulanz` | Old Ambulance van - Low Poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/old-ambulance-van-low-poly-model-2856dd3c61f940909dced9a5c0379484 |
@@ -18,6 +19,7 @@ Alle Modelle stehen unter der Lizenz CC BY 4.0 (https://creativecommons.org/lice
 | `dafcf` | Truck DAF CF 75.310 | Max | https://sketchfab.com/3d-models/truck-daf-cf-75310-2f2ced3e54f24b4f8bee695e3261bd30 |
 | `doutrive` | Compact Pickup '78 - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/compact-pickup-78-low-poly-model-30700a84311c4bea9ef722f0773ce92a |
 | `ducato` | 2014 Fiat Ducato | razor24 | https://sketchfab.com/3d-models/2014-fiat-ducato-8a651ad182414bb0a8b6c6d8d5bd7c01 |
+| `e46` | BMW M3 E46 | Márcio Meireles | https://sketchfab.com/3d-models/bmw-m3-e46-f1b00ff37d504629b10031da32bc7497 |
 | `eugene` | Jeep CJ6 Extended - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/jeep-cj6-extended-low-poly-model-22732575b0644cc9b65cf21857288189 |
 | `exterm` | Ford Mustang SVT Cobra R '00 | Daniel Zhabotinsky | https://sketchfab.com/3d-models/ford-mustang-svt-cobra-r-00-857f048c4bbb40b4be4fb0b765a52116 |
 | `fairh` | 80s Generic midsize sedan - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/80s-generic-midsize-sedan-low-poly-model-e2678da920cc4be68dbc193727919ffb |
@@ -52,3 +54,4 @@ Alle Modelle stehen unter der Lizenz CC BY 4.0 (https://creativecommons.org/lice
 | `stadtbus` | Generic Town Bus | own.guest | https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd |
 | `urban` | Generic SUV - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/generic-suv-low-poly-model-2866efdfa943484391ef8313768e074d |
 | `vwt3` | Volkswagen T3 - Commercial | datavis3d | https://sketchfab.com/3d-models/volkswagen-t3-commercial-440b67b7d22f4d6b8436196a084741b6 |
+| `w124` | Mercedes-Benz E-class W124 (unfinished) | OverLord | https://sketchfab.com/3d-models/mercedes-benz-e-class-w124-unfinished-4b468dbe4b6d4ca994bc7066b90781e2 |

@@ -2,7 +2,7 @@
    Ohne Oberfläche, in node prüfbar. Drehmomente und Grenzwerte sind Übungswerte üblicher Größenordnung. */
 (function (G) {
   const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru }), { max, min, round, abs } = Math;
-  const WHEEL = { golf2: 110, golf3: 110, w124: 110, e46: 120, a4: 120, astra: 140, focus: 135, octavia: 120, golf8: 120, ce124: 110, phoenix: 105, milano: 86, kiri86: 103, sprinter: 180, ducato: 180, m3: 120, golf4: 120, felicia: 110, bmw1: 120, compact: 98, vwt3: 180, lasley: 60 };
+  const WHEEL = { golf2: 110, golf3: 110, w124: 110, e46: 120, a4: 120, astra: 140, focus: 135, octavia: 120, golf8: 120, ce124: 110, e36: 110, phoenix: 105, milano: 86, kiri86: 103, sprinter: 180, ducato: 180, m3: 120, golf4: 120, felicia: 110, bmw1: 120, compact: 98, vwt3: 180, lasley: 60 };
   /* ---------- Werkzeuge ---------- */
   const WZ = {
     hand: t('Von Hand', 'Руками'), ratsche: t('Ratsche', 'Трещотка'), kreuz: t('Radkreuz', 'Крестовой ключ'), schlag: t('Schlagschrauber', 'Гайковёрт'), drehmo: t('Drehmomentschlüssel', 'Динамометрический ключ'), nuss: t('Felgenschloss-Adapter', 'Адаптер секретки'), buerste: t('Drahtbürste', 'Проволочная щётка'), profil: t('Profiltiefenmesser', 'Глубиномер протектора'),

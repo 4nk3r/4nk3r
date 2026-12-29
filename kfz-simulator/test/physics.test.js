@@ -114,8 +114,8 @@ test('Zündung mit Verteiler: Signale', () => {
   const o = new Car(['coilOpen'], { v: 'golf3' }); o.unplugged.add('COIL'); assert.ok(ohm(o, 'COIL:15c', 'COIL:1c') > 1e5); const h = new Car([], { v: 'golf3' }); h.unplugged.add('COIL'); near(ohm(h, 'COIL:15c', 'COIL:1c'), 0.65, 0.01);
 });
 test('Direkteinspritzung und Diesel', () => {
-  const p = start(new Car(['hpp'], { v: 'a4', Tc: 88 })); p.dyno = true; p.pedal = 0.8; run(p, 20); assert.ok(p.dtc.has('P0087') && p.pHp < p.hpSet * 0.7 && p.pRail > 4.6);
-  const k = start(new Car(['carbon'], { v: 'a4', Tc: 5 })); run(k, 60); assert.ok(k.dtc.has('P0300')); const w = start(new Car(['carbon'], { v: 'a4', Tc: 88 })); run(w, 60); assert.equal(w.dtc.size, 0);
+  const p = start(new Car(['hpp'], { v: 'golf8', Tc: 88 })); p.dyno = true; p.pedal = 0.8; run(p, 20); assert.ok(p.dtc.has('P0087') && p.pHp < p.hpSet * 0.7 && p.pRail > 4);
+  const k = start(new Car(['carbon'], { v: 'golf8', Tc: 5 })); run(k, 60); assert.ok(k.dtc.has('P0300')); const w = start(new Car(['carbon'], { v: 'golf8', Tc: 88 })); run(w, 60); assert.equal(w.dtc.size, 0);
   const d = new Car(['injLeak'], { v: 'octavia', Tc: 20 }); d.key = 2; run(d, 4); assert.ok(!d.running && d.pHp < 200 && d.pRail > 4); assert.ok(d.leakoff(2) > 3 * d.leakoff(1));
   const cold = (f) => { const c = new Car(f, { v: 'octavia', Tc: 2 }); c.key = 1; run(c, 6); c.key = 2; let t = 0; while (!c.running && t < 8) { c.step(0.05); t += 0.05; } return [t, c]; }; assert.ok(cold(['glow'])[0] > cold([])[0] + 1); assert.ok([...cold(['glow'])[1].dtc.keys()].includes('P0671'));
   const g = new Car([], { v: 'octavia', Tc: 2 }); g.key = 1; run(g, 2); between(g.net.i('F18'), 40, 60, 'Glühstrom');

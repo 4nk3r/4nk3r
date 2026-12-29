@@ -8,6 +8,8 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import umbau
 
 # datei Name der GLB, L Länge in m, farbe Lackfarbe, lack Muster der Lackstoffe, maske: Lack steckt in einer Textur mit anderen Teilen
+C124 = dict(seite=[[(-.70, .925), (-.735, .84), (-.735, .5), (-.70, .40), (-.62, .355), (.40, .355), (.475, .39), (.50, .47), (.52, .935)]], rechts=[[(1.36, .78), (1.54, .78), (1.56, .80), (1.56, .93), (1.54, .95), (1.36, .95), (1.34, .93), (1.34, .80), (1.36, .78)]],
+    oben=[[(.60, -2.02), (.68, -1.7), (.735, -1.2), (.745, -.80)], [(0, -1.04), (.25, -1.01), (.5, -.93), (.745, -.80)], [(.60, 1.62), (.66, 1.75), (.665, 2.2), (.655, 2.36)], [(0, 1.60), (.35, 1.61), (.60, 1.62)]], hinten=[[(.505, .90), (.505, .53)], [(0, .53), (.505, .53)]], griffe=[(.36, .77)], auch='Bumper')
 AUTOS = {
     'phoenix': dict(datei='phoenix71', L=4.87, farbe='#b8541a'), 'shvan': dict(datei='shvan92', L=5.15, farbe='#2f4a63'), 'sprinter': dict(lenk=(-.475, 1.504, -1.183, .19, .523), datei='sprinter06', L=5.91, ende=2.98, farbe='#ffffff', lack='x^', rad='Cylinder'),
     'dafcf': dict(lenk=(-.843, 2.04, -2.6, .225, .89), datei='dafcf', L=5.98, B=2.5, farbe='#ffffff', lack='x^'), 'lct': dict(datei='lct95', L=6.6, B=2.2, farbe='#e8e8e4'), 'md': dict(datei='md84', L=7.0, B=2.45, farbe='#3b4a3e'),
@@ -17,12 +19,17 @@ AUTOS = {
     'sialia': dict(lenk=(-.286, .839, -.249, .185, .506, .07, .13), datei='sialia68', L=4.15, farbe='#a33a24'), 'asti': dict(datei='asti89', L=3.9, farbe='#b51f1c'), 'libeccio': dict(ueber=[('headlight.*corr_lights', (.02, .022, .025), 0, .03, .12, 2, None), ('headlight.*corr_glass', (.02, .022, .025), 0, .03, .12, 2, None)], sw=[(.47, .61, .052, .06), (.6, .61, .052, .06)], wegob='corr_interior', datei='libeccio91', L=4.4, farbe='#3c3f45'), 'exterm': dict(wegob='door_interior', datei='exterm00', L=4.65, dreh=1, farbe='#b3191b'),
     'sigil': dict(wegob='interior_void', datei='sigil07', L=4.75, farbe='#5d6870'), 'negot': dict(datei='negot80', L=5.2, farbe='#24463a'), 'eugene': dict(datei='eugene65', L=4.4, farbe='#a9791c'), 'fairh': dict(datei='fairh80', L=5.2, farbe='#8f9488'),
     'lightb': dict(datei='lightb85', L=4.75, farbe='#8a2d22'), 'lasley': dict(datei='lasley67', L=3.05, farbe='#2e5b3c'), 'bokaroo': dict(datei='bokaroo67', L=4.3, farbe='#66724e'), 'lct07': dict(wegob='interior_VOID', datei='lct07', L=6.6, B=2.2, farbe='#e4e6e6'),
-    'golf2': dict(ueber=[('white led', (.02, .022, .025), 0, .03, .12, 2, None), ('red led|yellow led', (1, 1, 1), 0, .08, 1, 1, [(.5, [('o', .45), ('r', .55)]), (.5, [('r', .62), ('w', .38)])]), ('chromium', (.7, .71, .73), 1, .12, 1, 0, None)], sw=[(.51, .63, .088, .07), (.335, .63, .066, .06)], aussen='color.?20', datei='x_golf2b', L=3.985, dreh=1, farbe='#a51c1c', lack='color.?20', rad='guma', glasvorn='clear'), 'ce124': dict(wegkasten=('Undeneath', (-175, -380, 100, 175, 400, 230)), datei='x_w124a', L=4.655, farbe='#1f2c49'), 'm3': dict(wegob='^Object_(186|188|190|192|194|196) ', datei='x_e46a', L=4.49, dreh=1, farbe='#c9ccd0', lack='Car_Paint', kreis=[(-1.6, -.4, .37), (1.4, -.4, .37)], keinrad='Car_Paint|Plastic_ext|Glass|Window', gerade=1), 'astra': dict(ueber=[('^Object_(4|22|30|36|52|70) glass', (.02, .022, .025), 0, .03, .12, 2, None)], wegraum='plastic|aluminum|rubber|black|chrome', datei='astragtc', L=4.466, dreh=1, farbe='#e9ebec', lack='bodypaint', weg='22$', rad='Object_(44|46|57|58|60|62)$', reifen='Object_58', max=230000), 'focusst': dict(lenk=(-.332, .967, -.38, .18, .403, .1, .13), datei='x_focus', L=4.36, farbe='#1f4e9c', lack='^body1', farben='focus', kreis=[(10.9, .8, .82), (4.1, .8, .82)], keinrad='^body1|bump_plastic'),
+    'golf2': dict(kzn=(('KS', 'GD 86'), .47, .705), ueber=[('white led', (.02, .022, .025), 0, .03, .12, 2, None), ('red led|yellow led', (1, 1, 1), 0, .08, 1, 1, [(.5, [('o', .45), ('r', .55)]), (.5, [('r', .62), ('w', .38)])]), ('chromium', (.7, .71, .73), 1, .12, 1, 0, None)], sw=[(.51, .63, .088, .07), (.335, .63, .066, .06)], aussen='color.?20', datei='x_golf2b', L=3.985, dreh=1, farbe='#a51c1c', lack='color.?20', rad='guma', glasvorn='clear'), 'ce124': dict(kzn=(('HG', 'CE 300'), .42, .74), fugen=dict(C124, leisten=[(-.93, 1.02, .50, .555, (.02, .021, .023), .011)]), wegkasten=('Undeneath', (-175, -380, 100, 175, 400, 230)), innenab=.1, datei='x_w124a', L=4.655, farbe='#1f2c49'), 'm3': dict(wegob='^Object_(186|188|190|192|194|196) ', datei='x_e46a', L=4.49, dreh=1, farbe='#c9ccd0', lack='Car_Paint', kreis=[(-1.6, -.4, .37), (1.4, -.4, .37)], keinrad='Car_Paint|Plastic_ext|Glass|Window', gerade=1), 'astra': dict(ueber=[('^Object_(4|22|30|36|52|70) glass', (.02, .022, .025), 0, .03, .12, 2, None)], wegraum='plastic|aluminum|rubber|black|chrome', datei='astragtc', L=4.466, dreh=1, farbe='#e9ebec', lack='bodypaint', weg='22$', rad='Object_(44|46|57|58|60|62)$', reifen='Object_58', max=230000), 'focusst': dict(lenk=(-.332, .967, -.38, .18, .403, .1, .13), datei='x_focus', L=4.36, farbe='#1f4e9c', lack='^body1', farben='focus', kreis=[(10.9, .8, .82), (4.1, .8, .82)], keinrad='^body1|bump_plastic'),
     'muell': dict(datei='zivil', nur='^garbage', dreh=1, L=8.4, B=2.5, farbe='#ffffff', lack='x^', schief=1, kreis='auto', radius=.5), 'abschlepp': dict(wegdreieck=(-.96, .98, -3.2, .96, 2.3, -1.74), datei='zivil', nur='^towtruck', L=8.0, B=2.4, farbe='#ffffff', lack='x^', schief=1, kreis='auto', radius=.43), 'post': dict(datei='zivil', nur='^postvan', L=5.0, B=1.9, farbe='#ffffff', lack='x^', schief=1, kreis='auto', radius=.33),
-    'ducato': dict(datei='x_ducato', L=5.41, B=2.05, farbe='#b9261f'), 'golf4': dict(schild='^License', ueber=[('Headlight_glass.*GlassHeadlight', (.02, .022, .025), 0, .03, .12, 2, None), ('Headlight_inner.* Glass$', (.5, .52, .55), 0, .05, .12, 2, None)], wegob='Cube.065', datei='x_r32', L=4.17, farbe='#1f3f86', lack='^Paint'), 't3': dict(datei='x_t3', L=4.57, farbe='#ffffff', lack='x^', kreis='auto'), 'scania4': dict(fenster=[(-1.12, 2.2, -3.4, 1.12, 2.98, -3.0), (-1.4, 2.22, -3.02, -1.1, 2.98, -2.16), (1.1, 2.22, -3.02, 1.4, 2.98, -2.16)], datei='x_scania5', L=6.0, dreh=1, B=2.55, farbe='#ffffff', lack='x^', rad='^Ruota'), 'scania': dict(datei='scania', L=7.0, B=2.55, farbe='#8f1d1d', lack='car_paint|steel_painted', rad='kerek', schief=1, dreh=1), 'felicia': dict(ueber=[('Glass.001', (1, 1, 1), .35, .12, 1, 2, [(1, [('o', .2), ('w', .8)])]), ('Back_lights', (1, 1, 1), 0, .1, 1, 1, [(.45, [('o', .5), ('r', .5)]), (.55, [('r', .65), ('w', .35)])]), ('Turn_Lights', (.9, .4, .05), 0, .1, .75, 3, None)], wegraum='Blinker|Carpet|Black_Void|Metallic|Palubka|skodalogo|Material', wegob='^Object_(17|22|24|46|47|48|87|88|90|92|94|96|98|100|102|104|105|107) ', datei='x_felicia', L=3.88, dreh=1, farbe='#d9dadb', lack='Metal_White', radstoff='Material.00[12]$'),
-    'octavia': dict(ueber=[('textura_2', (1, 1, 1), 0, .07, 1, 1, [(.62, [('r', .7), ('r', .3)]), (.38, [('r', .3), ('o', .25), ('w', .25), ('r', .2)])])], datei='octrs', dreh=1, L=4.685, farbe='#69737a', lack='^kastle', farben='octavia', umbau='octavia', rad='^x$', radstoff='^(kola|guma|RS_guma)', max=260000),
+    'ducato': dict(datei='x_ducato', L=5.41, B=2.05, farbe='#b9261f'), 'golf4': dict(schild='^License', ueber=[('Headlight_glass.*GlassHeadlight', (.02, .022, .025), 0, .03, .12, 2, None), ('Headlight_inner.* Glass$', (.5, .52, .55), 0, .05, .12, 2, None)], wegob='Cube.065', datei='x_r32', L=4.17, farbe='#1f3f86', lack='^Paint'), 't3': dict(datei='x_t3', L=4.57, farbe='#ffffff', lack='x^', kreis='auto'), 'scania4': dict(fenster=[(-1.12, 2.2, -3.4, 1.12, 2.98, -3.0), (-1.4, 2.22, -3.02, -1.1, 2.98, -2.16), (1.1, 2.22, -3.02, 1.4, 2.98, -2.16)], datei='x_scania5', L=6.0, dreh=1, B=2.55, farbe='#ffffff', lack='x^', rad='^Ruota'), 'scania': dict(datei='scania', L=7.0, B=2.55, farbe='#8f1d1d', lack='car_paint|steel_painted', rad='kerek', schief=1, dreh=1), 'felicia': dict(glatt='Metal_White|Blinker', glattohne='^Object_(27|59|64|65|66|28|30) ', kzn=(('MR', 'FE 98'), .385, .70), zulack='^Object_80 ', ueber=[('^Object_65 ', (.3, .31, .33), 1, .28, 1, 0, None), ('^Object_57 ', (1, 1, 1), .6, .2, 1, 0, [(1, [('w', 1)])]), ('Glass.001', (.02, .022, .025), 0, .03, .1, 2, None), ('Back_lights', (1, 1, 1), 0, .1, 1, 1, [(.45, [('o', .5), ('r', .5)]), (.55, [('r', .65), ('w', .35)])]), ('Turn_Lights', (.9, .4, .05), 0, .1, .75, 3, None)], wegraum='Blinker|Carpet|Black_Void|Metallic|Palubka|skodalogo|Material', wegob='^Object_(17|22|24|46|47|48|87|88|90|92|94|96|98|100|102|104|105|107) ', datei='x_felicia', L=3.88, dreh=1, farbe='#d9dadb', lack='Metal_White', radstoff='Material.00[12]$'),
+    'octavia': dict(kzn=(('KS', 'RS 214'), .47, .8), ueber=[('textura_2', (1, 1, 1), 0, .07, 1, 1, [(.62, [('r', .7), ('r', .3)]), (.38, [('r', .3), ('o', .25), ('w', .25), ('r', .2)])])], datei='octrs', dreh=1, L=4.685, farbe='#69737a', lack='^kastle', farben='octavia', umbau='octavia', rad='^x$', radstoff='^(kola|guma|RS_guma)', max=260000),
     'stadtbus': dict(teilen=('standard111$', 0, 0, '_hinten'), wegdreieck=(-.97, .75, -4.5, 1.0, 1.62, -3.92), datei='townbus', L=10.4, B=2.5, farbe='#ffffff', lack='x^', rad='^x$', radstoff='^material(_4)?$', reifen='material', grau='^material(_4)?$', weg='^1616', ueber=[('^Object_21 light', (.95, .9, .75), 0, .4, 1, 0, None), ('standard1111$', (.55, .012, .012), 0, .1, 1, 1, None), ('standard11$', (.09, .092, .1), .3, .45, 1, 0, None), ('_hinten', (.6, .02, .015), 0, .1, 1, 1, None), ('material_7', (.42, .43, .45), 0, .5, 1, 0, None), ('standard111$', (.85, .33, .03), 0, .1, 1, 3, None)]),
     'bus': dict(sicht=13000, dreh=1, datei='ecoline', L=11.95, B=2.5, farbe='#dfe3e6', lack='^bodi', farben='ecoline', umbau='spiegeln', rad=r'hitam_abu-material\.004|putih-material\.002', reifen='hitam_abu', ueber=[(r'^gloss-material\.002', (1, 1, 1), .3, .1, 1, 2, [(1, [('o', .18), ('w', .82)])]), (r'^gloss-material\.001', (1, 1, 1), 0, .08, 1, 1, [(.3, [('o', 1)]), (.5, [('r', 1)]), (.2, [('w', 1)])]), ('^gloss', (.85, .33, .03), 0, .1, 1, 3, None)]),
+    'a4': dict(schild='extra_parts', kz=('KS', 'AV 418'), schildkasten=[(.407, .008, .466, .272, 1), (.416, .29, .466, .556, 1)], wegob='Interior\\.001', datei='x_a4b5', L=4.48, farbe='#1c2742', lack='^hull', maske=1, maskenfarbe=(12, 18, 44), dreh=1),
+    'e36': dict(sicht=20000, schild='license_plate_image', kz=('KS', 'TI 318'), schildkasten=[(0, 0, 1, 1, 0)], ueber=[('headlight_cover', (.02, .022, .025), 0, .03, .1, 2, None), ('frosted_glass', (.75, .77, .8), 1, .12, 1, 0, None), ('DialWhite|Blinkers', (.9, .42, .06), 0, .15, .9, 3, None), ('foglights', (.02, .022, .025), 0, .03, .12, 2, None)], dicht=[('Seat|seat|Leather|console|Console|Vents|wiper|speaker|door|Seatbelt|floormat|Visor|ceiling|underbody', .16), ('Dash|Steering|Shifter|Pedal|mirror', .35), ('', .95)], rad='[FR][LR]_(tire|rim|rotor(?!_car))', reifen='tire_tread', datei='e36ti', L=4.21, farbe='#b3151c', lack='^car_paint', max=230000),
+    'e46': dict(kzn=(('F', 'CI 320'), .5, .82), deckelhub=4, deckel='^Object_24[02468] ', zulack='^deckel', wegkasten=('Alu_ext|Chrome', (-2, 2.2, -.9, -.02, 3, -.35)), datei='x_e46a', wegob='^Object_(186|188|190|192|194|196) ', L=4.488, dreh=1, farbe='#aeb4b9', lack='Car_Paint', kreis=[(-1.6, -.4, .37), (1.4, -.4, .37)], keinrad='Car_Paint|Plastic_ext|Glass|Window', gerade=1),
+    'w124': dict(kzn=(('KS', 'MB 230'), .42, .74), fugen=dict(C124, leisten=[(-.93, 1.02, .37, .575, (.075, .085, .105))]), innenab=.1, datei='x_w124a', wegkasten=('Undeneath', (-175, -380, 100, 175, 400, 230)), L=4.655, farbe='#5d1f22'),
+    'ev': dict(ohnehaube=1, ueber=[('LED_PHARE|Material.00[34]', (.8, .82, .85), 0, .1, 1, 2, None), ('Material.007|Material.002', (.6, .012, .012), 0, .1, 1, 1, None), ('Glass', (.015, .017, .02), 0, .04, 1, 0, None)], datei='tm3', L=4.694, farbe='#e9ebec', lack='^CAR_PAINT', rad='wheel|^cal'),
     'golf8': dict(sicht=16000, ueber=[], datei='golf232', L=4.284, farbe='#c99a12', lack='^Meshpart39', farben='golf8', umbau='golf8', kreis=[(6.58, 1.22, 1.26), (-2.81, 1.22, 1.26)], keinrad='Meshpart39|Meshpart4', gerade=1, reifen='Meshpart[27]M', max=260000),
     'focus': dict(lenk=(-.33, .967, -.38, .18, .403, .1, .13), datei='x_focus', L=4.36, farbe='#0f4fae', lack='^body1', farben='focus', kreis=[(10.9, .8, .82), (4.1, .8, .82)], keinrad='^body1|bump_plastic'),
     'bmw1': dict(lenk=(-.335, .885, -.18, .185, .36, .09, .13), datei='bmw1', L=4.24, dreh=1, farbe='#ffffff', lack='x^'), 'mustang': dict(wegob='Interior_0|Interior_Interior', datei='mustang67', L=4.66, farbe='#ffffff', lack='x^'), 'ambulanz': dict(datei='ambulanz', L=5.6, farbe='#ffffff', lack='x^'), 'vwt3': dict(ueber=[('backlight_white', (.85, .33, .03), 0, .1, .9, 3, None), ('backlight_yellow', (.8, .8, .8), 0, .1, .9, 4, None), ('backlight_red', (.5, .012, .012), 0, .08, .9, 1, None), ('search_light', (.85, .33, .03), 0, .12, .9, 3, None)], wegob='dashboard_|steering_wheel', datei='vwt3', L=4.57, farbe='#c98a16', lack='x^'),
@@ -63,11 +70,12 @@ def lesen(cfg, ordner):
         if sg and not m.get('pbrMetallicRoughness'): m['pbrMetallicRoughness'] = dict(baseColorFactor=sg.get('diffuseFactor', [1, 1, 1, 1]), metallicFactor=0, roughnessFactor=max(.35, 1 - sg.get('glossinessFactor', .5) * .55), **({'baseColorTexture': sg['diffuseTexture']} if 'diffuseTexture' in sg else {}))
     if 'farben' in cfg:
         for m in j['materials']: f, me_, ro, al, *lw = next(q[1:] for q in FARBEN[cfg['farben']] if re.search(q[0], m['name'])); m.update({'licht': lw[0] if lw else 0} if any(len(q) > 5 for q in FARBEN[cfg['farben']]) else {}); m['pbrMetallicRoughness'] = dict(baseColorFactor=[*f, al], metallicFactor=me_, roughnessFactor=ro); m['alphaMode'] = 'BLEND' if al < 1 else 'OPAQUE'
+    if 'glatt' in cfg: umbau.glaetten(bpy, cfg)
     T = []; MO = [o for o in bpy.data.objects if o.type == 'MESH' and len(o.data.polygons) and re.search(cfg.get('nur', ''), o.name)]; voll = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in MO); quote = cfg.get('max', 130000) / voll
     if quote < .8:
         for o in MO:
             n = len(o.data.polygons)
-            if n > 60: w = o.modifiers.new('w', 'WELD'); w.merge_threshold = 1e-4 * max(o.dimensions) / max(1e-9, max(abs(x) for x in o.matrix_world.to_scale())); mo = o.modifiers.new('d', 'DECIMATE'); mo.ratio = min(1, max(quote, 60 / n)); mo.use_collapse_triangulate = True
+            if n > 60: w = o.modifiers.new('w', 'WELD'); w.merge_threshold = 1e-4 * max(o.dimensions) / max(1e-9, max(abs(x) for x in o.matrix_world.to_scale())); mo = o.modifiers.new('d', 'DECIMATE'); mo.ratio = min(1, max(next((q for m, q in cfg.get('dicht', []) if re.search(m, o.name)), quote), 60 / n)); mo.use_collapse_triangulate = True
         dg = bpy.context.evaluated_depsgraph_get(); print('ausgedünnt von', voll, 'auf', f'{quote:.0%}')
     for o in MO:
         me = o.evaluated_get(dg).to_mesh() if quote < .8 else o.data; me.calc_loop_triangles(); W = np.array(o.matrix_world); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); P = co.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; nl = len(me.loops)
@@ -76,6 +84,7 @@ def lesen(cfg, ordner):
         n = len(me.loop_triangles); tl = np.empty(n * 3, int); me.loop_triangles.foreach_get('loops', tl); tm = np.empty(n, int); me.loop_triangles.foreach_get('material_index', tm); idx = vi[tl].reshape(-1, 3)
         for k in np.unique(tm):
             m = o.data.materials[k] if k < len(o.data.materials) else None; s = tm == k; e = tl.reshape(-1, 3)[s].reshape(-1); T.append(dict(o=o.name, m=mats.get(m.name, mats.get(re.sub(r'\.\d{3}$', '', m.name), 0)) if m else 0, P=P[idx[s].reshape(-1)], N=N[e], U=uv[e]))
+    T = umbau.deckel(T, cfg, None)
     T = umbau.saeubern(T, cfg, lambda t: j['materials'][t['m']]['name'])
     T = umbau.stoffe(T, cfg, j, bilder)
     if 'umbau' in cfg: T = getattr(umbau, cfg['umbau'])(T, lambda t: j['materials'][t['m']]['name'])
@@ -154,8 +163,10 @@ def bild(d, gr, art='RGB', q=82):
 def webp(im, q=82): z = io.BytesIO(); im.save(z, 'WEBP', quality=q, method=6, alpha_quality=90); return b64(z.getvalue())
 
 
-def lackmaske(im):
+def lackmaske(im, farbe=None):
     """heller, ungesättigter Lack in einer Mischtextur: Alpha 0 heißt voll einfärben, 255 gar nicht"""
+    if farbe:  # einfarbiger dunkler Lack: vormultipliziert, Bild + (1 - Alpha) x Wagenfarbe, so bleiben die Ränder sauber
+        a = np.asarray(im.convert('RGB')).astype(float); m = np.clip(1.6 - np.abs(a - np.array(farbe)).max(2) / 14, 0, 1)[..., None]; return Image.fromarray(np.dstack([(a * (1 - m)).astype('u1'), (255 - m[..., 0] * 254).astype('u1')]), 'RGBA')
     a = np.asarray(im.convert('RGB')).astype(float); mx, mn = a.max(2), a.min(2); m = np.clip((mx - 95) / 60, 0, 1) * np.clip(1 - (mx - mn) / 40, 0, 1); return Image.fromarray(np.dstack([a.astype('u1'), (255 - m * 254).astype('u1')]), 'RGBA')
 
 
@@ -180,7 +191,8 @@ def verkleiden(id_, T, mt, cfg, lack):
     for t in T:
         if not lack.search(mt[t['m']]['name']) or mt[t['m']].get('alphaMode') == 'BLEND': R.append(t); continue
         c = t['P'].reshape(-1, 3, 3).mean(1); n = t['N'].reshape(-1, 3, 3).mean(1); r = c - np.array([0, ey - .15, 0]); r[:, 2] = 0; r /= np.maximum(np.linalg.norm(r, axis=1, keepdims=True), 1e-9)
-        k = (np.abs(c[:, 0]) < d + .1) & (c[:, 1] > ey - .75) & (c[:, 1] < ey + (1.6 if lk else .5)) & (c[:, 2] > ez - vor) & (c[:, 2] < ez + zur) & (((n * r).sum(1) < -.3) | (n[:, 2] > .25) & (c[:, 2] < ez - .25) & (c[:, 1] > ey - .4) & (np.abs(c[:, 0]) < d + .04))
+        k = (np.abs(c[:, 0]) < d + .1) & (c[:, 1] > ey - .75) & (c[:, 1] < ey + (1.6 if lk else .5)) & (c[:, 2] > ez - vor) & (c[:, 2] < ez + zur) & (((n * r).sum(1) < -.3) | (n[:, 2] > .25) & (c[:, 2] < ez - .25) & (c[:, 1] > ey - cfg.get('innenab', .4)) & (np.abs(c[:, 0]) < d + .04))
+        k &= ~((n[:, 1] > .5) & (c[:, 1] > ey - .4) & (c[:, 2] < ez - .5))  # Haube vor der Scheibe bleibt Lack
         for w, x in ((k, neu), (~k, t['m'])):
             if w.any(): e = np.repeat(w, 3); R.append(dict(t, m=x, P=t['P'][e], N=t['N'][e], U=t['U'][e]))
     return R
@@ -195,6 +207,8 @@ def bauen(id_, ordner, ziel):
     if 'lenk' in cfg: T, *LR = umbau.lenkrad(T, cfg)
     A_ = np.concatenate([t['P'] for t in T])
     if 'aussen' in cfg: umbau.nach_aussen(T, cfg['aussen'], lambda t: j['materials'][t['m']]['name'], A_[:, 1].max(), -A_[:, 2].min(), np.ptp(A_[:, 2]))
+    T = umbau.schilder(T, cfg, j, bilder)
+    T = umbau.fugen(T, cfg, j, re.compile(cfg.get('lack', r'^(body|bodycolor|carpaint|.*_body|bodypaint|paint)$'), re.I))
     T = verkleiden(id_, T, j['materials'], cfg, re.compile(cfg.get('lack', r'^(body|bodycolor|carpaint|.*_body|bodypaint|paint)$'), re.I))
     T = umbau.scheinwerfer(T, cfg, j['materials']); T = umbau.hinter_glas(T, j['materials'], re.compile(cfg.get('lack', r'^(body|bodycolor|carpaint|.*_body|bodypaint|paint|Metal_White)$') if id_ != 'felicia' else 'Metal_White', re.I)) if id_ in ('golf8', 'octavia') else T; umbau.kammern(T)
     lp = re.compile(cfg.get('lack', r'^(body|bodycolor|carpaint|.*_body|bodypaint|paint)$'), re.I); mt = j['materials']; tex = []; texi = {}
@@ -203,7 +217,7 @@ def bauen(id_, ordner, ziel):
         s = j['textures'][i]['source'] if 'source' in j['textures'][i] else None
         if s is None: return None
         if (s, art) not in texi:
-            im = bild(bilder[s], gr, 'RGB'); im = lackmaske(im) if art == 'maske' else im; texi[(s, art)] = len(tex); tex.append(webp(im, q))
+            im = bild(bilder[s], gr, 'RGB'); im = lackmaske(im, cfg.get('maskenfarbe')) if art == 'maske' else im; texi[(s, art)] = len(tex); tex.append(webp(im, q))
         return texi[(s, art)]
     alle = np.concatenate([t['P'] for t in T]); k = float(np.abs(alle).max()) * 1.001; S = []; Sk = {}; G = {}
     def stoff(m, li, rad=0):
@@ -215,13 +229,14 @@ def bauen(id_, ordner, ziel):
         if rad and not glas and not re.search('tyre|tire(?!d)|pneu|reifen|rubber|brake|cali', d['name'], re.I):  # helle Felgen: Aluminium statt weißer Farbe
             h_ = float(np.mean(c[:3])) * d.get('hell_rad', 1)
             if h_ > .16: q.update(me=.9, ro=.34, c=[round(x * min(1, .42 / h_), 3) for x in c[:3]] + list(c[3:])); q.pop('o', None)
-        if lack: q['l'] = 2 if mas else 1
+        if lack: q['l'] = (3 if 'maskenfarbe' in cfg else 2) if mas else 1
         if glas: q['g'] = 1
+        if d['name'] == 'Kennzeichen': q['kz'] = 1  # bleibt beim Lackieren unberührt
         if li: q['li'] = li
         Sk[(m, li, rad)] = len(S); S.append(q); return Sk[(m, li, rad)]
     def sammeln(L, rolle):
         for t in L: li = mt[t['m']]['licht'] if 'licht' in mt[t['m']] else 2 if 'glasvorn' in cfg and re.search(cfg['glasvorn'], mt[t['m']]['name']) and t['P'][:, 2].mean() < -cfg['L'] * .36 and np.ptp(t['P'][:, 0]) < .5 else licht(t['o'], mt[t['m']]['name']) if mt[t['m']].get('alphaMode') == 'BLEND' or re.search('phare|headl|light', mt[t['m']]['name'], re.I) else 0; G.setdefault((rolle, stoff(t['m'], li, int(rolle[0] == 'r'))), []).append(t)
-    lr = [t for t in T if LENK.search(t['o'])]; ha = [t for t in T if HAUBE.search(t['o'])]; rest = [t for t in T if not any(t is x for x in lr + ha)]; info = {}
+    lr = [t for t in T if LENK.search(t['o'])]; ha = [] if 'ohnehaube' in cfg else [t for t in T if HAUBE.search(t['o'])]; rest = [t for t in T if not any(t is x for x in lr + ha)]; info = {}
     if lr:
         V = np.concatenate([t['P'] for t in lr]); mi = (V.min(0) + V.max(0)) / 2; ac = np.linalg.svd(V - V.mean(0), full_matrices=False)[2][2]; ac = ac if ac[2] > 0 else -ac; mi, ac = LR or (mi, ac); H = alle[:, 1].max(); auge = [mi[0], min(H - .13, mi[1] + .33), mi[2] + .5]; info['cab'] = dict(a=[round(float(x), 3) for x in auge], l=[round(float(x), 4) for x in mi], ln=[round(float(x), 4) for x in ac])
         lr[:] = [dict(t, P=t['P'] - mi) for t in lr]  # Kopie: der Verkehr braucht die Lage im Wagen
@@ -260,7 +275,7 @@ def stufen(id_, ziel, j, bilder, T, ax, lp, cfg, q):
     bt = lambda m: (mt[m].get('pbrMetallicRoughness', {}).get('baseColorTexture') or {}).get('index'); mit = sorted([m for m in nutz if bt(m) is not None and 'source' in j['textures'][bt(m)]], key=lambda m: -nutz[m]); platz = {}; zellen = [(x * 512, y * 512, 512) for y in (0, 1) for x in (0, 1)][:3] + [(512 + x * 128, 512 + y * 128, 128) for y in range(3) for x in range(4)]
     for m in mit:
         if not zellen: break
-        x, y, g = zellen.pop(0); c = mt[m]['pbrMetallicRoughness'].get('baseColorFactor', [1, 1, 1, 1]); im = Image.open(io.BytesIO(bilder[j['textures'][bt(m)]['source']])).convert('RGB').resize((g, g), Image.LANCZOS); im = lackmaske(im) if lp.search(mt[m]['name']) and cfg.get('maske') else im.convert('RGBA'); a = np.asarray(im).astype(float).copy(); a[:, :, :3] *= np.array(c[:3]) ** (1 / 2.2); tafel.paste(Image.fromarray(a.astype('u1'), 'RGBA'), (x, y)); platz[m] = (x, y, g)
+        x, y, g = zellen.pop(0); c = mt[m]['pbrMetallicRoughness'].get('baseColorFactor', [1, 1, 1, 1]); im = Image.open(io.BytesIO(bilder[j['textures'][bt(m)]['source']])).convert('RGB').resize((g, g), Image.LANCZOS); im = lackmaske(im, cfg.get('maskenfarbe')) if lp.search(mt[m]['name']) and cfg.get('maske') else im.convert('RGBA'); a = np.asarray(im).astype(float).copy(); a[:, :, :3] += (255 - a[:, :, 3:]) * bool('maskenfarbe' in cfg and lp.search(mt[m]['name'])); a[:, :, :3] *= np.array(c[:3]) ** (1 / 2.2); tafel.paste(Image.fromarray(a.astype('u1'), 'RGBA'), (x, y)); platz[m] = (x, y, g)
     farbe = {}  # Stoffe ohne Bild: Farbfeld in der letzten Zeile
     for i, m in enumerate([m for m in nutz if m not in platz]):
         d = mt[m]; c = d.get('pbrMetallicRoughness', {}).get('baseColorFactor', [1, 1, 1, 1]); l = lp.search(d['name']) and d.get('alphaMode') != 'BLEND'; f = (255, 255, 255, 1) if l else (*[int(255 * min(1, x) ** (1 / 2.2)) for x in c[:3]], 255); x, y = 512 + (i % 32) * 16, 960 + (i // 32) * 16; tafel.paste(f, (x, y, x + 16, y + 16)); farbe[m] = ((x + 8) / TA, (y + 8) / TA)
@@ -275,7 +290,7 @@ def stufen(id_, ziel, j, bilder, T, ax, lp, cfg, q):
             m = t['m']; u = np.stack([t['U'][:, 0], 1 - t['U'][:, 1]], 1)
             if m in platz: D = u.reshape(-1, 3, 2); D = np.clip(D - np.floor(D.mean(1, keepdims=True) + 1e-6), .004, .996).reshape(-1, 2); x, y, g = platz[m]; u = (D * g + np.array([x, y])) / TA
             else: u = np.tile(farbe[m], (len(u), 1))
-            P.append(t['P']); N.append(t['N']); U.append(u); M.append(np.full(len(u), mat(t)))
+            P.append(t['P'] + t['N'] * .008 if mt[m]['name'] == 'Kennzeichen' else t['P']); N.append(t['N']); U.append(u); M.append(np.full(len(u), mat(t)))
         return [np.concatenate(x) for x in (P, N, U, M)]
     def frei(P):
         """Dreiecke, von deren Mitte aus wenigstens eine Richtung ins Freie führt; Innenraum und verdeckte Lagen fallen weg, bevor ausgedünnt wird"""
