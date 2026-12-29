@@ -752,7 +752,7 @@ Ich reime nicht, wenn ich es sag: | Скажу без рифмы, силы не�
 #letzt
 Was letzte Preis? O welche Qual, die Frage hör ich hundertmal. | Опять «последняя»! О, боль! Вы так играете мне роль!
 Der Preis, er steht, er steht so fest wie Tauben in dem Taubennest. | Цена, как на горе сосна: ей буря даже не страшна.
-Drei Worte nur, und keins gebeugt, das hat die Muse nicht erzeugt. | Два слова, и уходит прочь моя поэзия. Прочь, в ночь.
+Drei Worte nur, und keins gebeugt, das hat die Muse nicht erzeugt. | Три слова, и уходит прочь моя поэзия. Прочь, в ночь.
 #nein
 Mein Herz sagt nein, mein Konto auch, mir knurrt dabei sogar der Bauch. | И разум «нет» мне говорит, и кошелёк ему вторит.
 Zu wenig ist es, viel zu wenig, ich bin doch Dichter und kein König. | Так мало, что дрожит строка. Поэту грустно. Нет пока.
