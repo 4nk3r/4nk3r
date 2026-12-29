@@ -5,11 +5,13 @@
   /** Art der Person: r Tempo und Tonlage, v bevorzugte Stimme, p Pausen */
   const ART = { rentner: { r: 0.96, p: 1.4 }, familie: { r: 1.1, p: 0.6 }, student: { r: 1.03 }, muffel: { r: 0.94, p: 1.5, kurz: 0.6 }, nett: { r: 1.02 }, blender: { r: 1.05 }, druck: { r: 1.1, p: 0.5 }, eso: { r: 0.97, p: 1.5, w: 'w_schrill' }, philosoph: { r: 0.94, p: 1.7 }, dichter: { r: 1, p: 1.3, w: 'w_schrill' }, ritter: { r: 0.98, m: 'm_tief', w: 'w_schrill' }, coach: { r: 1.1, p: 0.5 }, influ: { r: 1.1, p: 0.5, w: 'w_schrill' }, agent: { r: 0.95, p: 1.3 }, geizhals: { r: 1.04, m: 'm_nase' }, schwoerer: { r: 1.06, p: 0.6, m: 'm_nase' }, prepper: { r: 0.98, m: 'm_tief' }, haendler: { r: 1.04 } };
   const wert = (p, k) => { let h = ((p.i || 0) + 1) * 2654435761 + k * 40503 >>> 0; h = Math.imul(h ^ h >>> 15, 2246822519) >>> 0; h = Math.imul(h ^ h >>> 13, 3266489917) >>> 0; return (h ^ h >>> 16) >>> 0; }, z = (p, k) => wert(p, k) / 4294967296;
+  /** Anhebung je Aufnahme: tiefe Stimmen wirken in Kauderwelsch unheimlich, helle bleiben fast, wie sie sind */
+  const HOCH = { m_tief: 1.2, m_mitte: 1.15, m_nase: 1.1, m_jung: 1.1, w_mitte: 1.12, w_alt: 1.1, w_jung: 1.08, w_schrill: 1.03 };
   /** Feste Stimme einer Person: { n Name, r Abspielrate, p Pausenfaktor, kurz } */
   function von(p) {
-    if (p.stimme) return { p: 1, kurz: 1, ...p.stimme }; const a = ART[p.art] || {}, alt = p.alter || 40, x = z(p, 1); let n = p.w ? a.w : a.m;
+    if (p.stimme) return { p: 1, kurz: 1, ...p.stimme, r: p.stimme.r * HOCH[p.stimme.n] }; const a = ART[p.art] || {}, alt = p.alter || 40, x = z(p, 1); let n = p.w ? a.w : a.m;
     n ||= p.w ? (alt > 63 ? 'w_alt' : alt < 33 ? (x < 0.7 ? 'w_jung' : 'w_schrill') : x < 0.65 ? 'w_mitte' : x < 0.85 ? 'w_jung' : 'w_schrill') : alt > 60 ? (x < 0.6 ? 'm_tief' : 'm_nase') : alt < 33 ? (x < 0.75 ? 'm_jung' : 'm_nase') : x < 0.45 ? 'm_mitte' : x < 0.7 ? 'm_nase' : x < 0.88 ? 'm_tief' : 'm_jung';
-    return { n, r: (a.r || 1) * (0.94 + 0.2 * z(p, 2)), p: a.p || 1, kurz: a.kurz || 1 };
+    return { n, r: HOCH[n] * Math.max(0.98, a.r || 1) * (0.98 + 0.14 * z(p, 2)), p: a.p || 1, kurz: a.kurz || 1 };
   }
   /** Sprechplan zu einem Text: Liste { i Aufnahme, d Pause danach }. B: Aufnahmen { e Satzende, s Dauer in s }, zufall 0..1 */
   function plan(text, B, st, zufall = Math.random) {
