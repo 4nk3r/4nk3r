@@ -1,6 +1,6 @@
 # Kfz-Diagnosesimulator
 
-Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch und Deutsch.
+Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Ausgangssprache Russisch, umschaltbar auf Deutsch.
 Симулятор диагностики для обучения по профессии Kfz-Mechatroniker, интерфейс на русском и немецком.
 
 ## Start
@@ -21,7 +21,7 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 - 60 Messanleitungen mit Selbstprüfung jedes Schritts, Sollwert und Deutung
 - Hochvolt-Arbeitsplatz: Freischalten, Spannungsprüfer, Isolationsmessung
 - Fehlerlabor, Prüfungsmodus, Bewertung mit Messprotokoll und Übungsrechnung
-- 22 Lernthemen mit je einem vertonten Lehrfilm (Russisch und Deutsch), 76 Übungsfragen, Glossar
+- 22 Lernthemen mit je einem vertonten Lehrfilm (Russisch und Deutsch), 110 Übungsfragen, Glossar
 - Laufende Aufträge bleiben nach dem Neuladen der Seite erhalten
 
 ## Aufbau
@@ -49,6 +49,10 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Oberfläche in Russisch 
 | `js/app.js` | Ablauf, Bewertung, Ansichten |
 
 Neuer Fehler: Eintrag in `K.FAULTS` (Parameteränderung in `apply`) und im Auftrag unter `faults` ergänzen. Messwerte ergeben sich aus der Rechnung.
+
+## Sprache
+
+Russisch ist das Original, Deutsch die zweite Sprache (`K.L(de, ru)`, `t(de, ru)`, `K.T(x)`; Vorgabe und Rückfall ist `ru`). Jeder Bildschirm zeigt nur eine Sprache, Übersetzungen nebeneinander gibt es nicht. Russische Texte werden frei geschrieben und folgen nicht dem deutschen Wortlaut: kurze Sätze, Werkstattsprache, Anrede „вы“, der Vater sagt „ты“. Neutrale Formen, wo das Geschlecht der Person offen ist, sonst `[/а]` und `[m/w]` in den Reden. Deutsch bleiben nur Eigennamen, Schilder, Paragraphen und Namen amtlicher Dokumente. Prüfungsantworten stehen als `{ de: [...], ru: [...] }` in gleicher Reihenfolge, das Glossar als Paar `[Wort, Erklärung]` je Sprache. Zahlen und Einheiten folgen der Sprache (`K.ORT`, `кВт`, `Нм`, `км`). Kurze Knopfnamen in `js/menu.js` hängen am vollen russischen Knopftext: wird er geändert, dort mitziehen.
 
 ## Tests
 

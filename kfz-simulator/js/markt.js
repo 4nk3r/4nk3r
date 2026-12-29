@@ -12,42 +12,42 @@
   /* ---------- Texte der Inserate ---------- */
   const Z = (s) => s.trim().split('\n').map((l) => { const [de, ru] = l.split('|').map((x) => x.trim()); return t(de, ru); });
   const PRAHL = Z(`
-Fährt sich wie S-Klasse. | Едет как S-класс.
-S-Klasse-Gefühl zum Polo-Preis!!! | Ощущения S-класса по цене Polo!!!
-Zustand wie neu, sogar der Staub ist original. | Состояние как у новой, даже пыль заводская.
-Rentnerfahrzeug, nur sonntags zur Kirche. | Дедушкина машина, только в церковь по воскресеньям.
-Anschauen, verlieben, einsteigen. | Увидел, влюбился, поехал.
-Technisch 1A, optisch 1A, preislich 1A. | Техника на пять, внешность на пять, цена на пять.
-Neider vorhanden. | Завистники есть.
-Keine Spinner, keine Träumer, nur echte Kenner. | Без чудаков и мечтателей, только знатоки.
-Motor schnurrt wie ein Kätzchen. | Мотор мурлычет как котёнок.
-Scheckheft fast gepflegt. | Сервисная книжка почти заполнена.
-Geheimtipp unter Sammlern! | Тайная мечта коллекционеров!
-Wer hier nicht zuschlägt, ist selbst schuld. | Кто не купит, сам виноват.
-Mehr Auto braucht kein Mensch. | Большего от машины и не надо.
-Wertanlage! Wird nie wieder so günstig. | Инвестиция! Дешевле уже не будет.`), KLEIN = Z(`
-Kleine Mängel altersbedingt. | Мелкие недостатки по возрасту.
-Bastler haben hier ihre Freude. | Рукастым будет в радость.
-Bei dem Preis darf man nicht zu viel erwarten. | За эту цену многого не ждите.
-Müsste mal durchgesehen werden. | Стоило бы проверить на сервисе.
-Verkauf wie besichtigt. | Продаётся как есть.
-Fragen beantworte ich gern vor Ort. | На вопросы отвечу при встрече.`), GUT = Z(`
-Regelmäßig gewartet, Rechnungen vorhanden. | Регулярное обслуживание, чеки есть.
-Nichtraucher, Garagenwagen. | Некурящие, гаражное хранение.
-Alle Mängel stehen unten, mehr ist mir nicht bekannt. | Все недостатки перечислены ниже, других не знаю.
-Probefahrt gern, bitte Führerschein mitbringen. | Пробная поездка возможна, возьмите права.
-Kein Notverkauf, faire Angebote willkommen. | Не срочно, разумные предложения приветствуются.
-Zweitschlüssel und Handbuch dabei. | Второй ключ и инструкция в комплекте.`), KIES = Z(`
-Bastlerfahrzeug, keine Garantie, Verkauf nur an Gewerbe oder Export! | Для умельцев, без гарантии, только фирмам или на экспорт!
-Motor läuft, mehr sagen wir nicht. | Мотор работает, больше ничего не скажем.
-Heute noch mitnehmen! | Забирайте сегодня!`), PLATZT = Z(`
-Werkstattgeprüft, ein Jahr Gewährleistung. | Проверена в мастерской, год гарантии.
-Inzahlungnahme möglich. | Можно сдать старую машину в зачёт.
-Weitere Fahrzeuge auf dem Platz. | Другие машины на площадке.`);
+Fährt sich wie S-Klasse. | Идёт мягко, как большой чёрный лимузин.
+S-Klasse-Gefühl zum Polo-Preis!!! | Премиум по цене самоката!!!
+Zustand wie neu, sogar der Staub ist original. | Муха не сидела, а если и сидела, то в тапочках.
+Rentnerfahrzeug, nur sonntags zur Kirche. | Ездил дедушка, по воскресеньям, до булочной и обратно.
+Anschauen, verlieben, einsteigen. | Пришёл, увидел, уехал.
+Technisch 1A, optisch 1A, preislich 1A. | Мотор огонь, кузов огонь, цена огонь.
+Neider vorhanden. | Сосед завидует, проверено.
+Keine Spinner, keine Träumer, nur echte Kenner. | Мечтателей прошу не беспокоить, жду ценителя.
+Motor schnurrt wie ein Kätzchen. | Мотор шепчет.
+Scheckheft fast gepflegt. | Обслуживалась почти вовремя.
+Geheimtipp unter Sammlern! | Коллекционеры знают и молчат!
+Wer hier nicht zuschlägt, ist selbst schuld. | Уедет сегодня, завтра будете жалеть.
+Mehr Auto braucht kein Mensch. | Четыре колеса и руль, что ещё нужно для счастья.
+Wertanlage! Wird nie wieder so günstig. | Вложение надёжнее золота! Дешевле не найдёте.`), KLEIN = Z(`
+Kleine Mängel altersbedingt. | По мелочи есть к чему придраться, возраст всё-таки.
+Bastler haben hier ihre Freude. | Руки есть? Тогда это ваша машина.
+Bei dem Preis darf man nicht zu viel erwarten. | За такие деньги чудес не бывает.
+Müsste mal durchgesehen werden. | Не мешало бы показать мастеру.
+Verkauf wie besichtigt. | Продаю как стоит.
+Fragen beantworte ich gern vor Ort. | Приезжайте, всё расскажу на месте.`), GUT = Z(`
+Regelmäßig gewartet, Rechnungen vorhanden. | Обслуживаю вовремя, все чеки сохранил.
+Nichtraucher, Garagenwagen. | В салоне не курили, ночует в гараже.
+Alle Mängel stehen unten, mehr ist mir nicht bekannt. | Всё, что знаю плохого, написал ниже.
+Probefahrt gern, bitte Führerschein mitbringen. | Прокатиться дам, права возьмите с собой.
+Kein Notverkauf, faire Angebote willkommen. | Не горит, но разумную цену обсудим.
+Zweitschlüssel und Handbuch dabei. | Два ключа, инструкция на месте.`), KIES = Z(`
+Bastlerfahrzeug, keine Garantie, Verkauf nur an Gewerbe oder Export! | Под восстановление, без гарантии, только фирмам или на вывоз!
+Motor läuft, mehr sagen wir nicht. | Заводится. Дальше сами.
+Heute noch mitnehmen! | Забирайте, пока я добрый!`), PLATZT = Z(`
+Werkstattgeprüft, ein Jahr Gewährleistung. | Проверили на подъёмнике, год отвечаем.
+Inzahlungnahme möglich. | Возьмём вашу старую в счёт цены.
+Weitere Fahrzeuge auf dem Platz. | На площадке есть из чего выбрать.`);
   const VORK = Z(`
-Bin beruflich auf einer Bohrinsel. Auto steht in einer Spedition und wird geliefert. 300 € Anzahlung zur Reservierung. | Работаю на нефтяной платформе. Машина у перевозчика, привезут к вам. 300 € предоплаты за бронь.
-Wagen steht im Ausland, Transportfirma bringt ihn bis vor die Tür. Nur Überweisung vorab. | Машина за границей, фирма доставит к двери. Только перевод вперёд.
-Ich bin Pilot und nie zu Hause. Schlüssel kommt per Post nach Anzahlung. | Я пилот, дома не бываю. Ключ придёт почтой после предоплаты.`);
+Bin beruflich auf einer Bohrinsel. Auto steht in einer Spedition und wird geliefert. 300 € Anzahlung zur Reservierung. | Я сейчас на буровой в море. Машину подвезёт перевозчик, с вас 300 € задатка, и она ваша.
+Wagen steht im Ausland, Transportfirma bringt ihn bis vor die Tür. Nur Überweisung vorab. | Машина в другой стране, доставка до подъезда. Деньги только переводом и заранее.
+Ich bin Pilot und nie zu Hause. Schlüssel kommt per Post nach Anzahlung. | Я лётчик, дома не живу. Переведёте задаток, вышлю ключ по почте.`);
 
   const TX = U.TEXT; PRAHL.push(...TX.prahl); KLEIN.push(...TX.klein); GUT.push(...TX.gut); KIES.push(...TX.kies); PLATZT.push(...TX.platz); VORK.push(...TX.vork);
 
@@ -56,7 +56,7 @@ Ich bin Pilot und nie zu Hause. Schlüssel kommt per Post nach Anzahlung. | Я �
   /** Fundstelle bei der Besichtigung */
   const ORT = { zkd: 'motor', oel: 'motor', oelauf: 'motor', kuehler: 'motor', kwauf: 'motor', wanne: 'unten', kupp: 'fahrt', df0: 'unten', df1: 'unten', bel0: 'rad', bel1: 'rad', reif0: 'rad', reif1: 'rad', motor: 'fahrt', fehler: 'fahrt', tacho: 'papier', unfall: 'karo', blech: 'karo', brief: 'papier', hu: 'papier' };
   /** Angaben zum Wagen für Platzhalter in den Texten */
-  const angaben = (D) => ({ wagen: t(name(D.veh, 'de'), name(D.veh, 'ru')), kmst: D.kmT.toLocaleString('de-DE'), bj: String(D.V.y) });
+  const angaben = (D) => ({ wagen: t(name(D.veh, 'de'), name(D.veh, 'ru')), kmst: D.kmT.toLocaleString(K.ORT || 'de-DE'), bj: String(D.V.y) });
   /** Umschreibungen wie „Japanischer Kombi“ lassen sich nicht in jeden Satz einsetzen: Zeilen mit Namen dort weglassen */
   const passt = (D) => (l) => !/\{wagen\}/.test(l.de) || !/^[А-Яа-я]/.test(name(D.veh, 'ru'));
   /** Russische Aufzählung im Satz: klein geschrieben, Abkürzungen bleiben */
@@ -71,18 +71,18 @@ Ich bin Pilot und nie zu Hause. Schlüssel kommt per Post nach Anzahlung. | Я �
     if (E.has('tacho')) D.kmT = round(D.km * (0.42 + 0.2 * r()) / 1000) * 1000; if (E.has('brief')) D.brief = 0; D.unfall = E.has('unfall') ? 1 : 0; if (E.has('fehler')) { const J = K.JOBS.filter((j) => !j.hv && j.lvl < 3 && K.faultsFor(j, V).length), j = J[floor(r() * J.length)]; if (j) { D.job = j.id; const F = K.faultsFor(j, V); D.fault = F[floor(r() * F.length)]; } }
     D.bl = null; if (!l.sicher && B.profil(l.veh) && r() < 0.36) { const q = B.zufall(l.veh, r, r() < 0.65 ? 1 : 2); if (q.D.length && B.bild({ ...q, id: l.veh }, l.veh).length) D.bl = q; } const huM = l.sicher ? 7 + floor(r() * 14) : p.gew && p.platz < 2 ? 12 + floor(r() * 12) : r() < 0.2 ? -floor(r() * 9) - 1 : floor(r() * 24); D.hu = l.seit + huM * MON + (huM < 1 ? -5 : 5);
     /* Mängelliste mit Kosten: das ist die Wahrheit */ const M = (D.M = []), kost = (b) => b.eur + b.aw * 7; for (const b of X.befund(z, V)) if (b.st > 1 && !['tank', 'motorg'].includes(b.id)) M.push({ id: b.id, n: b.n, w: b.w, eur: round(kost(b)), kat: KAT[b.id] || 'technik', wo: ORT[b.id] || (/^achse/.test(b.id) ? 'rad' : 'unten') });
-    if (D.fault) { const j = K.JOBS.find((q) => q.id === D.job), c = A.fixCost(D.fault); M.push({ id: 'fehler', n: j.n, w: t('Ursache unbekannt', 'причина неизвестна'), eur: round(c.eur * 1.4 + 180), kat: 'technik', wo: 'fahrt' }); } if (D.bl) M.push({ id: 'blech', n: t('Blechschaden', 'Повреждение кузова'), w: t(B.bild({ ...D.bl, id: l.veh }, l.veh).map((q) => B.ZONEN[q.i].n.de).join(', '), B.bild({ ...D.bl, id: l.veh }, l.veh).map((q) => B.ZONEN[q.i].n.ru).join(', ')), eur: max(60, B.minder({ ...D.bl, id: l.veh }, l.veh)), kat: 'unfall', wo: 'karo' });
-    const roh = A.VALUE[l.veh] * (0.93 + 0.14 * r()); if (D.unfall) M.push({ id: 'unfall', n: t('Reparierter Unfallschaden', 'Восстановлена после аварии'), w: t('Lackschicht seitlich dreimal so dick', 'слой краски сбоку втрое толще'), eur: round(roh * 0.12), kat: 'unfall', wo: 'karo' }); if (D.kmT !== D.km) M.push({ id: 'tacho', n: t('Kilometerstand gefälscht', 'Скручен пробег'), w: t(`laut HU-Berichten schon ${D.km.toLocaleString('de-DE')} km`, `по отчётам техосмотра уже ${D.km.toLocaleString('de-DE')} км`), eur: round(roh * 0.18), kat: 'km', wo: 'papier' }); if (!D.brief) M.push({ id: 'brief', n: t('Zulassungsbescheinigung Teil II fehlt', 'Нет паспорта машины (ZB II)'), w: t('ohne sie keine Zulassung', 'без него не зарегистрировать'), eur: round(roh * 0.1 + 95), kat: 'papiere', wo: 'papier' }); if (huM < 1) M.push({ id: 'hu', n: t('HU abgelaufen', 'Техосмотр (HU) просрочен'), w: t(`seit ${max(1, -huM)} Monat${huM > -2 ? '' : 'en'}`, `уже ${max(1, -huM)} мес.`), eur: A.KOST.hu, kat: 'papiere', wo: 'papier' });
+    if (D.fault) { const j = K.JOBS.find((q) => q.id === D.job), c = A.fixCost(D.fault); M.push({ id: 'fehler', n: j.n, w: t('Ursache unbekannt', 'что именно, непонятно'), eur: round(c.eur * 1.4 + 180), kat: 'technik', wo: 'fahrt' }); } if (D.bl) M.push({ id: 'blech', n: t('Blechschaden', 'Кузов помят'), w: t(B.bild({ ...D.bl, id: l.veh }, l.veh).map((q) => B.ZONEN[q.i].n.de).join(', '), B.bild({ ...D.bl, id: l.veh }, l.veh).map((q) => B.ZONEN[q.i].n.ru).join(', ')), eur: max(60, B.minder({ ...D.bl, id: l.veh }, l.veh)), kat: 'unfall', wo: 'karo' });
+    const roh = A.VALUE[l.veh] * (0.93 + 0.14 * r()); if (D.unfall) M.push({ id: 'unfall', n: t('Reparierter Unfallschaden', 'После аварии'), w: t('Lackschicht seitlich dreimal so dick', 'сбоку краски втрое больше, чем надо'), eur: round(roh * 0.12), kat: 'unfall', wo: 'karo' }); if (D.kmT !== D.km) M.push({ id: 'tacho', n: t('Kilometerstand gefälscht', 'Пробег скрутили'), w: t(`laut HU-Berichten schon ${D.km.toLocaleString(K.ORT || 'de-DE')} km`, `а на техосмотре уже было ${D.km.toLocaleString(K.ORT || 'de-DE')} км`), eur: round(roh * 0.18), kat: 'km', wo: 'papier' }); if (!D.brief) M.push({ id: 'brief', n: t('Zulassungsbescheinigung Teil II fehlt', 'Нет ПТС (ZB II)'), w: t('ohne sie keine Zulassung', 'без него не поставят на учёт'), eur: round(roh * 0.1 + 95), kat: 'papiere', wo: 'papier' }); if (huM < 1) M.push({ id: 'hu', n: t('HU abgelaufen', 'Техосмотр кончился'), w: t(`seit ${max(1, -huM)} Monat${huM > -2 ? '' : 'en'}`, `${max(1, -huM)} мес. назад`), eur: A.KOST.hu, kat: 'papiere', wo: 'papier' });
     /* Wert repariert, fairer Preis, verlangter Preis */ const kmf = (km) => clamp(1 + (V.km - km) / V.km * 0.35, 0.65, 1.3); D.val = round(roh * kmf(D.km) * (D.unfall ? 0.88 : 1) / 10) * 10; const schein = roh * kmf(D.kmT), abz = M.reduce((a, m) => a + m.eur * (m.id === 'tacho' || m.id === 'unfall' ? 0.4 : 0.85), 0); D.fair = max(D.val * 0.13, D.val * 0.86 - abz);
     let pr; if (l.sc) pr = schein * (0.28 + 0.12 * r()); else if (p.gew) { const Pl = U.PLATZ[p.platz]; pr = p.ehr === 2 ? D.fair * Pl.auf * (1 + 0.1 * r()) : max(D.fair * 1.15, schein * 0.62 * Pl.auf); } else pr = p.ehr === 2 ? D.fair * (0.86 + 0.2 * r()) : p.ehr === 1 ? min(schein, D.fair * (1.1 + 0.25 * r())) : max(D.fair * 1.2, schein * (0.6 + 0.3 * r())); if (f && !l.sc) pr *= 0.72 + 0.5 * r(); D.preis = max(150, round(pr / (pr > 3000 ? 50 : 10)) * (pr > 3000 ? 50 : 10) - (r() < 0.3 ? 1 : 0)); D.vb = r() < 0.8;
     /* offen: steht im Inserat oder wird gesagt */ for (const m of M) m.offen = p.ehr === 2 || m.id === 'hu' || m.id === 'blech' && p.ehr === 1; const zz = (L, n) => { const o = [], C = L.filter(passt(D)); for (let i = 0; i < n && C.length; i++) o.push(C.splice(floor(r() * C.length), 1)[0]); return o; };
-    const TT = [`★★★ S-KLASSE GEFÜHL ★★★ | ★★★ КАК S-КЛАСС ★★★
-TOP!!! Nur für Kenner | ТОП!!! Только для знатоков
-wie NEU, muss man gesehen haben | как НОВАЯ, это надо видеть
-Rarität, Sammlerstück!! | раритет, для коллекции!!`, `läuft | на ходу
-günstig abzugeben | недорого
-für Bastler oder Alltag | для умельца или на каждый день`].map(Z), st = !p.gew && p.ehr < 2 ? zz([...TT[p.ehr], ...TX['titel' + p.ehr]], 1)[0] : p.gew ? t('geprüft', 'проверена') : t(huM > 0 ? `HU noch ${huM} Monat${huM === 1 ? '' : 'e'}` : 'ohne HU', huM > 0 ? `техосмотр ещё ${huM} мес.` : 'без техосмотра'); D.titel = t(`${name(l.veh, 'de')}, ${V.y}, ${st.de}`, `${name(l.veh, 'ru')}, ${V.y}, ${st.ru}`);
-    /* Anzeigentext: Einstieg nach Charakter oder Ehrlichkeit, danach Bausteine in wechselnder Reihenfolge */ const off = M.filter((m) => m.offen), an = U.ART[p.art].an, erst = p.gew ? [] : an ? zz(an, 1) : p.ehr ? zz(TX['erst' + p.ehr], 1) : [], teil = p.gew ? zz(p.platz === 2 ? KIES : PLATZT, 2) : zz(p.ehr === 0 ? PRAHL : p.ehr === 1 ? KLEIN : GUT.filter((q) => !off.length || !/Mängel stehen/.test(q.de)), p.ehr === 0 ? 2 : 1), warum = p.gew ? [] : [U.grund(p)], S = l.sc ? zz(VORK, 1) : [...erst, ...(r() < 0.5 ? [...warum, ...teil] : [...teil, ...warum]), ...(off.length ? [t('Bekannte Mängel: ' + off.map((m) => m.n.de).join(', ') + '.', 'Известные недостатки: ' + kl(off.map((m) => m.n.ru).join(', ')) + '.')] : p.ehr === 2 && !p.gew ? [t('Mängel sind mir keine bekannt.', 'Недостатков не знаю.')] : []), ...(f || r() < 0.3 ? [U.marotte(p)] : []), ...(p.gew ? [] : [U.spruch(p)])].map((q) => U.zeile(p, q, angaben(D))); D.text = t(S.map((q) => q.de).join(' '), S.map((q) => q.ru).join(' '));
+    const TT = [`★★★ S-KLASSE GEFÜHL ★★★ | ★★★ ПОЧТИ ЛИМУЗИН ★★★
+TOP!!! Nur für Kenner | СУПЕР!!! Кто понимает, тот поймёт
+wie NEU, muss man gesehen haben | как ИЗ САЛОНА, фото не передают
+Rarität, Sammlerstück!! | редкость, таких больше не делают!!`, `läuft | ездит
+günstig abzugeben | отдам дёшево
+für Bastler oder Alltag | на дачу или на запчасти`].map(Z), st = !p.gew && p.ehr < 2 ? zz([...TT[p.ehr], ...TX['titel' + p.ehr]], 1)[0] : p.gew ? t('geprüft', 'проверена') : t(huM > 0 ? `HU noch ${huM} Monat${huM === 1 ? '' : 'e'}` : 'ohne HU', huM > 0 ? `техосмотр ещё ${huM} мес.` : 'техосмотра нет'); D.titel = t(`${name(l.veh, 'de')}, ${V.y}, ${st.de}`, `${name(l.veh, 'ru')}, ${V.y}, ${st.ru}`);
+    /* Anzeigentext: Einstieg nach Charakter oder Ehrlichkeit, danach Bausteine in wechselnder Reihenfolge */ const off = M.filter((m) => m.offen), an = U.ART[p.art].an, erst = p.gew ? [] : an ? zz(an, 1) : p.ehr ? zz(TX['erst' + p.ehr], 1) : [], teil = p.gew ? zz(p.platz === 2 ? KIES : PLATZT, 2) : zz(p.ehr === 0 ? PRAHL : p.ehr === 1 ? KLEIN : GUT.filter((q) => !off.length || !/Mängel stehen/.test(q.de)), p.ehr === 0 ? 2 : 1), warum = p.gew ? [] : [U.grund(p)], S = l.sc ? zz(VORK, 1) : [...erst, ...(r() < 0.5 ? [...warum, ...teil] : [...teil, ...warum]), ...(off.length ? [t('Bekannte Mängel: ' + off.map((m) => m.n.de).join(', ') + '.', 'Что с ней не так: ' + kl(off.map((m) => m.n.ru).join(', ')) + '.')] : p.ehr === 2 && !p.gew ? [t('Mängel sind mir keine bekannt.', 'Всё исправно, насколько знаю.')] : []), ...(f || r() < 0.3 ? [U.marotte(p)] : []), ...(p.gew ? [] : [U.spruch(p)])].map((q) => U.zeile(p, q, angaben(D))); D.text = t(S.map((q) => q.de).join(' '), S.map((q) => q.ru).join(' '));
     /* Kunstgriff: Motor vorgewärmt, damit der Kaltstart nicht auffällt */ D.warm = p.ehr === 0 && M.some((m) => ['fehler', 'motor', 'zkd', 'oel'].includes(m.id)); if (cache.size > 400) cache.clear(); cache.set(key, D); return D;
   }
 
@@ -112,12 +112,12 @@ für Bastler oder Alltag | для умельца или на каждый ден
     rede(p, was, D, x) { const C = U.ART[p.art], eigen = C[was], du = C.du && !eigen; return U.zeile(p, this.stapel((eigen ? p.art : '') + '.' + was, eigen || U.ALLG[was], (l) => (!du || U.ohneSie([l]).length) && (!D || passt(D)(l))), { ...(D ? angaben(D) : {}), ...x }); },
     /** Nachricht im Chat. was: da, mangel, letzt, termin, anzahlen, melden */
     schreib(l, was) {
-      const s = this.s, D = detail(l), p = D.p, C = (l.chat ||= []), rd = (w, x) => this.rede(p, w, D, x), FR = was === 'letzt' ? t('Was letzte Preis?', 'Последняя цена?') : was === 'anzahlen' ? t('Ich überweise die Anzahlung.', 'Перевожу предоплату.') : U.ALLG['f' + was] ? ((L) => U.zeile(p, L[floor(H(l.s % 1e6, was.length + C.length) * L.length)], angaben(D)))(U.ALLG['f' + was].filter(passt(D))) : null, sag = (x) => C.push({ v: 1, x }), n = C.filter((c) => c.w === was).length; if (FR) C.push({ v: 0, x: FR, w: was }); const r = H(l.s % 1e6, C.length + 3);
-      if (l.sc) { if (was === 'anzahlen') { this.book(t('Anzahlung an Unbekannt', 'Предоплата неизвестному'), -min(300, max(0, s.eur)), 'kfz'); l.weg = 1; l.betrug = 1; sag(rd('scdank')); C.push({ v: 2, x: t('Das Profil wurde gelöscht. Vorkasse an Unbekannte ist weg: Anzeige bei der Polizei erstatten, Bank anrufen.', 'Профиль удалён. Предоплату незнакомцам не вернуть: заявление в полицию, звонок в банк.') }); } else sag(rd({ termin: 'sctermin', letzt: 'scletzt', mangel: 'scmangel' }[was] || 'scda')); return l; }
+      const s = this.s, D = detail(l), p = D.p, C = (l.chat ||= []), rd = (w, x) => this.rede(p, w, D, x), FR = was === 'letzt' ? t('Was letzte Preis?', 'А если подвинуться?') : was === 'anzahlen' ? t('Ich überweise die Anzahlung.', 'Отправляю задаток.') : U.ALLG['f' + was] ? ((L) => U.zeile(p, L[floor(H(l.s % 1e6, was.length + C.length) * L.length)], angaben(D)))(U.ALLG['f' + was].filter(passt(D))) : null, sag = (x) => C.push({ v: 1, x }), n = C.filter((c) => c.w === was).length; if (FR) C.push({ v: 0, x: FR, w: was }); const r = H(l.s % 1e6, C.length + 3);
+      if (l.sc) { if (was === 'anzahlen') { this.book(t('Anzahlung an Unbekannt', 'Задаток непонятно кому'), -min(300, max(0, s.eur)), 'kfz'); l.weg = 1; l.betrug = 1; sag(rd('scdank')); C.push({ v: 2, x: t('Das Profil wurde gelöscht. Vorkasse an Unbekannte ist weg: Anzeige bei der Polizei erstatten, Bank anrufen.', 'Продавец исчез вместе с деньгами. Остаётся заявление в полицию и звонок в банк. Незнакомым вперёд не платят.') }); } else sag(rd({ termin: 'sctermin', letzt: 'scletzt', mangel: 'scmangel' }[was] || 'scda')); return l; }
       if (was === 'da') sag(rd(n ? 'noch' : 'da'));
       else if (was === 'mangel') { const O = D.M.filter((m) => m.offen), v = D.M.filter((m) => !m.offen); if (p.ehr === 2) { if (O.length) { const a = rd('ml'); sag(t(`${a.de} ${O.map((m) => m.n.de).join(', ')}.`, `${a.ru} ${kl(O.map((m) => m.n.ru).join(', '))}.`)); } else sag(rd('m0')); } else if (p.ehr === 1) sag(rd(v.length ? 'ma' : 'mg')); else { sag(rd('mlug')); if (v.length) (l.lug ||= []).push(...v.map((m) => m.id)); } }
-      else if (was === 'letzt') { const g = U.ART[p.art].ged; sag(rd('letzt')); if (n > 0 || r < 0.42 - g * 0.09) { l.block = 1; C.push({ v: 2, x: t(`${p.vn} hat Sie blockiert.`, `${p.vn}: вы заблокированы.`) }); } else if (r > 0.72 && !l.nl) { l.nl = 1; l.preis = round(this.preis(l) * (1 - U.ART[p.art].nl * 0.4) / 10) * 10; sag(rd('gut', { neu: `${l.preis.toLocaleString('de-DE')} €` })); } }
-      else if (was === 'termin') { l.termin = 1; sag(rd('tm')); C.push({ v: 2, x: t('Adresse freigegeben.', 'Адрес открыт.') }); }
+      else if (was === 'letzt') { const g = U.ART[p.art].ged; sag(rd('letzt')); if (n > 0 || r < 0.42 - g * 0.09) { l.block = 1; C.push({ v: 2, x: t(`${p.vn} hat Sie blockiert.`, `${p.vn} больше не хочет с вами говорить.`) }); } else if (r > 0.72 && !l.nl) { l.nl = 1; l.preis = round(this.preis(l) * (1 - U.ART[p.art].nl * 0.4) / 10) * 10; sag(rd('gut', { neu: `${l.preis.toLocaleString(K.ORT || 'de-DE')} €` })); } }
+      else if (was === 'termin') { l.termin = 1; sag(rd('tm')); C.push({ v: 2, x: t('Adresse freigegeben.', 'Теперь вы знаете адрес.') }); }
       else if (was === 'melden') { l.weg = 1; } return l;
     },
     melden(l) { l.weg = 1; if (l.sc) { this.gain(5); this.check(); return true; } return false; },
@@ -133,14 +133,14 @@ für Bastler oder Alltag | для умельца или на каждый ден
       if (q === 'grund') return { x: satz(U.grund(p), 1), neu: [] };
       const M = D.M.filter((m) => m.kat === q), alles = () => (n > 1 ? zwei(rd('schon'), rd(q)) : satz(rd(q))), liste = (L) => t(L.map((m) => `${m.n.de}${m.w?.de ? ` (${m.w.de})` : ''}`).join(', ') + '.', kl(L.map((m) => `${m.n.ru}${m.w?.ru ? ` (${m.w.ru})` : typeof m.w === 'string' ? ` (${m.w})` : ''}`).join(', ')) + '.');
       if (!M.length) { T0.gesagt[q] = 'wahr'; return { x: alles(), neu: [] }; } if (p.ehr === 2) { T0.gesagt[q] = 'wahr'; return { x: zwei(rd(n > 1 ? 'schon' : 'li'), liste(M)), neu: this.gefunden(T0, M) }; }
-      if (p.ehr === 1) { if (n > 1 || H(D.p.s, q.length) < 0.45) { T0.gesagt[q] = 'wahr'; return { x: zwei(rd(n > 1 ? 'zug2' : 'zug'), liste(M)), neu: this.gefunden(T0, M) }; } T0.gesagt[q] = 'offen'; return { x: satz(rd('aus'), 1), neu: [], hinweis: t('Weicht der Frage aus. Noch einmal nachfragen.', 'Уходит от ответа. Спросите ещё раз.') }; }
+      if (p.ehr === 1) { if (n > 1 || H(D.p.s, q.length) < 0.45) { T0.gesagt[q] = 'wahr'; return { x: zwei(rd(n > 1 ? 'zug2' : 'zug'), liste(M)), neu: this.gefunden(T0, M) }; } T0.gesagt[q] = 'offen'; return { x: satz(rd('aus'), 1), neu: [], hinweis: t('Weicht der Frage aus. Noch einmal nachfragen.', 'Мнётся и смотрит в сторону. Спросите ещё раз.') }; }
       T0.gesagt[q] = 'luege'; for (const m of M) if (!T0.lug.includes(m.id)) T0.lug.push(m.id); T0.l.lug = T0.lug; return { x: alles(), neu: [], luege: 1, hinweis: rd('tell') };
     },
     /** Besichtigung einer Stelle: karo, motor, rad, unten, innen, papier */
     schau(T0, wo) {
-      const { D } = T0, M = D.M.filter((m) => m.wo === wo), H0 = []; T0.gesehen.push(wo); let L = M; if (wo === 'karo') { const u = M.find((m) => m.id === 'unfall'); if (u && !this.n('schicht')) { if (H(D.p.s, 41) < 0.4) { L = M.filter((m) => m !== u); H0.push(t('Ein Farbton passt nicht ganz. Mit einem Lackschichtmesser wäre es klar.', 'Оттенок местами не совпадает. Толщиномер дал бы ответ.')); } } }
-      if (wo === 'motor' && D.warm) H0.push(t('Der Motor ist schon warm. Jemand hat ihn vor dem Termin laufen lassen: So fällt ein schlechter Kaltstart nicht auf.', 'Мотор уже тёплый. Его прогрели перед встречей, чтобы скрыть плохой холодный пуск.')); if (wo === 'innen') { if (D.kmT !== D.km) H0.push(t(`Pedalgummis und Lenkrad sind blank gewetzt. Zu ${D.kmT.toLocaleString('de-DE')} km passt das nicht. HU-Berichte zeigen lassen.`, `Накладки педалей и руль стёрты до блеска. Для ${D.kmT.toLocaleString('de-DE')} км это странно. Попросите отчёты техосмотра.`)); if (D.fault && this.n('obd') && D.V.obd === 'obd2') { const f = D.M.find((m) => m.id === 'fehler'); if (f) L = [...L, f]; } else if (D.fault) H0.push(t('Zündung an: Eine Warnlampe bleibt verdächtig lange aus. Oder die Birne fehlt.', 'Зажигание включено: одна лампа подозрительно не горит. Или её вынули.')); }
-      if (wo === 'unten' && D.z.kup < 0.14) H0.push(t('An der Getriebeglocke liegt schwarzer Abrieb.', 'На картере сцепления чёрная пыль от накладок.')); return { neu: this.gefunden(T0, L), alt: L.length, hinweis: H0 };
+      const { D } = T0, M = D.M.filter((m) => m.wo === wo), H0 = []; T0.gesehen.push(wo); let L = M; if (wo === 'karo') { const u = M.find((m) => m.id === 'unfall'); if (u && !this.n('schicht')) { if (H(D.p.s, 41) < 0.4) { L = M.filter((m) => m !== u); H0.push(t('Ein Farbton passt nicht ganz. Mit einem Lackschichtmesser wäre es klar.', 'Краска чуть разного тона. Был бы толщиномер, вы бы знали точно.')); } } }
+      if (wo === 'motor' && D.warm) H0.push(t('Der Motor ist schon warm. Jemand hat ihn vor dem Termin laufen lassen: So fällt ein schlechter Kaltstart nicht auf.', 'Капот тёплый. Мотор прогрели до вас: значит, с холода заводится плохо.')); if (wo === 'innen') { if (D.kmT !== D.km) H0.push(t(`Pedalgummis und Lenkrad sind blank gewetzt. Zu ${D.kmT.toLocaleString(K.ORT || 'de-DE')} km passt das nicht. HU-Berichte zeigen lassen.`, `Педали и руль вытерты до блеска. Для ${D.kmT.toLocaleString(K.ORT || 'de-DE')} км многовато. Попросите показать отчёты техосмотра.`)); if (D.fault && this.n('obd') && D.V.obd === 'obd2') { const f = D.M.find((m) => m.id === 'fehler'); if (f) L = [...L, f]; } else if (D.fault) H0.push(t('Zündung an: Eine Warnlampe bleibt verdächtig lange aus. Oder die Birne fehlt.', 'Зажигание включено, а одна лампа не загорелась. Уж не вынули ли её.')); }
+      if (wo === 'unten' && D.z.kup < 0.14) H0.push(t('An der Getriebeglocke liegt schwarzer Abrieb.', 'Под коробкой чёрная пыль: сцепление на исходе.')); return { neu: this.gefunden(T0, L), alt: L.length, hinweis: H0 };
     },
     /** Nach der Probefahrt: was man gespürt hat. m gefahrene Meter */
     gefahren(T0, m) { const { D } = T0; if (m < 220) return { neu: [], kurz: 1 }; const L = D.M.filter((q) => q.wo === 'fahrt' || ['df0', 'df1', 'zkd', 'bel0'].includes(q.id) || /^achse/.test(q.id)); return { neu: this.gefunden(T0, L) }; },
@@ -150,25 +150,25 @@ für Bastler oder Alltag | для умельца или на каждый ден
     biete(T0, x) { const g = this.grenze(T0); if (x >= T0.preis || T0.einig) { T0.einig = 1; return { ja: 1, x: this.rede(T0.p, 'ja', T0.D) }; } if (x >= g) { T0.preis = x; T0.einig = 1; return { ja: 1, x: this.rede(T0.p, 'ja', T0.D) }; } T0.ged -= x < g * 0.72 ? 2 : 1; const nx = this.rede(T0.p, 'nein', T0.D); if (T0.ged <= 0) { T0.l.block = 1; return { aus: 1, x: nx }; } T0.preis = max(g, round((T0.preis * 0.55 + g * 0.45) / 10) * 10); return { nein: 1, x: nx, preis: T0.preis }; },
     /** Kaufen. Liefert Fehlertext oder den Wagen */
     kaufe(T0) {
-      const s = this.s, { l, D, p } = T0; if (s.cars.filter((c) => !c.leih).length >= this.places) return t('Kein freier Stellplatz.', 'Нет свободного места.'); if (T0.preis > s.eur) return t('Zu wenig Geld.', 'Не хватает денег.'); this.book(t('Ankauf ' + K.vname(l.veh, 'de'), 'Покупка: ' + K.vname(l.veh, 'ru')), -T0.preis, 'kfz'); const c = { id: s.id++, kind: 'eigen', veh: l.veh, st: D.fault ? 'def' : 'ready', job: D.job, fault: D.fault, eur: T0.preis, val: D.val, km: D.km, km0: D.km, kmT: D.kmT, z: T0.z, bl: T0.bl, hu: D.hu, kauf: s.day, vk: p.gew ? p.firma.de : p.n, brief: D.brief ? undefined : 0, halter: D.halter + 1 }; if (D.ang) c.kk = s.day + 7; /* auf den alten Halter zugelassen, unverzüglich umschreiben (§ 15 FZV) */ c.alt = D.ang ? 1 : undefined; const L = [...new Set(T0.lug)].filter((id) => D.M.some((m) => m.id === id) && !T0.gef.includes(id)); /* was beim Kauf bekannt war, begründet keine Rechte (§ 442 BGB) */ if (L.length) c.lug = L; if (p.gew) { c.gw = s.day + 12 * MON; c.gwL = D.M.map((m) => m.id).filter((id) => /^(motor|zkd|wanne|kuehler|kupp|df|achse|fehler)/.test(id)); } c.z._m = {}; s.cars.push(c); l.weg = 1; s.mk.weg++; s.startwagen ||= l.veh; this.check(); return c;
+      const s = this.s, { l, D, p } = T0; if (s.cars.filter((c) => !c.leih).length >= this.places) return t('Kein freier Stellplatz.', 'Поставить некуда.'); if (T0.preis > s.eur) return t('Zu wenig Geld.', 'Денег не хватит.'); this.book(t('Ankauf ' + K.vname(l.veh, 'de'), 'Куплена: ' + K.vname(l.veh, 'ru')), -T0.preis, 'kfz'); const c = { id: s.id++, kind: 'eigen', veh: l.veh, st: D.fault ? 'def' : 'ready', job: D.job, fault: D.fault, eur: T0.preis, val: D.val, km: D.km, km0: D.km, kmT: D.kmT, z: T0.z, bl: T0.bl, hu: D.hu, kauf: s.day, vk: p.gew ? p.firma.de : p.n, brief: D.brief ? undefined : 0, halter: D.halter + 1 }; if (D.ang) c.kk = s.day + 7; /* auf den alten Halter zugelassen, unverzüglich umschreiben (§ 15 FZV) */ c.alt = D.ang ? 1 : undefined; const L = [...new Set(T0.lug)].filter((id) => D.M.some((m) => m.id === id) && !T0.gef.includes(id)); /* was beim Kauf bekannt war, begründet keine Rechte (§ 442 BGB) */ if (L.length) c.lug = L; if (p.gew) { c.gw = s.day + 12 * MON; c.gwL = D.M.map((m) => m.id).filter((id) => /^(motor|zkd|wanne|kuehler|kupp|df|achse|fehler)/.test(id)); } c.z._m = {}; s.cars.push(c); l.weg = 1; s.mk.weg++; s.startwagen ||= l.veh; this.check(); return c;
     },
     /** Schaden bei der Probefahrt: Minderwert nachher gegen vorher */
     probeschaden(T0, vor) { const V = T0.D.V, n = X.minder(T0.z, V) + B.minder({ ...T0.bl, id: T0.l.veh }, T0.l.veh); return max(0, round((n - vor) / 10) * 10); },
     zustandswert(T0) { return X.minder(T0.z, T0.D.V) + B.minder({ ...T0.bl, id: T0.l.veh }, T0.l.veh); },
     /** Anfechtung wegen arglistiger Täuschung: nur wenn die Unwahrheit gesagt wurde. Beweislast beim Käufer */
-    anfechten(c) { if (!c.lug?.length) return null; const Q = min(0.92, 0.55 + 0.14 * c.lug.length), ok = H(c.id, 991) < Q; this.book(t('Anwalt, Kaufanfechtung', 'Адвокат, оспаривание сделки'), -140, 'kfz'); this.spend(4); delete c.lug; if (ok) { this.book(t('Kaufpreis zurück: ' + K.vname(c.veh, 'de'), 'Возврат цены: ' + K.vname(c.veh, 'ru')), c.eur, 'kfz'); this.s.cars = this.s.cars.filter((x) => x !== c); if (this.s.wag === c.id) this.s.wag = this.s.cars.find((x) => x.zul)?.id; } return { ok }; },
+    anfechten(c) { if (!c.lug?.length) return null; const Q = min(0.92, 0.55 + 0.14 * c.lug.length), ok = H(c.id, 991) < Q; this.book(t('Anwalt, Kaufanfechtung', 'Адвокат, спор с продавцом'), -140, 'kfz'); this.spend(4); delete c.lug; if (ok) { this.book(t('Kaufpreis zurück: ' + K.vname(c.veh, 'de'), 'Деньги вернули: ' + K.vname(c.veh, 'ru')), c.eur, 'kfz'); this.s.cars = this.s.cars.filter((x) => x !== c); if (this.s.wag === c.id) this.s.wag = this.s.cars.find((x) => x.zul)?.id; } return { ok }; },
     /** Gewährleistung des Händlers: Mangel war beim Kauf vorhanden, zwölf Monate */
     gewaehr(c, id) { return !!(c.gw >= this.s.day && c.gwL?.includes(id)); },
     /** Der Händler behebt einen Fehler, der schon beim Kauf da war (§ 439 BGB) */
-    nachbessern(c) { if (!this.gewaehr(c, 'fehler') || c.st !== 'def') return t('Keine Gewährleistung.', 'Гарантии нет.'); c.st = 'ready'; delete c.job; delete c.fault; c.gwL = c.gwL.filter((x) => x !== 'fehler'); this.spend(2); return null; },
-    briefNeu(c) { if (c.brief !== 0 || c.briefDa) return null; if (this.s.eur < 95) return t('Zu wenig Geld.', 'Не хватает денег.'); this.book(t('Aufbietung und neue ZB II', 'Розыск и новый паспорт машины (ZB II)'), -95, 'kfz'); c.briefDa = this.s.day + 15; return null; },
+    nachbessern(c) { if (!this.gewaehr(c, 'fehler') || c.st !== 'def') return t('Keine Gewährleistung.', 'Гарантии на неё нет.'); c.st = 'ready'; delete c.job; delete c.fault; c.gwL = c.gwL.filter((x) => x !== 'fehler'); this.spend(2); return null; },
+    briefNeu(c) { if (c.brief !== 0 || c.briefDa) return null; if (this.s.eur < 95) return t('Zu wenig Geld.', 'Денег не хватит.'); this.book(t('Aufbietung und neue ZB II', 'Ищут старый ПТС и делают новый (ZB II)'), -95, 'kfz'); c.briefDa = this.s.day + 15; return null; },
   });
   const ws = P.wagenSichern; P.wagenSichern = function (v) { const s = this.s; if (!s.markt) return ws.call(this, v); s.bring ||= []; const w = s.cars.find((c) => c.id === s.wag); if (!w || w.st === 'sale') s.wag = (s.cars.find((c) => (c.zul || (c.kk ?? -1) >= s.day) && c.st !== 'sale') || s.cars.find((c) => c.st !== 'sale'))?.id; return this.wagen; };
-  const zc = P.zulCan; P.zulCan = function (c) { if (c.brief === 0) { if (c.briefDa && this.s.day >= c.briefDa) { delete c.brief; delete c.briefDa; } else return c.briefDa ? t(`Neue ZB II in ${K.tg(c.briefDa - this.s.day, 1)}.`, `Новый паспорт машины (ZB II) через ${c.briefDa - this.s.day} дн.`) : t('Zulassungsbescheinigung Teil II fehlt.', 'Нет паспорта машины (ZB II).'); } return zc.call(this, c); };
+  const zc = P.zulCan; P.zulCan = function (c) { if (c.brief === 0) { if (c.briefDa && this.s.day >= c.briefDa) { delete c.brief; delete c.briefDa; } else return c.briefDa ? t(`Neue ZB II in ${K.tg(c.briefDa - this.s.day, 1)}.`, `Новый ПТС (ZB II) сделают через ${c.briefDa - this.s.day} дн.`) : t('Zulassungsbescheinigung Teil II fehlt.', 'Нет ПТС (ZB II).'); } return zc.call(this, c); };
   const ar = P.arbeit; P.arbeit = function (c, b) { const q = ar.call(this, c, b); return this.gewaehr(c, b.id) ? { eur: 0, aw: 1, fremd: 1, gw: 1 } : q; };
   const nd = P.nextDay; P.nextDay = function () { nd.call(this); this.marktTag(); };
   const le = P.letzter; P.letzter = function (c) { return this.s.markt && !c.leih ? false : le.call(this, c); }; /* wer den letzten Wagen verkauft, sucht im Kleinmarkt einen neuen */
   /** Name eines Mangels aus seiner Kennung */
-  const EIG = { fehler: t('technischer Defekt', 'неисправность'), blech: t('Blechschaden', 'повреждение кузова'), unfall: t('Unfallschaden', 'авария'), tacho: t('Kilometerstand', 'пробег'), brief: t('fehlende ZB II', 'нет паспорта машины (ZB II)'), hu: t('abgelaufene HU', 'просроченный техосмотр (HU)') }, mangel = (id) => EIG[id] || X.befund(X.neu(K.VEHICLES.golf2, 1e5), K.VEHICLES.golf2).find((b) => b.id === id)?.n || t('Mangel', 'недостаток');
+  const EIG = { fehler: t('technischer Defekt', 'поломку'), blech: t('Blechschaden', 'помятый кузов'), unfall: t('Unfallschaden', 'аварию'), tacho: t('Kilometerstand', 'настоящий пробег'), brief: t('fehlende ZB II', 'потерянный ПТС (ZB II)'), hu: t('abgelaufene HU', 'просроченный техосмотр') }, mangel = (id) => EIG[id] || X.befund(X.neu(K.VEHICLES.golf2, 1e5), K.VEHICLES.golf2).find((b) => b.id === id)?.n || t('Mangel', 'дефект');
   K.Markt = { mangel, detail, TYPEN, name, KAT, ORT, diag };
 })(globalThis);

@@ -128,13 +128,13 @@
   };
   /** Stromzange: Momentanstrom in A */
   const CL = [
-    { id: 'bat', n: { de: 'Batteriemassekabel', ru: 'Массовый провод АКБ' }, f: (c, t) => c.batDisc ? 0 : (c.net.mode.crank ? crankI(c, t) : -c.net.i('bat') + (c.running ? 0.5 * noise(t, 7) : 0)) },
-    { id: 'gen', n: { de: 'Generatorleitung B+', ru: 'Провод B+ генератора' }, f: (c, t) => c.net.i('genCable') * (1 + (c.running ? ripple(c, t) * (c.P.genPhases < 0.9 ? 1.1 : 0.5) : 0)) },
+    { id: 'bat', n: { de: 'Batteriemassekabel', ru: 'Масса аккумулятора' }, f: (c, t) => c.batDisc ? 0 : (c.net.mode.crank ? crankI(c, t) : -c.net.i('bat') + (c.running ? 0.5 * noise(t, 7) : 0)) },
+    { id: 'gen', n: { de: 'Generatorleitung B+', ru: 'Плюсовой провод генератора' }, f: (c, t) => c.net.i('genCable') * (1 + (c.running ? ripple(c, t) * (c.P.genPhases < 0.9 ? 1.1 : 0.5) : 0)) },
     { id: 'fp', ok: (v) => v.pump === 'el', n: { de: 'Kraftstoffpumpe', ru: 'Топливный насос' }, f: (c, t) => { const i = c.net.i('FP'); return i > 0.1 ? i * (1 + 0.06 * Math.abs(Math.sin(TAU * 420 * t))) : i; } },
-    { id: 'glow', ok: (v) => v.ign === 'glow', n: { de: 'Glühkerzenleitung', ru: 'Провод свечей накаливания' }, f: (c) => c.net.i('F18') },
-    { id: 'coil', ok: (v) => v.ign === 'dist', n: { de: 'Zündspule primär', ru: 'Катушка, первичный ток' }, f: distI },
-    ...[1, 2, 3, 4, 5, 6].map((k) => ({ id: 'C' + k, ok: (v) => v.ign === 'cop' && k <= v.cyl, n: { de: `Zündspule ${k} primär`, ru: `Катушка ${k}, первичный ток` }, f: (c, t) => coilI(c, k, t) })),
-    ...[1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ id: 'KV' + k, unit: 'kV', ok: (v) => v.ign !== 'glow' && k <= v.cyl, n: { de: `Zündspannung Zylinder ${k} (kapazitiver Geber)`, ru: `Напряжение искры, цилиндр ${k} (ёмкостный датчик)` }, f: (c, t) => secKv(c, k, t) })),
+    { id: 'glow', ok: (v) => v.ign === 'glow', n: { de: 'Glühkerzenleitung', ru: 'Провод свечей накала' }, f: (c) => c.net.i('F18') },
+    { id: 'coil', ok: (v) => v.ign === 'dist', n: { de: 'Zündspule primär', ru: 'Катушка, ток в первичке' }, f: distI },
+    ...[1, 2, 3, 4, 5, 6].map((k) => ({ id: 'C' + k, ok: (v) => v.ign === 'cop' && k <= v.cyl, n: { de: `Zündspule ${k} primär`, ru: `Катушка ${k}, ток в первичке` }, f: (c, t) => coilI(c, k, t) })),
+    ...[1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ id: 'KV' + k, unit: 'kV', ok: (v) => v.ign !== 'glow' && k <= v.cyl, n: { de: `Zündspannung Zylinder ${k} (kapazitiver Geber)`, ru: `Искра, цилиндр ${k} (датчик на проводе)` }, f: (c, t) => secKv(c, k, t) })),
     ...[1, 2, 3, 4, 5, 6].map((k) => ({ id: 'INJ' + k, ok: (v) => v.inj === 'cyl' && k <= v.cyl || v.inj === 'mono' && k === 1, n: { de: `Einspritzventil ${k}`, ru: `Форсунка ${k}` }, f: (c, t) => injI(c, k, t) })),
   ];
   K.clamps = (v) => CL.filter((q) => !q.ok || q.ok(v));

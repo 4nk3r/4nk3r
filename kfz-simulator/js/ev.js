@@ -24,10 +24,10 @@
     static limit(U, ac) { return U * (ac ? 500 : 100); } // UN R100: 100 Ω/V DC, 500 Ω/V wenn AC-Kreise galvanisch verbunden sind
   }
   Ev.PARTS = {
-    inv: { n: t('Leistungselektronik / Inverter', 'Силовая электроника / инвертор'), e: 2350, aw: 26 },
-    obc: { n: t('Ladegerät (OBC)', 'Бортовое зарядное устройство (OBC)'), e: 1480, aw: 22 },
-    ekv: { n: t('Elektrischer Klimakompressor', 'Электрокомпрессор кондиционера'), e: 980, aw: 24 },
-    ptc: { n: t('HV-PTC-Heizer', 'Высоковольтный нагреватель PTC'), e: 420, aw: 18 },
+    inv: { n: t('Leistungselektronik / Inverter', 'Инвертор'), e: 2350, aw: 26 },
+    obc: { n: t('Ladegerät (OBC)', 'Бортовая зарядка (OBC)'), e: 1480, aw: 22 },
+    ekv: { n: t('Elektrischer Klimakompressor', 'Компрессор кондиционера'), e: 980, aw: 24 },
+    ptc: { n: t('HV-PTC-Heizer', 'Нагреватель PTC'), e: 420, aw: 18 },
   };
   K.Ev = Ev;
 })(globalThis);

@@ -40,11 +40,11 @@ function vaterNeben(l = 1.7) { hin(figur(Y.VATER), 1, l); }
 function morgen() { neu({ n: 1 }); wetter('morgen'); wagen(VAN, ...hof()); steh(true); vaterNeben(); const q = Y.S[1]; karte(q.karte, () => dialog(q.N, q, () => { stufe(2); fahrt(2, 1); })); }
 /** Fahrabschnitt 2 hin, 3 zurück. weiterfahren: der Wagen steht schon da */
 function fahrt(n, da) {
-  const G = H.G(), k = kar(), v = k.s.vd ||= {}, a = C.places.sped, w = C.places.werk, c0 = G.c; leeren(); M = { n, fig: [], fahrt: 1, m: 0, i: 0, sperr: 0 }; wetter(n === 2 ? 'morgen' : 'tag'); let c = c0; if (!da || G.id !== VAN) { v.bl ||= K.BLECH.neu(); c = wagen(VAN, ...(n === 2 ? hof() : [a.x, a.z, 0, a.f === 'n' ? -1 : 1]), { bl: v.bl, Tc: 60 }); } else v.bl = c.blech; steh(false); K.Sound.unlock(); H.starten(c); H.anlassen(c); H.kasten(); G.M = { k: 'vater', e0: G.err, weg: abbruch, ...(n === 3 ? { last: v.last || 0 } : {}) }; if (n === 3) { G.F.m += 140; G.last_ = v.folge > 1 ? 0.5 : 0.8; /* richtig gesichert hält die Ladung 0,8 g nach vorn (VDI 2700) */ } G.cy = G.h; const z = n === 2 ? a : w; H.navi(z.x, z.z, T(z.n), () => angekommen(n)); H.zeichneTafel(); K.Werk.save(); H.say(n === 2 ? L('Zur Spedition fahren und den Austauschmotor laden.', 'Поезжайте к перевозчику (Spedition) и заберите мотор.') : L('Zurück zur Werkstatt. Weich bremsen, die Ladung wiegt 110 kg.', 'Назад в мастерскую. Тормозите мягко, груз весит 110 кг.'));
+  const G = H.G(), k = kar(), v = k.s.vd ||= {}, a = C.places.sped, w = C.places.werk, c0 = G.c; leeren(); M = { n, fig: [], fahrt: 1, m: 0, i: 0, sperr: 0 }; wetter(n === 2 ? 'morgen' : 'tag'); let c = c0; if (!da || G.id !== VAN) { v.bl ||= K.BLECH.neu(); c = wagen(VAN, ...(n === 2 ? hof() : [a.x, a.z, 0, a.f === 'n' ? -1 : 1]), { bl: v.bl, Tc: 60 }); } else v.bl = c.blech; steh(false); K.Sound.unlock(); H.starten(c); H.anlassen(c); H.kasten(); G.M = { k: 'vater', e0: G.err, weg: abbruch, ...(n === 3 ? { last: v.last || 0 } : {}) }; if (n === 3) { G.F.m += 140; G.last_ = v.folge > 1 ? 0.5 : 0.8; /* richtig gesichert hält die Ladung 0,8 g nach vorn (VDI 2700) */ } G.cy = G.h; const z = n === 2 ? a : w; H.navi(z.x, z.z, T(z.n), () => angekommen(n)); H.zeichneTafel(); K.Werk.save(); H.say(n === 2 ? L('Zur Spedition fahren und den Austauschmotor laden.', 'Найдите перевозчика (Spedition) и заберите мотор.') : L('Zurück zur Werkstatt. Weich bremsen, die Ladung wiegt 110 kg.', 'Теперь обратно. Тормозите мягко, сзади 110 кило.'));
 }
 function buchen(n) { const G = H.G(), v = kar().s.vd; v.fehler = (v.fehler || 0) + (G.err - (G.M?.e0 ?? G.err)); if (n === 3) v.rutsch = G.M?.last || 0; v.beule = (G.B?.D.length || 0); v.bl = G.B; }
 function angekommen(n) {
-  buchen(n); if (n === 3) { stufe(4); return abend(1); } const v = kar().s.vd; K.sfx('tuer_auf'); H.folge(L('Austauschmotor laden und sichern', 'Погрузить и закрепить мотор'), Y.LADEN, (f) => { v.folge = f; K.sfx('gurt', { v: 0.8 }); K.sfx('tuer_zu', { d: 0.9 }); stufe(3); fahrt(3, 1); });
+  buchen(n); if (n === 3) { stufe(4); return abend(1); } const v = kar().s.vd; K.sfx('tuer_auf'); H.folge(L('Austauschmotor laden und sichern', 'Погрузить мотор и привязать'), Y.LADEN, (f) => { v.folge = f; K.sfx('gurt', { v: 0.8 }); K.sfx('tuer_zu', { d: 0.9 }); stufe(3); fahrt(3, 1); });
 }
 function abend() { const v = kar().s.vd ||= {}; neu({ n: 4 }); wetter('abend'); wagen(VAN, ...hof(), { bl: v.bl, Tc: 80 }); steh(true); vaterNeben(); const q = Y.S[4]; H.zeichneTafel(); dialog(q.N, q, () => { stufe(5); nachricht(); }); }
 /** Auffahrunfall: hinten der Lkw, vorn auf den Kombi geschoben */
@@ -55,7 +55,7 @@ function nachricht() {
 }
 function abschied() {
   const q = Y.S[6]; neu({ n: 6 }); wetter('tag'); wagen('octavia', ...hof()); steh(true); const f = rollstuhl(Y.VATER); hin(f, 1, 1.75, 0.3); const t = figur(Y.TANTE); hin(t, 1, 0.75, 0.55); { const G = H.G(), dx = -Math.sin(G.h), dz = -Math.cos(G.h); t.position.x -= dz * 0.75; t.position.z += dx * 0.75; }
-  karte(q.karte, () => dialog(q.N, q, () => { K.sfx('tuer_auf'); K.sfx('tuer_zu', { d: 1.1 }); karte(q.schluss, fertig, { de: 'In die Werkstatt', ru: 'В мастерскую' }); }));
+  karte(q.karte, () => dialog(q.N, q, () => { K.sfx('tuer_auf'); K.sfx('tuer_zu', { d: 1.1 }); karte(q.schluss, fertig, { de: 'In die Werkstatt', ru: 'К мастерской' }); }));
 }
 /** Vorgeschichte abschließen oder überspringen */
 export function fertig() { const k = kar(), G = H.G(); ende(); H.zeichneTafel(); wetter('tag'); G.M = G.nav = null; if (G.c?.road) G.c.endRoad(); G.c = null; if (k?.s.vor) { k.uebergabe(); K.Werk.save(); } K.Werk.hin('werk', 'an'); }
@@ -69,7 +69,7 @@ export function finanz() {
   const G = H.G(), k = kar(), q = K.Amt.szene(k); if (M) ende(); else G.M?.weg?.(); neu({ n: 'f' }); wetter('morgen'); wagen('golf2', ...hof(), { km: 412000, bl: { ...K.BLECH.neu(), f: '#8a8e90' } }); steh(true); hin(figur(K.Amt.PRUEFER), 1, 1.7); H.zeichneTafel(); K.sfx('tuer_zu', { d: 0.3 }); karte(q.karte, () => dialog(q.N, q, () => { ende(); wetter('tag'); G.M = G.nav = null; if (G.c?.road) G.c.endRoad(); G.c = null; k.faStart(); K.Werk.save(); K.Amt.offen = 1; K.Werk.hin('werk', 'kas'); }));
 }
 /** Wagen fährt nicht mehr oder steckt fest: Papa hilft, der Abschnitt beginnt neu */
-export function hilfe() { if (!M?.fahrt) return false; buchen(M.n); const n = M.n; H.G().M = null; fahrt(n); H.say(L('Papa ist mit dem Rad gekommen und hat geholfen. Der Abschnitt beginnt neu.', 'Отец приехал на велосипеде и помог. Отрезок начинается заново.')); return true; }
+export function hilfe() { if (!M?.fahrt) return false; buchen(M.n); const n = M.n; H.G().M = null; fahrt(n); H.say(L('Papa ist mit dem Rad gekommen und hat geholfen. Der Abschnitt beginnt neu.', 'Отец прикатил на велосипеде и помог. Проедем этот кусок ещё раз.')); return true; }
 
 /* ---------- je Rechenschritt ---------- */
 export function takt(dt, t) {

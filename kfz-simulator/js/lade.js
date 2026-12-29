@@ -1,19 +1,19 @@
 /* Ladebildschirm für Stadt, Arbeitsplatz und Grube: Balken, Schritt, ein Hinweis aus Straßenverkehr oder Werkstatt */
 (function (G) {
-  const K = (G.KFZ = G.KFZ || {}), L = (d, r) => (K.lang === 'ru' ? r : d);
+  const K = (G.KFZ = G.KFZ || {}), L = (d, r) => (K.lang === 'de' ? d : r);
   const TIPP = () => [
-    L('Ohne Schilder und Ampel gilt rechts vor links (§ 8 StVO).', 'Без знаков и светофора действует правило «помеха справа» (§ 8 StVO).'),
-    L('Kreisverkehr: beim Einfahren nicht blinken, beim Ausfahren schon.', 'Круг: при въезде поворотник не включают, при выезде включают.'),
-    L('Außerorts gilt als Faustregel: halber Tacho in Metern Abstand.', 'За городом дистанция в метрах равна примерно половине скорости.'),
-    L('Reifen brauchen mindestens 1,6 mm Profil (§ 36 StVZO).', 'Минимальный протектор 1,6 мм (§ 36 StVZO).'),
-    L('Nach dem Radwechsel die Schrauben nach etwa 50 km nachziehen.', 'После смены колёс подтяните болты примерно через 50 км.'),
-    L('Das Öl wird langsamer warm als das Kühlmittel. Erst dann Vollgas.', 'Масло греется медленнее антифриза. Полный газ только потом.'),
-    L('Kühlerdeckel nie bei heißem Motor öffnen: Verbrühungsgefahr.', 'Не открывайте крышку радиатора на горячем моторе: можно обвариться.'),
-    L('Beim Gebrauchtwagenkauf zuerst die Hand auf den Motor: Ist er schon warm, wurde der Kaltstart versteckt.', 'При покупке сначала ладонь на мотор: если он уже тёплый, от вас скрывают холодный пуск.'),
-    L('Bordstein quer mit 45 km/h: Reifen und Felge sind danach hin.', 'Бордюр поперёк на 45 км/ч: после этого шина и диск на выброс.'),
-    L('Am Zebrastreifen haben Fußgänger Vorrang (§ 26 StVO).', 'На зебре пешеход имеет преимущество (§ 26 StVO).'),
-    L('Der Fehlercode sagt, wo man suchen soll, nicht was kaputt ist.', 'Код ошибки говорит, где искать, а не что сломано.'),
-    L('Bremsen für Kunden nur mit Eintragung in die Handwerksrolle.', 'Тормоза клиентам можно делать только с записью в Handwerksrolle.')];
+    L('Ohne Schilder und Ampel gilt rechts vor links (§ 8 StVO).', 'Перекрёсток без знаков и светофора? Пропускаете того, кто справа (§ 8 StVO).'),
+    L('Kreisverkehr: beim Einfahren nicht blinken, beim Ausfahren schon.', 'Въезжаете на круг: поворотник не нужен. Съезжаете: обязателен.'),
+    L('Außerorts gilt als Faustregel: halber Tacho in Metern Abstand.', 'Дистанция за городом: половина спидометра, только в метрах.'),
+    L('Reifen brauchen mindestens 1,6 mm Profil (§ 36 StVZO).', 'Меньше 1,6 мм протектора, и ездить уже нельзя (§ 36 StVZO).'),
+    L('Nach dem Radwechsel die Schrauben nach etwa 50 km nachziehen.', 'Меняли колёса? Через полсотни километров протяните болты ещё раз.'),
+    L('Das Öl wird langsamer warm als das Kühlmittel. Erst dann Vollgas.', 'Стрелка температуры уже на месте, а масло ещё холодное. Не спешите крутить мотор.'),
+    L('Kühlerdeckel nie bei heißem Motor öffnen: Verbrühungsgefahr.', 'Мотор горячий? Крышку радиатора не трогайте: ошпарит кипятком.'),
+    L('Beim Gebrauchtwagenkauf zuerst die Hand auf den Motor: Ist er schon warm, wurde der Kaltstart versteckt.', 'Смотрите машину у продавца? Сначала потрогайте мотор. Тёплый значит, что вам не покажут, как он заводится с холода.'),
+    L('Bordstein quer mit 45 km/h: Reifen und Felge sind danach hin.', 'Поребрик на 45 км/ч в лоб: минус шина и минус диск.'),
+    L('Am Zebrastreifen haben Fußgänger Vorrang (§ 26 StVO).', 'У зебры пропускаете пешехода (§ 26 StVO).'),
+    L('Der Fehlercode sagt, wo man suchen soll, nicht was kaputt ist.', 'Код ошибки показывает, где копать. Что именно сломалось, решаете вы.'),
+    L('Bremsen für Kunden nur mit Eintragung in die Handwerksrolle.', 'Чужие тормоза чинит только тот, кто записан в ремесленный реестр.')];
   let e = null, letzt = -1, t0 = 0;
   /* Alle Module je 3D-Seite. Sonst fände der Browser sie erst nacheinander über die import-Zeilen (Prüfung in test/start.test.js) */
   const TEILE = {

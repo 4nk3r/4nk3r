@@ -11,7 +11,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/nielsautos/9074827785",
   "cap": {
    "de": "Golf II GL, Baujahr 1986",
-   "ru": "Golf II GL, 1986 год"
+   "ru": "Golf II GL 1986 года"
   },
   "s": []
  },
@@ -26,7 +26,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/rutgervandermaar/51381166919/",
   "cap": {
    "de": "230 CE, Baujahr 1993",
-   "ru": "230 CE, 1993 год"
+   "ru": "230 CE 1993 года"
   },
   "s": []
  },
@@ -41,7 +41,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/bedworth/13217292925",
   "cap": {
    "de": "Golf III, Fahrwerk und Räder umgebaut",
-   "ru": "Golf III, подвеска и колёса нештатные"
+   "ru": "Golf III. Подвеска и колёса уже не заводские"
   },
   "s": []
  },
@@ -56,7 +56,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://commons.wikimedia.org/wiki/File:2000-2003_BMW_320Ci_(E46)_coupe_01.jpg",
   "cap": {
    "de": "320Ci, rechtsgelenkte Ausführung",
-   "ru": "320Ci, праворульная версия"
+   "ru": "320Ci, руль справа"
   },
   "s": []
  },
@@ -71,7 +71,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://commons.wikimedia.org/wiki/File:1998-1999_Audi_A4_(8D)_1.8T_quattro_Avant_01.jpg",
   "cap": {
    "de": "A4 Avant 1.8 T quattro, Modelljahr 1998/99, rechtsgelenkt",
-   "ru": "A4 Avant 1.8 T quattro, модельный год 1998/99, правый руль"
+   "ru": "A4 Avant 1.8 T quattro 1998/99 года, руль справа"
   },
   "s": []
  },
@@ -98,7 +98,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/55391407@N03/6173090842",
   "cap": {
    "de": "Focus III Turnier, Baujahr 2011, vor der Modellpflege",
-   "ru": "Focus III Turnier (универсал), 2011 год, до рестайлинга"
+   "ru": "Focus III Turnier, то есть универсал, 2011 год, до обновления"
   },
   "s": []
  },
@@ -113,7 +113,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/55391407@N03/9576791916",
   "cap": {
    "de": "Octavia III Combi 1.6 TDI, gleiche Karosserie",
-   "ru": "Octavia III Combi 1.6 TDI, такой же кузов"
+   "ru": "Octavia III Combi 1.6 TDI, кузов тот же"
   },
   "s": []
  },
@@ -128,7 +128,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/airresources/15682867040",
   "cap": {
    "de": "Beispielfoto: VW e-Golf. K-E400 ist ein Übungsfahrzeug",
-   "ru": "Пример: VW e-Golf. K-E400 является учебным автомобилем"
+   "ru": "На снимке VW e-Golf. K-E400 придуман для учёбы"
   },
   "s": []
  },
@@ -143,7 +143,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/mpetrucho/8540647341",
   "cap": {
    "de": "Astra J GTC, gleiches Cockpit",
-   "ru": "Astra J GTC, такая же панель"
+   "ru": "Astra J GTC, торпедо такое же"
   },
   "s": [
    [
@@ -196,7 +196,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/hightechdad/5345859139",
   "cap": {
    "de": "Focus III Electric, gleiche Armaturentafel",
-   "ru": "Focus III Electric, такая же панель"
+   "ru": "Focus III Electric, торпедо такое же"
   },
   "s": [
    [
@@ -218,7 +218,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/15461860@N07/5640653296",
   "cap": {
    "de": "Vergaser mit abgenommenem Luftfilter. Mitte: Lufttrichter mit Vorzerstäuber, links oben: Unterdruckdose. Aufnahme an einem Opel",
-   "ru": "Карбюратор со снятым воздушным фильтром. В центре диффузор с распылителем, слева вверху вакуумная камера. Снято на автомобиле Opel"
+   "ru": "Карбюратор без воздушного фильтра. В середине диффузор с распылителем, слева вверху вакуумная коробочка. Снято на Opel"
   },
   "s": []
  },
@@ -233,7 +233,7 @@ globalThis.KFZ.PHOTO = {
   "url": "https://www.flickr.com/photos/hisgett/5726530803",
   "cap": {
    "de": "Quer eingebauter TDI im VW Tiguan. Links: Kühlmittelausgleichsbehälter, davor der Kraftstofffilter. Injektoren und Rail liegen unter der Abdeckung",
-   "ru": "Поперечный TDI в VW Tiguan. Слева бачок ОЖ, перед ним топливный фильтр. Форсунки и рампа находятся под крышкой"
+   "ru": "TDI поперёк моторного отсека, VW Tiguan. Слева бачок антифриза, перед ним топливный фильтр, форсунки и рампа под крышкой"
   },
   "s": []
  }

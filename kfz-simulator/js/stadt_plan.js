@@ -10,15 +10,15 @@
     werk: t('Eigene Werkstatt', 'Своя мастерская'),
     teile: t('Teilehandel', 'Магазин запчастей'),
     handel: t('Fahrzeughandel', 'Авторынок'),
-    pruef: t('Prüfstelle HU/AU', 'Пункт техосмотра HU/AU'),
-    amt: t('Zulassungsstelle', 'Регистрация автомобилей (Zulassungsstelle)'),
-    schule: t('Berufsschule', 'Профшкола (Berufsschule)'),
+    pruef: t('Prüfstelle HU/AU', 'Техосмотр'),
+    amt: t('Zulassungsstelle', 'Учёт машин'),
+    schule: t('Berufsschule', 'Училище автомехаников'),
     tank: t('Tankstelle', 'Заправка'),
-    autohof: t('Autohof mit Tankstelle', 'Автостоянка с заправкой'),
-    platz2: t('Gebrauchtwagen am Ostring', 'Площадка Gebrauchtwagen am Ostring'),
-    platz3: t('Export-Kfz Osthafen', 'Площадка Export-Kfz Osthafen'),
-    nfz: t('Nfz-Halle mit Grube', 'Зал грузовиков с ямой'),
-    sped: t('Spedition Osthafen', 'Транспортная компания Osthafen') });
+    autohof: t('Autohof mit Tankstelle', 'Автострада, стоянка с заправкой'),
+    platz2: t('Gebrauchtwagen am Ostring', 'Подержанные машины am Ostring'),
+    platz3: t('Export-Kfz Osthafen', 'Торговец Export-Kfz Osthafen'),
+    nfz: t('Nfz-Halle mit Grube', 'Грузовики на яме'),
+    sped: t('Spedition Osthafen', 'Перевозчик Osthafen') });
   const klemm = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
   /* Heiße Schleifen stehen außerhalb von baue(): kleine Funktionen übersetzt die Maschine in schnellen Code, die große nicht */
   /** Bereiche, in denen sich zwei je Meter abgetastete Wege näher als 2,5 m kommen: [von, bis, von, bis] oder null */

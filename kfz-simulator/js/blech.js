@@ -7,13 +7,13 @@
   const z = (id, n, art, eur, aw, o) => ({ id, n, art, eur, aw, zu: 0, schw: 0, gr: 1, ...o });
   const ZONEN = [null,
     z('stf', t('Stoßfänger vorn', 'Передний бампер'), 'plast', 165, 8), z('hb', t('Motorhaube', 'Капот'), 'blech', 185, 6, { liegt: 1 }),
-    z('kvl', t('Kotflügel vorn links', 'Крыло переднее левое'), 'blech', 78, 10), z('kvr', t('Kotflügel vorn rechts', 'Крыло переднее правое'), 'blech', 78, 10),
-    z('tvl', t('Tür vorn links', 'Дверь передняя левая'), 'blech', 285, 14), z('tvr', t('Tür vorn rechts', 'Дверь передняя правая'), 'blech', 285, 14),
-    z('thl', t('Tür hinten links', 'Дверь задняя левая'), 'blech', 265, 14), z('thr', t('Tür hinten rechts', 'Дверь задняя правая'), 'blech', 265, 14),
-    z('swl', t('Seitenwand links', 'Боковина задняя левая'), 'blech', 330, 62, { zu: 1, schw: 1 }), z('swr', t('Seitenwand rechts', 'Боковина задняя правая'), 'blech', 330, 62, { zu: 1, schw: 1 }),
+    z('kvl', t('Kotflügel vorn links', 'Левое переднее крыло'), 'blech', 78, 10), z('kvr', t('Kotflügel vorn rechts', 'Правое переднее крыло'), 'blech', 78, 10),
+    z('tvl', t('Tür vorn links', 'Левая передняя дверь'), 'blech', 285, 14), z('tvr', t('Tür vorn rechts', 'Правая передняя дверь'), 'blech', 285, 14),
+    z('thl', t('Tür hinten links', 'Левая задняя дверь'), 'blech', 265, 14), z('thr', t('Tür hinten rechts', 'Правая задняя дверь'), 'blech', 265, 14),
+    z('swl', t('Seitenwand links', 'Левая боковина'), 'blech', 330, 62, { zu: 1, schw: 1 }), z('swr', t('Seitenwand rechts', 'Правая боковина'), 'blech', 330, 62, { zu: 1, schw: 1 }),
     z('da', t('Dach', 'Крыша'), 'blech', 480, 92, { schw: 1, liegt: 1 }), z('kl', t('Heckklappe', 'Крышка багажника'), 'blech', 310, 12), z('sth', t('Stoßfänger hinten', 'Задний бампер'), 'plast', 155, 8),
-    z('sll', t('Schweller links', 'Порог левый'), 'blech', 72, 46, { zu: 1, schw: 1 }), z('slr', t('Schweller rechts', 'Порог правый'), 'blech', 72, 46, { zu: 1, schw: 1 }),
-    z('lvl', t('Scheinwerfer links', 'Фара левая'), 'lampe', 135, 3, { gr: 0 }), z('lvr', t('Scheinwerfer rechts', 'Фара правая'), 'lampe', 135, 3, { gr: 0 }), z('lhl', t('Rückleuchte links', 'Фонарь задний левый'), 'lampe', 62, 2, { gr: 0 }), z('lhr', t('Rückleuchte rechts', 'Фонарь задний правый'), 'lampe', 62, 2, { gr: 0 })];
+    z('sll', t('Schweller links', 'Левый порог'), 'blech', 72, 46, { zu: 1, schw: 1 }), z('slr', t('Schweller rechts', 'Правый порог'), 'blech', 72, 46, { zu: 1, schw: 1 }),
+    z('lvl', t('Scheinwerfer links', 'Левая фара'), 'lampe', 135, 3, { gr: 0 }), z('lvr', t('Scheinwerfer rechts', 'Правая фара'), 'lampe', 135, 3, { gr: 0 }), z('lhl', t('Rückleuchte links', 'Левый задний фонарь'), 'lampe', 62, 2, { gr: 0 }), z('lhr', t('Rückleuchte rechts', 'Правый задний фонарь'), 'lampe', 62, 2, { gr: 0 })];
   const NR = {}; ZONEN.forEach((q, i) => { if (q) { q.i = i; NR[q.id] = i; } });
 
   /* ---------- Aufteilung der Karosserie ----------
@@ -49,7 +49,7 @@
   const gibts = (i, p) => !(p.zwei && (i === 7 || i === 8)) && !(p.nurKabine && [9, 10, 12, 13, 14, 15].includes(i));
 
   /** Bezeichnung am Fahrzeug: Frontlenker haben eine Frontklappe statt der Haube */
-  const zname = (z, id) => (z === 'hb' && profil(id)?.fl ? t('Frontklappe', 'Передняя панель') : z === 'kvl' && profil(id)?.fl ? t('Eckblech links', 'Угловая панель левая') : z === 'kvr' && profil(id)?.fl ? t('Eckblech rechts', 'Угловая панель правая') : ZONEN[NR[z]].n);
+  const zname = (z, id) => (z === 'hb' && profil(id)?.fl ? t('Frontklappe', 'Передняя панель') : z === 'kvl' && profil(id)?.fl ? t('Eckblech links', 'Левый угол кабины') : z === 'kvr' && profil(id)?.fl ? t('Eckblech rechts', 'Правый угол кабины') : ZONEN[NR[z]].n);
 
   /* ---------- Schadenfeld ---------- */
   const fr = (x) => x - Math.floor(x), tri = (x) => Math.abs(fr(x) - 0.5) * 2, falten = (x, y, z, s) => tri(x * 1.9 + y * 2.3 + z * 0.8 + s) * tri(y * 3.1 - z * 2.3 + x * 0.7 + s * 1.7) + 0.42 * tri(z * 3.3 + x * 4.3 + y * 1.3 + s * 2.3) + 0.12 * tri(y * 9.1 + z * 5.7 - x * 6.3 + s);

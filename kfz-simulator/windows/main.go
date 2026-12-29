@@ -32,11 +32,11 @@ func main() {
 	var ctx context.Context
 	m := windows.DefaultMessages()
 	m.MissingRequirements = "WebView2"
-	m.Webview2NotInstalled = "Microsoft Edge WebView2 fehlt / не установлен.\n"
-	m.InstallationRequired = "Das Programm braucht Microsoft Edge WebView2. OK lädt es von Microsoft und installiert es, das dauert etwa eine Minute.\n\nПрограмме нужен Microsoft Edge WebView2. По кнопке OK он скачается с сайта Microsoft и установится, это займёт около минуты."
-	m.UpdateRequired = "WebView2 ist zu alt. OK: aktualisieren.\nWebView2 устарел. OK: обновить."
-	m.FailedToInstall = "Installation fehlgeschlagen. / Установка не удалась."
-	m.WebView2ProcessCrash = "WebView2 wurde beendet, bitte neu starten. / WebView2 остановлен, запустите программу снова."
+	m.Webview2NotInstalled = "Нет Microsoft Edge WebView2 / Microsoft Edge WebView2 fehlt.\n"
+	m.InstallationRequired = "Игре нужен Microsoft Edge WebView2. Нажмите OK: он скачается у Microsoft и встанет сам, это около минуты.\n\nDas Programm braucht Microsoft Edge WebView2. OK lädt es von Microsoft und installiert es, das dauert etwa eine Minute."
+	m.UpdateRequired = "WebView2 старый. Нажмите OK, и он обновится.\nWebView2 ist zu alt. OK: aktualisieren."
+	m.FailedToInstall = "Поставить не вышло. / Installation fehlgeschlagen."
+	m.WebView2ProcessCrash = "WebView2 закрылся, запустите игру ещё раз. / WebView2 wurde beendet, bitte neu starten."
 
 	err = wails.Run(&options.App{
 		Title: name, Width: 1280, Height: 800, MinWidth: 480, MinHeight: 400,
