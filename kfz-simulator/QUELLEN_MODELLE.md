@@ -11,7 +11,7 @@ Alle Modelle stehen unter der Lizenz CC BY 4.0 (https://creativecommons.org/lice
 | `astra` | OPEL Astra GTC 2012 | Comrade1280 | https://sketchfab.com/3d-models/opel-astra-gtc-2012-d76ad5a0495443eda24a9052565ef9a8 |
 | `bmw1` | BMW Serie 1 2010 | Max | https://sketchfab.com/3d-models/bmw-serie-1-2010-757bc6c49d894ece85a6950c0a7fbb67 |
 | `bokaroo` | 60s Classic American SUV - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/60s-classic-american-suv-low-poly-model-22015d1863d6455aa31cfd738b972c50 |
-| `bus` | Coach bus | own.guest | https://sketchfab.com/3d-models/coach-bus-89866d7d4a314f1f81b024280b1cf416 |
+| `bus` | indonesian bus Ecoline | agungkuncoro13021986 | https://sketchfab.com/3d-models/indonesian-bus-ecoline-fda12812ab1147b79c1a6c7aa3adc5f8 |
 | `ce124` | Mercedes-Benz E-class W124 (unfinished) | OverLord | https://sketchfab.com/3d-models/mercedes-benz-e-class-w124-unfinished-4b468dbe4b6d4ca994bc7066b90781e2 |
 | `compact` | Smart ForTwo w451 Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/smart-fortwo-w451-low-poly-model-25c6874d173a4f6ca63e150bbd505686 |
 | `conquer` | Generic 90s light pickup - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/generic-90s-light-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f |
@@ -38,6 +38,7 @@ Alle Modelle stehen unter der Lizenz CC BY 4.0 (https://creativecommons.org/lice
 | `muell` | Generic civil service vehicles pack | Comrade1280 | https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465 |
 | `mustang` | '67 Mustang | Nick Broad | https://sketchfab.com/3d-models/67-mustang-e06683c225c24937bb0dab09a17840da |
 | `negot` | 80 American Sedan - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/80-american-sedan-low-poly-model-892b2684fb37442299bfad9222cf331c |
+| `octavia` | Skoda Octavia RS | vershinin.nvkz | https://sketchfab.com/3d-models/skoda-octavia-rs-852ea89f86e647998b11b7eb9cac6f8a |
 | `phoenix` | American Muscle '71 - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/american-muscle-71-low-poly-model-955edc733c6d44fabc0ad7c246a15896 |
 | `post` | Generic civil service vehicles pack | Comrade1280 | https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465 |
 | `riverside` | 88 American Sedan - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/88-american-sedan-low-poly-model-8509a7f82665442592627940b7a1cfab |
@@ -48,6 +49,6 @@ Alle Modelle stehen unter der Lizenz CC BY 4.0 (https://creativecommons.org/lice
 | `sialia` | Datsun 510 Bluebird wagon - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/datsun-510-bluebird-wagon-low-poly-model-eea2291a90f04a4b860c9e74be14f2d6 |
 | `sigil` | '07 Generic Coupe - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/07-generic-coupe-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1 |
 | `sprinter` | Mercedes Benz Sprinter 2006 | Max | https://sketchfab.com/3d-models/mercedes-benz-sprinter-2006-f69de1315bb049c8946d57f6006acd73 |
-| `stadtbus` | Generic civil service vehicles pack | Comrade1280 | https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465 |
+| `stadtbus` | Generic Town Bus | own.guest | https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd |
 | `urban` | Generic SUV - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/generic-suv-low-poly-model-2866efdfa943484391ef8313768e074d |
 | `vwt3` | Volkswagen T3 - Commercial | datavis3d | https://sketchfab.com/3d-models/volkswagen-t3-commercial-440b67b7d22f4d6b8436196a084741b6 |

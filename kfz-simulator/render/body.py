@@ -37,6 +37,8 @@ for _n, _c in C.items():  # Heckabschluss: steile Fläche mit knapper Kante stat
     if _c['st'] == 'sedan': _z = _t[-3][1]; _c['top'] = [*_t[:-2], (_L - 1.0, _z - .12), (_L - .42, _z - .5)]
     else: _t = [q for q in _t if q[0] < _r - .1]; _z = _c['belt'][1] + .12; _c['top'] = [*_t, (_r, _z), (_r + .5, _z - .3), (_L - .45, _z - .75)]
 
+for _n, _b in dict(e46=.55, a4=.52, w124=.88, golf8=.5, focus=.42, golf3=.62).items(): C[_n]['box'] = _b  # kantigere Querschnitte: Schulter, Haube und Heck bekommen klare Linien
+
 # Aus Fotos mit zurückgerechneter Kamera: sp halbe Spurweite (Werksangabe), gw halbe Breite der Frontscheibe unten/oben, gh der Heckscheibe unten/oben, wr halbe Breite des Dachs vorn/hinten
 for _n, _q in dict(golf2=dict(sp=7.13, gw=(7.35, 5.3), gh=(6.15, 4.95), wr=(6.05, 5.75)), w124=dict(sp=7.5, gw=(7.7, 5.95), gh=(6.3, 5.1), wr=(6.35, 5.95)), golf3=dict(sp=7.3, gw=(7.4, 5.3), gh=(6.15, 5.3), wr=(6.0, 5.8)), e46=dict(sp=7.4, gw=(7.5, 5.75), gh=(6.2, 4.7), wr=(6.2, 5.75)), a4=dict(sp=7.8, gw=(7.6, 5.75), gh=(6.0, 4.7), wr=(6.4, 5.8)),
     astra=dict(sp=7.75, gw=(7.1, 5.5), gh=(5.9, 5.0), wr=(6.3, 5.7)), focus=dict(sp=7.75, gw=(7.4, 5.8), gh=(6.3, 5.4), wr=(6.3, 5.8)), octavia=dict(sp=7.7, gw=(7.4, 5.4), gh=(5.8, 5.1), wr=(6.2, 6.0)), golf8=dict(sp=7.6, gw=(7.35, 5.5), gh=(6.0, 5.1), wr=(6.2, 5.8)), ev=dict(sp=7.65, gw=(7.35, 5.7), gh=(6.1, 5.3), wr=(6.3, 6.0))).items(): C[_n].update(_q)

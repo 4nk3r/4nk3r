@@ -1,12 +1,13 @@
 /* Räumlicher Fahrerplatz für Modelle ohne Innenraum: Tafel, Lenkrad, Instrumente. Maße in m vom Auge aus, u nach vorn, v nach oben. Augpunkte für alle Modelle, deren Innenraum schon im Netz steckt. */
 import * as THREE from './lib/three.module.min.js';
 /** Augpunkt je Modell: x, y über Boden, z ab Wagenmitte. Ohne Eintrag gilt eine Schätzung aus den Maßen */
-export const AUGE = { sprinter: [-0.42, 1.74, -0.8], dafcf: [-0.62, 2.3, -1.75], bmw1: [-0.36, 1.16, 0.12], ducato: [-0.45, 1.8, -0.62], m3: [-0.36, 1.08, 0.08], astra: [-0.38, 1.16, 0], focusst: [-0.37, 1.17, 0], felicia: [-0.34, 1.13, 0.02], libeccio: [-0.36, 1.02, 0.1],
+export const AUGE = { sprinter: [-0.42, 1.74, -0.8], dafcf: [-0.83, 2.36, -1.95], bmw1: [-0.36, 1.16, 0.12], ducato: [-0.45, 1.8, -0.62], m3: [-0.36, 1.08, 0.08], astra: [-0.38, 1.16, 0], focusst: [-0.37, 1.17, 0], felicia: [-0.34, 1.13, 0.02], libeccio: [-0.36, 1.02, 0.1],
   w124: [-0.37, 1.2, 0.3], a4: [-0.37, 1.16, 0.12], e46: [-0.36, 1.17, 0.32], focus: [-0.37, 1.2, 0.16], octavia: [-0.37, 1.19, 0.14], golf8: [-0.36, 1.18, 0.16], kiri10: [-0.36, 1.2, 0.12], sialia: [-0.33, 1.05, 0.28], ace: [-0.35, 1.21, 0.22], sigil: [-0.38, 1.19, 0.14], urban: [-0.36, 1.25, 0.18], compact: [-0.34, 1.21, 0.38], exterm: [-0.37, 1.03, 0.28], stadtbus: [-0.7, 1.95, -3.65], abschlepp: [-0.55, 2.02, -2.17] };
 /** Wagen ohne Innenraum: a Auge, t Tiefe der Tafel, v ihre Oberkante unter dem Auge, w Breite, lkw; ohne: Scheiben des Modells sind undurchsichtig, von innen bleibt die Karosserie weg */
 const PULT = { golf2: { a: [-0.35, 1.18, 0.24], t: 1.02, v: -0.17, w: 1.3, alt: 1 }, golf4: { a: [-0.36, 1.12, 0.22], t: 1.04, v: -0.17, w: 1.34 }, ce124: { a: [-0.37, 1.13, 0.18], t: 1.06, v: -0.175, w: 1.36, alt: 1 }, frvan: { a: [-0.42, 1.68, -0.85], t: 0.85, v: -0.17, w: 1.4, alt: 1, d: 0.05 },
   scania: { a: [-0.62, 2.62, -2.3], t: 0.8, v: -0.27, w: 2.1, lkw: 1 }, scania4: { a: [-0.62, 2.55, -2.3], t: 0.95, v: -0.27, w: 2.1, lkw: 1, ohne: 1 }, lct07: { a: [-0.55, 1.98, -2.05], t: 0.8, v: -0.25, w: 1.9, lkw: 1 } };
 export const hatPult = (id) => !!PULT[id];
+export const festAuge = (id) => AUGE[id];
 export const auge = (id, q) => AUGE[id] || PULT[id]?.a || [-0.21 * q.B, q.H - 0.27, -q.wb / 2 + 1.42];
 const V3 = THREE.Vector3, mat = (c, r = 0.85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0.05, emissive: c, emissiveIntensity: 0.1, ...o });
 /** Profil in u, v entlang der Wagenbreite ziehen */

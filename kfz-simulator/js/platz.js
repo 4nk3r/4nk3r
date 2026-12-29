@@ -1,7 +1,7 @@
 /* Arbeitsplatz in 3D: einfache Arbeiten mit Werkzeug am Bauteil. Regeln in handgriff.js, Aufträge und Abrechnung in service.js.
    Räder und Bremsen am echten Fahrzeugmodell, die übrigen Arbeiten an nachgebauten Baugruppen. */
 import * as THREE from './lib/three.module.min.js'; import { Garage } from './raum3d.js';
-import { fremd, umgebung } from './fremd3d.js'; import { hd, lack } from './auto3d.js'; import './modelle.js';
+import { fremd, umgebung } from './fremd3d.js'; import { einbau } from './innenraum.js'; import { hd, lack } from './auto3d.js'; import './modelle.js';
 import { mt, GUSS, ALU, STAHL, NEU, ROST, SCHW, KUNST, GUMMI, VERZ, LACK, GLAS, RIBE, schild, msh, grp, kiste, zyl, dreh, ext, rohr, falten, sechs, mutter, backe, achse, achsopt, trommel, radnabe, topf, zentrum, LK, zentrierschraube, bremsscheibe, sattelfest, unten, wuv, kante } from './bauteile.js'; import { szenen } from './werkbau.js'; import { tauschszenen } from './tauschbau.js'; import * as MO from './motoren.js'; import { bucht as BUCHT } from './bauteile.js';
 const K = globalThis.KFZ, { T, L, $, $$, fmt, store } = K, PI = Math.PI, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), V3 = THREE.Vector3, eu = (x) => Math.round(x).toLocaleString('de-DE') + ' €', esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const heim = (q = A?.q) => (q?.zur ? '#' + q.zur : q?.art === 'diag' ? '#auftrag' : kar() ? '#karriere' : q?.art === 'fahrt' ? '#stadt' : '#menue');
@@ -25,7 +25,7 @@ function leerRad(g, rad, x, r, z) { const v = new V3(); g.traverse((o) => { if (
 async function wagen(id, hinten) {
   const g = new THREE.Group(); let rad, r, x, z; if (K.FREMDE?.[id]) { const h = await fremd(id), o = h.bau(K.BLECH.baufarbe(id)); g.add(o.g); for (const [p, , f, s, rr] of o.raeder) { g.add(p); if (s < 0 && (f > 0) === !!hinten) { rad = p; r = rr; x = p.position.x; z = p.position.z; } } }
   else { const h = await hd(id), q = K.MODELLE[id], M = lack(false), o = new THREE.Mesh(h.o, M), gl = new THREE.Mesh(h.g, lack(true)); o.castShadow = true; gl.renderOrder = 3; g.add(o, gl); for (const f of [-1, 1]) for (const s of [-1, 1]) { const p = new THREE.Group(), w = new THREE.Mesh(h.r, M); if (s < 0) w.rotation.y = PI; w.castShadow = true; p.position.set(s * q.tr, q.r, f * q.wb / 2); p.add(w); g.add(p); if (s < 0 && (f > 0) === !!hinten) { rad = p; r = q.r; x = p.position.x; z = p.position.z; } } }
-  schneiden(g, null); g.updateMatrixWorld(true); leerRad(g, rad, x, r, z); const m = new THREE.Raycaster(new V3(x - 1.2, r + 0.056, z), new V3(1, 0, 0)).intersectObject(rad, true)[0]; return { g, rad, r, x, z, ax: m ? m.point.x : x - 0.08 };
+  { const e = einbau(id); if (e) g.add(e); } schneiden(g, null); g.updateMatrixWorld(true); leerRad(g, rad, x, r, z); const m = new THREE.Raycaster(new V3(x - 1.2, r + 0.056, z), new V3(1, 0, 0)).intersectObject(rad, true)[0]; return { g, rad, r, x, z, ax: m ? m.point.x : x - 0.08 };
 }
 /** Schnittebenen an alle Werkstoffe eines Wagens hängen oder abnehmen */
 function schneiden(g, E) { g.traverse((o) => { for (const m of [o.material].flat()) if (m) { m.clippingPlanes = E; m.clipIntersection = !!E; } }); }

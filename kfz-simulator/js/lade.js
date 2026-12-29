@@ -17,10 +17,10 @@
   let e = null, letzt = -1, t0 = 0;
   /* Alle Module je 3D-Seite. Sonst fände der Browser sie erst nacheinander über die import-Zeilen (Prüfung in test/start.test.js) */
   const TEILE = {
-    stadt: 'stadt_fahrt stadt lib/three.module.min auto3d blech3d fremd3d stadt_schmuck cockpit3d stadt_technik stadt_treff stadt_szene'.split(' '),
-    platz: 'platz lib/three.module.min raum3d fremd3d auto3d modelle bauteile werkbau tauschbau motoren heckmotor'.split(' '),
+    stadt: 'stadt_fahrt stadt lib/three.module.min auto3d blech3d fremd3d stadt_schmuck cockpit3d innenraum stadt_technik stadt_treff stadt_szene'.split(' '),
+    platz: 'platz lib/three.module.min raum3d innenraum fremd3d auto3d modelle bauteile werkbau tauschbau motoren heckmotor'.split(' '),
     grube: 'grube lib/three.module.min fremd3d'.split(' '),
-    karosserie: 'karosserie lib/three.module.min fremd3d auto3d blech3d tafel3d modelle raum3d'.split(' ') };
+    karosserie: 'karosserie lib/three.module.min innenraum fremd3d auto3d blech3d tafel3d modelle raum3d'.split(' ') };
   const da = new Set();
   K.Lade = {
     TEILE,

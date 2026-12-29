@@ -416,24 +416,14 @@ def bau(n, stufe):
                 O.grid(G_[::-1], lack, True)
             if era not in (80, 90): O.rbox((xs + 1.05, 0, zs_ - .06 - math.tan(nei) * 1.05), (.1, 2.6, .12), .05, O.mat((190, 22, 16), .1, 0, 0, 1, 1), nu=6, nv=12)
         else: O.rbox((c['rw'][1] - 1.0, 0, belt(c['rw'][1]) + .05), (.2, 2.4, .2), .06, O.mat((190, 22, 16), .1, 0, 0, 1, 1), nu=6, nv=12)
-        # ---- Innenraum ----
-        d0, d1, d2 = c['doors']; zf = 3.3; lk = -1; w0 = c['ws'][0]; bz = belt(w0 + 4)
-        O.rbox(((w0 + d2) / 2 + 2, 0, zf), (d2 - w0 + 8, B * 1.78, .5), .2, leder, nu=4, nv=8)
-        O.rbox((w0 + 3.1, 0, bz - 1.0), (5.2, B * 1.74, 1.9), .7, leder, nu=10, nv=16); O.rbox((w0 + 5.2, lk * 3.7, bz - .1), (1.3, 3.2, .8), .3, dunkel, nu=8, nv=12); O.rbox((w0 + 5.75, lk * 3.7, bz - .1), (.1, 2.6, .5), .05, O.mat((20, 30, 44), .1, 0, 0, 1, 5), nu=4, nv=8); O.rbox((w0 + 5.6, 0, bz - .75), (.2, 2.3, 1.2), .08, O.mat((16, 26, 40) if era in (0, 10, 20) else (30, 30, 32), .1, 0, 0, 1, 5 if era in (10, 20) else 0), nu=4, nv=8)
-        cs, sn = math.cos(-.42), math.sin(-.42); cw = np.array([w0 + 7.6, lk * 3.7, bz - .55]); ring = [cw + np.array([1.8 * math.cos(a) * sn, 1.8 * math.sin(a), 1.8 * math.cos(a) * cs]) for a in [i * 2 * PI / 32 for i in range(34)]]; O.rohr(ring, .15, leder, 8); O.rbox(tuple(cw), (.5, 1.2, 1.1), .3, leder, nu=8, nv=12); [O.rohr([cw, cw + np.array([1.7 * math.cos(a) * sn, 1.7 * math.sin(a), 1.7 * math.cos(a) * cs])], .13, leder, 6) for a in (PI / 2, -PI / 2, PI)]
-        O.rbox((w0 + 9.5, 0, zf + 1.0), (8.5, 1.7, 2.0), .4, leder, nu=6, nv=10); O.rohr([(w0 + 8.2, 0, zf + 2), (w0 + 8.5, 0, zf + 3.7)], .09, alu, 8); O.rbox((w0 + 8.55, 0, zf + 3.9), (.52, .52, .6), .25, leder, nu=8, nv=12)
-        def sitz(x, y, w, q=1, hoch=5.6):
-            a = -.2 * q; R = np.array([[math.cos(a), 0, -math.sin(a)], [0, 1, 0], [math.sin(a), 0, math.cos(a)]]); O.rbox((x - 2.5, y, zf + 1.5), (5, w, 1.5), .5, stoff, nu=10, nv=16); O.rbox((x + .3, y, zf + 1.6 + hoch / 2), (1.2, w * .96, hoch), .5, stoff, R, nu=10, nv=16)
-        for s in (-1, 1): sitz(d1 - 1.2, s * 3.7, 4.7); O.rbox((d1 - .1 + .55, s * 3.7, zf + 8.6), (.8, 2.5, 1.5), .35, stoff, nu=8, nv=12); O.rohr([(d1 + .25, s * 3.7 - .5, zf + 7), (d1 + .4, s * 3.7 - .5, zf + 8.3)], .05, alu, 6); O.rohr([(d1 + .25, s * 3.7 + .5, zf + 7), (d1 + .4, s * 3.7 + .5, zf + 8.3)], .05, alu, 6)
-        rb = min(d2 + .4, fo + wb + .6); sitz(rb, 0, B * 1.5, 1.2, 5.2); [O.rbox((rb + 1.0, y, zf + 7.6), (.7, 2.2, 1.1), .3, stoff, nu=6, nv=10) for y in (-4, 0, 4)]
-        re = c['rw'][1] - .8; zz = belt(rb + 2) - .5; O.rbox(((rb + 1.4 + re) / 2, 0, zz), (max(1, re - rb - 1.4), B * 1.25, .3), .1, leder, nu=4, nv=8)
-        O.rbox((c['ws'][1] - .3, 0, top(c['ws'][1]) - 1.5), (.25, 2.3, .65), .1, leder, nu=6, nv=10)
+        # Der Innenraum kommt aus js/innenraum.js, hier nur der Boden gegen Durchblicke
+        O.rbox(((c['ws'][0] + c['doors'][2]) / 2 + 2, 0, 2.95), (c['doors'][2] - c['ws'][0] + 6, B * 1.7, .3), .1, dunkel, nu=4, nv=8); O.rbox((L / 2, 0, 2.75), (L - 4.5, B * 1.42, .25), .1, black, nu=4, nv=8)  # und ein Unterboden, damit kein Licht durchfällt
     O.tief(); Gl.P and Gl.tief(); return c, O, Gl
 
 # ---------- Rad ----------
 def rad(n):
     """Reifen mit Rillen und Felge nach Epoche. Achse y, Außenseite -y wie in body.rimwheel; Ausgabe dreht auf x"""
-    c = body.C[n]; R = c['wh']; k = c['rim']; alt = c['era'] in (80, 90); rr = R * (.62 if alt else .69 if k != 'aero' else .72); O = Netz(); b = .92 if alt else 1.08; gum = O.mat((22, 22, 24), .86); flanke = O.mat((27, 27, 29), .72); silber = O.mat((198, 202, 206) if c['rim'] != 'steel' else (150, 154, 158), .32, .85, 0, .4); tief = O.mat((58, 60, 63), .5, .6); schw = O.mat((14, 14, 15), .7)
+    c = body.C[n]; R = c['wh']; k = c['rim']; alt = c['era'] in (80, 90); rr = R * (.62 if alt else .69 if k != 'aero' else .72); O = Netz(); b = .92 if alt else 1.08; gum = O.mat((22, 22, 24), .86); flanke = O.mat((27, 27, 29), .72); silber = O.mat((226, 229, 232) if c['rim'] != 'steel' else (170, 174, 178), .24, .9, 0, .6); tief = O.mat((58, 60, 63), .5, .6); schw = O.mat((14, 14, 15), .7)
     pf = [(-b * .8, rr - .02), (-b * .98, rr + .1), (-b * 1.06, rr + (R - rr) * .45), (-b * 1.0, R - .22), (-b * .86, R - .05)]; m = [flanke] * 4; y0, y1 = -b * .86, b * .86; rl = [-.5, -.17, .17, .5]
     pf.append((-b * .78, R)); m.append(gum)
     for g in rl: x = g * b; pf += [(x - .055, R), (x - .045, R - .09), (x + .045, R - .09), (x + .055, R)]; m += [gum, schw, schw, schw]
