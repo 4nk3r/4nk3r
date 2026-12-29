@@ -1,5 +1,6 @@
 import { isValidIso, pad, parseNumber, round, uid } from './util.js';
 import { resolveExercise } from './exercises.js';
+import { bodyColumn, cleanBody, completeBody, mergeWeight } from './body.js';
 
 /** Все источники возвращают { workouts, weights, warnings }. Новый источник, например EGYM, добавляется так же. */
 export const emptyResult = () => ({ workouts: [], weights: [], warnings: [] });
@@ -13,6 +14,7 @@ const MONTHS = {
 
 /** Возвращает { date, time } или null. Неоднозначное 03/04/2026 читается как 3 апреля (день первым). */
 export function parseDate(value) {
+  if (typeof value === 'number' && value >= 19900101000000) return parseDate(String(value));
   if (typeof value === 'number') {
     const ms = value > 1e11 ? value : value > 1e9 ? value * 1000 : NaN;
     return Number.isNaN(ms) ? null : fromDate(new Date(ms));
@@ -26,6 +28,9 @@ export function parseDate(value) {
       if (!Number.isNaN(parsed.getTime())) return fromDate(parsed);
     }
     [, y, m, d] = r.map(Number);
+  } else if ((r = s.match(/^(\d{4})(\d{2})(\d{2})(?:(\d{2})(\d{2})(?:\d{2})?)?$/))) { // InBody: 20261229183000
+    const date = `${r[1]}-${r[2]}-${r[3]}`;
+    return isValidIso(date) && Number(r[1]) >= 1990 ? { date, time: r[4] ? `${r[4]}:${r[5]}` : '' } : null;
   } else if ((r = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)/))) {
     [, d, m, y] = r.map(Number);
   } else if ((r = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2})(?!\d)/))) {
@@ -116,12 +121,16 @@ function rowsToResult(rows, source, visitHint) {
     const time = when.time || parseTime(String(r.time ?? ''));
     const hasExercise = typeof r.exercise === 'string' && r.exercise.trim();
     const body = parseNumber(r.bodyWeight) ?? (!hasExercise && r.reps === undefined && r.kcal === undefined ? weightKg(r) : null);
-    if (body >= 25 && body <= 350) weights.set(when.date, { id: when.date, date: when.date, kg: round(body, 1), source });
+    const kg = body ?? scanWeight(r.body);
+    if (kg >= 25 && kg <= 350) {
+      const scan = completeBody(kg, cleanBody(r.body));
+      weights.set(when.date, { id: when.date, date: when.date, kg: round(kg, 1), source, ...(Object.keys(scan).length && { body: scan }) });
+    }
 
     const minutes = r.seconds !== undefined ? round((parseNumber(r.seconds) ?? 0) / 60) : parseMinutes(r.minutes);
     const kcal = parseNumber(r.kcal);
     if (!hasExercise && !minutes && !kcal && !(visitHint || r.visit)) {
-      if (!body) unknown++;
+      if (!kg) unknown++;
       continue;
     }
     const title = typeof r.title === 'string' ? r.title.trim().slice(0, 120) : '';
@@ -149,6 +158,14 @@ function rowsToResult(rows, source, visitHint) {
   return result;
 }
 
+/** Вес не указан, но известны обе его части. */
+const scanWeight = (b) => (parseNumber(b?.ffm) && parseNumber(b?.fatMass) ? parseNumber(b.ffm) + parseNumber(b.fatMass) : null);
+
+const setBody = (row, { field, factor }, value) => {
+  const n = parseNumber(value);
+  if (n !== null) row.body = { ...row.body, [field]: n * factor };
+};
+
 function weightKg(r) {
   const lb = parseNumber(r.weightLb);
   if (lb !== null) return lb * 0.45359237;
@@ -172,12 +189,14 @@ export function importCsv(text, fileName = '') {
   const table = parseCsv(text);
   if (table.length < 2) return { ...emptyResult(), warnings: ['В таблице нет строк с данными.'] };
   const header = table[0].map((h) => FIELD_BY_KEY.get(normKey(h)));
+  const scan = table[0].map((h, i) => (header[i] ? null : bodyColumn(h)));
   if (!header.includes('date') && !header.includes('visit')) {
     return { ...emptyResult(), warnings: [`Столбец с датой не найден. Заголовки файла: ${table[0].join(', ').slice(0, 200)}`] };
   }
   const rows = table.slice(1).map((cells) => {
     const r = {};
     header.forEach((f, i) => { if (f && r[f] === undefined && cells[i]?.trim()) r[f] = cells[i].trim(); });
+    scan.forEach((c, i) => { if (c && cells[i]) setBody(r, c, cells[i]); });
     return r;
   });
   return rowsToResult(rows, 'csv', VISIT_HINT.test(fileName));
@@ -197,6 +216,8 @@ export function importJson(data, fileName = '') {
       let field = FIELD_BY_KEY.get(normKey(k));
       if (normKey(k) === 'name') field = /exerc|übung|uebung|machine|gerät|упраж/i.test(path.at(-1) ?? '') ? 'exercise' : 'title';
       if (field && v !== null && v !== '') own[field] = v;
+      const column = field ? null : bodyColumn(k.replace(/([a-z])([A-Z])/g, '$1 $2'));
+      if (column) setBody(own, column, v);
     }
     const nested = children.filter(([, v]) => (Array.isArray(v) ? v.some((x) => x && typeof x === 'object') : true));
     if (nested.length) nested.forEach(([k, v]) => walk(v, own, [...path, k]));
@@ -221,8 +242,13 @@ export function dedupe(result, existing) {
     const s = workoutSignature(w);
     return seen.has(s) ? false : seen.add(s);
   });
-  const dates = new Set(existing.weights.map((w) => w.date));
-  const weights = result.weights.filter((w) => (dates.has(w.date) ? false : dates.add(w.date)));
+  const byDate = new Map(existing.weights.map((w) => [w.date, w]));
+  const changed = new Map();
+  for (const w of result.weights) {
+    const merged = mergeWeight(byDate.get(w.date), w);
+    if (merged) { byDate.set(w.date, merged); changed.set(w.date, merged); }
+  }
+  const weights = [...changed.values()];
   return {
     workouts: workouts.sort((a, b) => b.date.localeCompare(a.date)),
     weights,

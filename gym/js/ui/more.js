@@ -1,6 +1,8 @@
-import { ask, eraseEverything, fullProfile, latestWeight, save, saveAll, setValue, state, today } from '../store.js';
+import { ask, eraseEverything, fullProfile, latestWeight, saveAll, saveWeight, setValue, state, today } from '../store.js';
 import { button, field, h, notice, numberInput, readImage, section, select, shareFile, toast } from './dom.js';
 import { SOURCES } from './gym.js';
+import { scanImport } from './scan.js';
+import { hasBody } from '../core/body.js';
 import { DEFAULT_MODEL, listModels } from '../ai/gemini.js';
 import { readScreenshots, screenshotRequest } from '../ai/tasks.js';
 import { dedupe, importCsv, importJson } from '../core/importers.js';
@@ -57,11 +59,13 @@ function importSection(refresh) {
   return section('Импорт статистики',
     h('p', {}, 'У XTRAFIT нет открытого API, поэтому данные загружаются одним из способов ниже. Повторная загрузка не создаёт дубликатов.'),
     h('dl', { class: 'ways' },
-      h('dt', {}, 'Снимки экрана приложения XTRAFIT'),
-      h('dd', {}, h('p', { class: 'hint' }, 'До 6 снимков за раз. Распознаёт Gemini. Перед отправкой обрежьте имя и номер договора.'),
-        picker('Выбрать снимки', 'image/*', true, (f) => { if (f.length > 6) toast('Обработаны первые 6 снимков.'); fromImages(f.slice(0, 6)); })),
+      h('dt', {}, 'Тренировки из приложения XTRAFIT'),
+      h('dd', {}, h('p', { class: 'hint' }, 'До 6 снимков экрана за раз. Распознаёт Gemini. Перед отправкой обрежьте имя и номер договора.'),
+        picker('Выбрать снимки тренировок', 'image/*', true, (f) => { if (f.length > 6) toast('Обработаны первые 6 снимков.'); fromImages(f.slice(0, 6)); })),
+      h('dt', {}, 'Скан тела XTRA SCAN (InBody)'),
+      h('dd', {}, scanImport(refresh)),
       h('dt', {}, 'Файл'),
-      h('dd', {}, h('p', { class: 'hint' }, 'Apple Health: приложение «Здоровье», профиль, «Экспортировать медданные». Также CSV или JSON, включая ответ XTRAFIT на запрос данных. Файл обрабатывается на устройстве.'),
+      h('dd', {}, h('p', { class: 'hint' }, 'Apple Health: приложение «Здоровье», профиль, «Экспортировать медданные»; если InBody передаёт туда данные, загрузятся также вес, доля жира и безжировая масса. Также CSV или JSON, включая выгрузку InBody и ответ XTRAFIT на запрос данных. Файл обрабатывается на устройстве.'),
         picker('Выбрать файл', '.zip,.xml,.csv,.tsv,.txt,.json', false, ([f]) => fromFile(f)))),
     ui.busy && notice('info', `${ui.busy}. `, h('span', { id: 'import-progress' })),
     ui.error && notice('error', ui.error),
@@ -73,7 +77,7 @@ function requestLetter() {
     + 'Sehr geehrte Damen und Herren,\n\n'
     + 'hiermit verlange ich Auskunft über die zu meiner Person verarbeiteten Daten gemäß Art. 15 DSGVO einschließlich einer Kopie dieser Daten.\n\n'
     + 'Zusätzlich verlange ich gemäß Art. 20 DSGVO die Herausgabe der von mir bereitgestellten Daten in einem strukturierten, gängigen und maschinenlesbaren Format (CSV oder JSON). '
-    + 'Dies betrifft insbesondere Check-ins, Trainingspläne sowie Trainings- und Gerätedaten (Datum, Übung, Gewicht, Wiederholungen), auch soweit sie bei Auftragsverarbeitern wie der EGYM SE gespeichert sind.\n\n'
+    + 'Dies betrifft insbesondere Check-ins, Trainingspläne, Ergebnisse der Körperanalyse (XTRA SCAN / InBody) sowie Trainings- und Gerätedaten (Datum, Übung, Gewicht, Wiederholungen), auch soweit sie bei Auftragsverarbeitern wie der EGYM SE gespeichert sind.\n\n'
     + 'Bitte antworten Sie innerhalb der Frist des Art. 12 Abs. 3 DSGVO von einem Monat.\n\n'
     + 'Mitgliedsnummer: [bitte ergänzen]\nName, Geburtsdatum: [bitte ergänzen]\n\nMit freundlichen Grüßen';
   return h('details', {}, h('summary', {}, 'Письмо в XTRAFIT с запросом данных'),
@@ -96,7 +100,7 @@ function previewSection(refresh) {
   const shown = p.workouts.slice(0, 100);
   const empty = !p.workouts.length && !p.weights.length;
   return section('Проверка перед загрузкой',
-    h('p', {}, `Новых тренировок: ${p.workouts.length}. Взвешиваний: ${p.weights.length}. Уже есть и пропущено: ${p.duplicates}.`),
+    h('p', {}, `Новых тренировок: ${p.workouts.length}. Взвешиваний: ${p.weights.length}, из них со сканом тела: ${p.weights.filter(hasBody).length}. Уже есть и пропущено: ${p.duplicates}.`),
     p.warnings.map((w) => notice('info', w)),
     custom.length > 0 && notice('info', `Не найдены в каталоге и будут добавлены как свои упражнения: ${custom.slice(0, 20).join(', ')}${custom.length > 20 ? ` и ещё ${custom.length - 20}` : ''}.`),
     h('ul', { class: 'list' }, shown.map((w) => h('li', {}, h('label', { class: 'check top' },
@@ -118,7 +122,7 @@ function profileSection(refresh) {
   const describe = () => {
     const t = nutritionTargets(fullProfile());
     return t
-      ? [h('p', {}, `Цель: ${formatNumber(t.kcal)} ккал, белок ${t.protein} г, жиры ${t.fat} г, углеводы ${t.carbs} г. Основной обмен: ${formatNumber(t.bmr)} ккал.`), ...t.notes.map((n) => notice('info', n))]
+      ? [h('p', {}, `Цель: ${formatNumber(t.kcal)} ккал, белок ${t.protein} г, жиры ${t.fat} г, углеводы ${t.carbs} г. Основной обмен: ${formatNumber(t.bmr)} ккал${t.fromScan ? ', рассчитан по безжировой массе из скана тела' : ''}.`), ...t.notes.map((n) => notice('info', n))]
       : [h('p', { class: 'hint' }, 'Для расчёта нужны пол, возраст, рост и вес.')];
   };
   const target = h('div', {}, describe());
@@ -133,13 +137,13 @@ function profileSection(refresh) {
         onchange: async (e) => {
           const n = inRange(e.target.value, 25, 350);
           if (!n) { toast('Укажите вес от 25 до 350 кг.'); return; }
-          await save('weights', { id: today(), date: today(), kg: round(n, 1), source: 'manual' });
+          await saveWeight(today(), round(n, 1));
           target.replaceChildren(...describe());
         },
       }))),
     field('Активность вне зала', select(Object.fromEntries(Object.entries(ACTIVITY).map(([k, v]) => [k, v.label])), p.activity, (activity) => set({ activity }))),
     field('Цель', select(GOALS, p.goal, (goal) => set({ goal }))),
-    field('Своя цель, ккал', numberInput(p.kcalOverride, (v) => set({ kcalOverride: inRange(v, 800, 8000) }), { inputmode: 'numeric' }), 'Пусто: расчёт по формуле Миффлина и Сан-Жеора.'),
+    field('Своя цель, ккал', numberInput(p.kcalOverride, (v) => set({ kcalOverride: inRange(v, 800, 8000) }), { inputmode: 'numeric' }), 'Пусто: расчёт по скану тела не старше 180 дней, без него по формуле Миффлина и Сан-Жеора.'),
     target);
 }
 
@@ -212,5 +216,5 @@ const aboutSection = () => section('Границы применения',
   h('ul', { class: 'evidence' },
     h('li', {}, 'Приложение предназначено для личного учёта тренировок и питания. Оно не ставит диагнозов и не заменяет врача или тренера.'),
     h('li', {}, 'Калории, расчётный максимум и рекомендуемые веса являются оценками.'),
-    h('li', {}, 'В Gemini отправляются только: описание и фото еды, выбранные снимки экрана, факты для разбора и условия программы. Google обрабатывает их по условиям Gemini API; использование API разрешено с 18 лет.'),
+    h('li', {}, 'В Gemini отправляются только: описание и фото еды, выбранные снимки экрана и скана тела, факты для разбора и условия программы. Google обрабатывает их по условиям Gemini API; использование API разрешено с 18 лет.'),
     h('li', {}, 'Приложение не связано с XTRAFIT, EGYM и Google.')));

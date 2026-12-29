@@ -2,6 +2,7 @@ import { allowedExercises, DAY_SET_CAP, LEVELS, validateProgram, WEEKLY_SET_CAP 
 import { cleanItem, GOALS } from '../core/nutrition.js';
 import { getExercise, GROUPS, resolveExercise } from '../core/exercises.js';
 import { emptyResult, parseDate } from '../core/importers.js';
+import { BODY_FIELDS, cleanBody, completeBody } from '../core/body.js';
 import { clamp, round, uid } from '../core/util.js';
 
 const STYLE = 'Отвечай на русском языке, сухо и по существу, без эмодзи, похвалы и обращений. '
@@ -90,6 +91,39 @@ export function readScreenshots(raw, today) {
   return result;
 }
 
+// Скан тела InBody (XTRA SCAN)
+
+export function scanRequest({ images, today }) {
+  const labels = Object.entries(BODY_FIELDS).map(([k, d]) => `${k}: ${d.de}${d.aliases[0] ? ` / ${d.aliases[0]}` : ''}${d.unit ? `, ${d.unit}` : ''}`).join('\n');
+  return {
+    system: `Ты переносишь показатели анализа состава тела с фото или снимка экрана (InBody, XTRA SCAN, XTRAFIT, обычно на немецком). ${STYLE} `
+      + 'Переписывай только измеренные значения. Не вычисляй, не додумывай и не принимай за результат нормальные диапазоны, шкалы диаграмм, цели и изменения со знаком плюс или минус. '
+      + 'Поле, которого не видно, не включай в ответ. Фунты переведи в килограммы. '
+      + 'Сегменты (руки, корпус, ноги) заполняй только из анализа мышечной или безжировой массы, не из анализа жира. '
+      + 'Несколько снимков одного измерения объединяй. Каждая дата измерения является отдельной записью.',
+    parts: [...images.map(image), { text: `Сегодня ${today}. Поля и подписи на отчёте:\nkg: Gewicht / weight, кг\n${labels}` }],
+    schema: obj({
+      scans: arr({
+        type: 'object',
+        properties: { date: str('Дата измерения YYYY-MM-DD или пустая строка'), kg: number('Вес тела, кг'), ...Object.fromEntries(Object.entries(BODY_FIELDS).map(([k, d]) => [k, number(`${d.de}${d.unit ? `, ${d.unit}` : ''}`)])) },
+        required: ['date', 'kg'],
+      }),
+      unreadable: str('Что не удалось прочитать, или пустая строка'),
+    }),
+  };
+}
+
+export function readScans(raw, today) {
+  const scans = (Array.isArray(raw?.scans) ? raw.scans : []).slice(0, 12).map((s) => {
+    const kg = round(Number(s?.kg) || 0, 1);
+    const date = parseDate(text(s?.date))?.date;
+    const known = Boolean(date && date <= today);
+    const body = cleanBody(s);
+    return { date: known ? date : today, undated: !known, kg: kg >= 25 && kg <= 350 ? kg : null, body: kg > 0 ? completeBody(kg, body) : body };
+  }).filter((s) => Object.keys(s.body).length);
+  return { scans, note: text(raw?.unreadable) };
+}
+
 // Программа тренировок
 
 export function programRequest({ profile, wishes, facts, problems = [] }) {
@@ -173,6 +207,7 @@ export function analysisRequest({ facts, profile }) {
     system: `Ты анализируешь статистику тренировок и питания. ${STYLE} `
       + 'Опирайся только на перечисленные факты. Для каждого вывода укажи номера фактов в factIds. '
       + 'Не повторяй числа из фактов в тексте: приложение покажет их само. '
+      + 'Анализ состава тела имеет погрешность: небольшие различия между сканами не считай результатом. '
       + 'Если данных для вывода мало, не делай его. От двух до шести выводов, важные первыми. '
       + 'Действие должно быть конкретным и выполнимым на следующей неделе.',
     parts: [{

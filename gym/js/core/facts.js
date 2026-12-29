@@ -1,6 +1,7 @@
 import { addDays, dayNumber, formatNumber as num, plural, round, weekStart } from './util.js';
 import { GROUPS } from './exercises.js';
 import { exerciseTrend, muscleSets, trend, usedExercises, weeklySummary } from './stats.js';
+import { scansOf } from './body.js';
 import { averageIntake, nutritionTargets } from './nutrition.js';
 
 const STATUS = { up: 'рост', flat: 'без изменений', down: 'спад' };
@@ -47,6 +48,19 @@ export function buildFacts({ workouts, meals, weights, profile, program }, today
   const body = trend([...weights].sort((a, b) => a.date.localeCompare(b.date)).map((w) => ({ date: w.date, value: w.kg })), today);
   if (body.status !== 'insufficient') {
     add('weight', `Вес тела: ${num(body.from.value, 1)} → ${num(body.to.value, 1)} кг за ${body.span} ${plural(body.span, 'день', 'дня', 'дней')}, по тренду ${signed(body.perWeek, 2)} кг в неделю.`);
+  }
+
+  // Висцеральный жир, вода и фазовый угол остаются на устройстве: их толкование ближе к медицинскому.
+  const scans = scansOf(weights).filter((s) => s.date <= today);
+  const last = scans.at(-1);
+  if (last) {
+    const before = scans.filter((s) => dayNumber(last.date) - dayNumber(s.date) >= 14).at(-1);
+    const show = [['muscle', 'скелетные мышцы', 'кг'], ['fatMass', 'жир', 'кг'], ['fatPct', 'доля жира', '%']]
+      .filter(([k]) => last.body[k] !== undefined)
+      .map(([k, label, unit]) => `${label} ${before?.body[k] !== undefined ? `${num(before.body[k], 1)} → ` : ''}${num(last.body[k], 1)} ${unit}`);
+    const age = dayNumber(today) - dayNumber(last.date);
+    const gap = before ? dayNumber(last.date) - dayNumber(before.date) : 0;
+    if (show.length) add('body', `Скан тела${before ? `, изменение за ${gap} ${plural(gap, 'день', 'дня', 'дней')}` : ''} (последний ${age} ${plural(age, 'день', 'дня', 'дней')} назад): ${show.join(', ')}.`);
   }
 
   const intake = averageIntake(meals, today, 14);

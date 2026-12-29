@@ -1,6 +1,8 @@
-import { ask, activeProgram, factsInput, fullProfile, latestWeight, remove, save, setValue, state, today } from '../store.js';
+import { ask, activeProgram, factsInput, fullProfile, latestWeight, remove, saveWeight, setValue, state, today } from '../store.js';
 import { button, field, h, notice, numberInput, section, select, toast } from './dom.js';
 import { barChart, lineChart, rowBars } from './charts.js';
+import { bodySection } from './scan.js';
+import { hasBody } from '../core/body.js';
 import { addDays, dayNumber, formatDate, formatNumber, parseNumber, plural, round, weekStart } from '../core/util.js';
 import { exerciseHistory, exerciseTrend, muscleSets, usedExercises, weeklySummary } from '../core/stats.js';
 import { dayTotals, nutritionTargets } from '../core/nutrition.js';
@@ -113,20 +115,19 @@ function muscleSection(now) {
 function weightSection(refresh, now) {
   let kg = '';
   let date = now;
-  const items = [...state.weights].sort((a, b) => a.date.localeCompare(b.date)).map((w) => ({ date: w.date, value: w.kg }));
   const last = latestWeight();
   const add = async () => {
     const n = parseNumber(kg);
     if (!(n >= 25 && n <= 350)) { toast('Укажите вес от 25 до 350 кг.'); return; }
     if (!date || date > now) { toast('Дата не может быть в будущем.'); return; }
-    await save('weights', { id: date, date, kg: round(n, 1), source: 'manual' });
+    await saveWeight(date, round(n, 1));
     refresh();
   };
-  return section('Вес тела',
-    items.length > 1 && lineChart({ title: 'Вес тела', unit: 'кг', items }),
+  return bodySection(refresh, [
     h('div', { class: 'inline' },
       field('Вес, кг', numberInput('', (v) => { kg = v; })),
       field('Дата', h('input', { type: 'date', value: now, max: now, onchange: (e) => { date = e.target.value; } })),
       button('Записать', add)),
-    last && button(`Удалить запись от ${formatDate(last.date)}`, async () => { await remove('weights', last.id); refresh(); }, 'quiet'));
+    last && !hasBody(last) && button(`Удалить запись от ${formatDate(last.date)}`, async () => { await remove('weights', last.id); refresh(); }, 'quiet'),
+  ]);
 }

@@ -23,7 +23,8 @@ const route = () => (location.hash.slice(1) in ROUTES ? location.hash.slice(1) :
 function render() {
   const name = route();
   const y = window.scrollY;
-  const refresh = () => { if (route() === name) render(); };
+  // Запись могла завершиться после перехода: другой экран тоже обновляется, если пользователь в нём не печатает.
+  const refresh = () => { if (route() === name || !main.contains(document.activeElement)) render(); };
   let view;
   try {
     view = ROUTES[name][1](refresh);

@@ -1,5 +1,6 @@
 import { isValidIso } from './util.js';
 import { cleanItem } from './nutrition.js';
+import { cleanBody } from './body.js';
 import { validBasics } from './shape.js';
 
 export const BACKUP_VERSION = 1;
@@ -20,7 +21,7 @@ export function readBackup(data) {
   const out = {
     workouts: source.workouts.filter((w) => record(w) && validBasics.entries(w.entries)),
     meals: source.meals.filter((m) => record(m) && Array.isArray(m.items)).map((m) => ({ ...m, items: m.items.map(cleanItem) })),
-    weights: source.weights.filter((w) => record(w) && w.kg > 0),
+    weights: source.weights.filter((w) => record(w) && w.kg > 0).map((w) => (w.body ? { ...w, body: cleanBody(w.body) } : w)),
     programs: source.programs.filter((p) => typeof p?.id === 'string' && validBasics.days(p.days)),
     profile: object(data.profile),
     settings: object(data.settings),

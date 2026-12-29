@@ -1,5 +1,6 @@
 import { generateJson } from './ai/gemini.js';
-import { isoDate } from './core/util.js';
+import { scansOf } from './core/body.js';
+import { dayNumber, isoDate } from './core/util.js';
 
 const LISTS = ['workouts', 'meals', 'weights', 'programs'];
 const KV = ['profile', 'settings', 'analysis', 'draft', 'apiKey'];
@@ -87,8 +88,16 @@ export const today = () => isoDate();
 
 export const latestWeight = () => state.weights.reduce((a, b) => (!a || b.date > a.date ? b : a), null);
 
-/** Профиль с последним известным весом тела. */
-export const fullProfile = () => ({ ...state.profile, weight: latestWeight()?.kg });
+const SCAN_VALID_DAYS = 180;
+
+/** Профиль с последним весом и безжировой массой из скана не старше полугода. */
+export function fullProfile() {
+  const scan = scansOf(state.weights).filter((s) => s.body.ffm && dayNumber(today()) - dayNumber(s.date) <= SCAN_VALID_DAYS).at(-1);
+  return { ...state.profile, weight: latestWeight()?.kg, ffm: scan?.body.ffm };
+}
+
+/** Меняет вес за день, сохраняя показатели скана за тот же день. */
+export const saveWeight = (date, kg) => save('weights', { source: 'manual', ...state.weights.find((w) => w.date === date), id: date, date, kg });
 
 export const activeProgram = () => state.programs.reduce((a, b) => (!a || b.createdAt > a.createdAt ? b : a), null);
 

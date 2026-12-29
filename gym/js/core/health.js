@@ -1,5 +1,6 @@
 import { round, uid } from './util.js';
 import { emptyResult } from './importers.js';
+import { cleanBody, completeBody } from './body.js';
 import { listZip, openZipEntry } from './zip.js';
 
 const ACTIVITY = {
@@ -27,6 +28,7 @@ export class HealthScanner {
     this.current = null;
     this.workouts = [];
     this.weights = new Map();
+    this.scans = new Map();
   }
 
   push(chunk) {
@@ -43,8 +45,15 @@ export class HealthScanner {
 
   tag(name, a) {
     if (name === 'Record') {
-      if (!a.includes('"HKQuantityTypeIdentifierBodyMass"')) return;
+      const kind = a.match(/"HKQuantityTypeIdentifier(BodyMass|BodyFatPercentage|LeanBodyMass)"/)?.[1];
+      if (!kind) return;
       const date = attr(a, 'startDate')?.slice(0, 10);
+      if (kind !== 'BodyMass') {
+        // Apple хранит долю жира как 0.182, а не 18.2.
+        const v = kind === 'BodyFatPercentage' ? { fatPct: Number(attr(a, 'value')) * 100 } : { ffm: Number(attr(a, 'value')) * (attr(a, 'unit') === 'lb' ? 0.45359237 : 1) };
+        if (date) this.scans.set(date, { ...this.scans.get(date), ...v });
+        return;
+      }
       const value = Number(attr(a, 'value')) * (attr(a, 'unit') === 'lb' ? 0.45359237 : 1);
       if (date && value > 0) this.weights.set(date, { id: date, date, kg: round(value, 1), source: 'health' });
     } else if (name === 'Workout') {
@@ -70,7 +79,10 @@ export class HealthScanner {
   }
 
   finish() {
-    return { ...emptyResult(), workouts: this.workouts, weights: [...this.weights.values()] };
+    return { ...emptyResult(), workouts: this.workouts, weights: [...this.weights.values()].map((w) => {
+      const body = completeBody(w.kg, cleanBody(this.scans.get(w.date)));
+      return Object.keys(body).length ? { ...w, body } : w;
+    }) };
   }
 }
 

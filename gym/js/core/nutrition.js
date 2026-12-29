@@ -32,7 +32,8 @@ export function nutritionTargets(profile) {
     factor = 1;
     notes.push('Возраст до 18 лет: дефицит калорий отключён.');
   }
-  const base = bmr(profile);
+  // Безжировая масса из скана точнее описывает обмен, чем вес и рост (формула Кэтча и Макардла).
+  const base = profile.ffm > 0 ? 370 + 21.6 * profile.ffm : bmr(profile);
   let kcal = base * ACTIVITY[activity].factor * factor;
   const manual = profile.kcalOverride > 0;
   if (manual) kcal = profile.kcalOverride;
@@ -48,7 +49,7 @@ export function nutritionTargets(profile) {
   const protein = Math.round(refWeight * (goal === 'cut' ? 1.8 : 1.6));
   const fat = Math.round((kcal * 0.3) / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
-  return { kcal, protein, fat, carbs, bmr: Math.round(base), notes, manual };
+  return { kcal, protein, fat, carbs, bmr: Math.round(base), notes, manual, fromScan: profile.ffm > 0 };
 }
 
 const MACROS = ['kcal', 'protein', 'fat', 'carbs'];

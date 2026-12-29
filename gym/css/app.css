@@ -180,8 +180,15 @@ figcaption span { color: var(--muted); font-weight: 400; }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .dialog > div:last-child { display: grid; gap: 12px; }
 .dialog .card { margin: 0 0 12px; }
+.dialog .inline { align-items: start; }
 .grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .grid5 input { padding-inline: 6px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+h3 { font-size: 16px; margin: 0; }
+.scan-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.scan-table th { text-align: left; font-weight: 500; }
+.scan-table th, .scan-table td { border-bottom: 1px solid var(--line); padding: 6px 0; vertical-align: top; }
+.scan-table .num { text-align: right; padding-left: 12px; white-space: nowrap; }
 .name-row { display: flex; gap: 8px; align-items: end; }
 .name-row .field { flex: 1; }
 .total { font-weight: 600; }
