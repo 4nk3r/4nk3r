@@ -32,7 +32,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Hülle um die Webanwendung in assets/www. Alles kommt aus dem Paket, es gibt keine Netzverbindung. */
+/** Hülle um die Webanwendung in assets/www. Alles kommt aus dem Paket, ins Netz geht nur der Spielstand (js/wolke.js, api.github.com). */
 public class MainActivity extends Activity {
   /** Reservierter Name (wie bei androidx.webkit): sicherer Ursprung für Module, localStorage und Zwischenablage */
   static final String HOST = "appassets.androidplatform.net", START = "https://" + HOST + "/index.html";

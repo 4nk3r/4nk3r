@@ -3,7 +3,9 @@
   const K = (G.KFZ = G.KFZ || {});
   const store = {
     get(k, d) { try { const v = localStorage.getItem('kfz.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem('kfz.' + k, JSON.stringify(v)); } catch { /* Speicher gesperrt: nur Sitzung */ } },
+    set(k, v) { if (store.fest) return; const n = String(JSON.stringify(v)); try { if (localStorage.getItem('kfz.' + k) === n) return; localStorage.setItem('kfz.' + k, n); } catch { /* Speicher gesperrt: nur Sitzung */ } store.neu?.(k); },
+    /** fest: Nach dem Einspielen eines Standes darf bis zum Neuladen nichts mehr schreiben. neu(k): meldet Änderungen an js/wolke.js */
+    fest: false, neu: null,
   };
   K.store = store;
   K.V = K.VEHICLES.astra; // aktuelles Fahrzeug, von der Ablaufsteuerung gesetzt

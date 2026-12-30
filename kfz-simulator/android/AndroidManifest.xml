@@ -3,7 +3,8 @@
   <uses-feature android:glEsVersion="0x00030000" android:required="false"/>
   <uses-feature android:name="android.hardware.gamepad" android:required="false"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
-  <!-- Bewusst ohne INTERNET: die Anwendung liegt vollständig in assets/www -->
+  <!-- Nur für den Spielstand auf GitHub (js/wolke.js). Die Anwendung selbst liegt vollständig in assets/www -->
+  <uses-permission android:name="android.permission.INTERNET"/>
   <application android:label="Kfz-Diagnose" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:hardwareAccelerated="true" android:allowBackup="true" android:appCategory="game">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" android:windowSoftInputMode="adjustResize"
       android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|fontScale|touchscreen">

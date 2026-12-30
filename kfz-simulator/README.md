@@ -192,9 +192,15 @@ Laden und Bildrate: `js/lade.js` ist der Ladebildschirm. `page()` in `js/stadt_f
 
 `js/getriebe.js` ist das Schaltgetriebe der Stadt: Schwungmasse, Reibkupplung mit Schleifpunkt, Leerlaufregler, Begrenzer, Abwürgen, Sperren gegen Überdrehen. In der Stadt gibt es Automatik oder Schaltung mit Kupplungspedal. Das Getriebe gehört zum Fahrzeug: gewählt wird es beim Umsteigen im Stand (Karte, Abschnitt Fahrzeug), nicht während der Fahrt. Übersetzungen kommen aus `Car.gears`.
 
+## Konto und Spielstand in der Wolke
+
+`js/wolke.js` sichert den Fortschritt als `kfz-simulator.json` in einem privaten GitHub-Lager des Spielers (Vorgabe `kfz-spielstand`). Angemeldet wird im Hauptmenü unter „Konto“ mit einem feinkörnigen Schlüssel (`github_pat_…`, Contents: Read and write, nur dieses Lager). Andere Schlüsselarten und öffentliche Lager lehnt das Spiel ab. Ohne Konto bleibt alles auf dem Gerät.
+
+`KEYS` legt fest, was zum Fortschritt zählt; Grafik, Ton, Steuerung und Sprache bleiben beim Gerät. `K.store.set` meldet Änderungen, gesichert wird höchstens alle zwei Minuten und beim Verlassen. `C.sha` merkt sich die Fassung, auf der ein Gerät aufbaut: Liegt im Lager eine andere, wird sie ohne eigene Änderungen übernommen, sonst wählt der Spieler. Der ersetzte Stand bleibt als Kopie auf dem Gerät (`wolke.alt`) oder im Verlauf des Lagers. Eigene Kopfzeilen wie `X-GitHub-Api-Version` erlaubt GitHub im Browser nicht. `test/wolke.test.js` spielt zwei Geräte gegen ein nachgebautes GitHub durch.
+
 ## Android
 
-`android/` verpackt die Anwendung in eine APK (eine Java-Klasse mit WebView, kein Gradle). Alle Dateien samt Schrift Barlow (OFL) liegen im Paket, die App hat keine Internetberechtigung. Bauen: `android/build.sh <SDK> <Schlüsselspeicher> <Ziel.apk>`, nötig sind `build-tools 35.0.0`, `platforms/android-35` und ein JDK. Der Schlüsselspeicher wird bei Bedarf erzeugt und gehört nicht ins Repository; mit einem anderen Schlüssel lässt sich eine installierte App nicht aktualisieren.
+`android/` verpackt die Anwendung in eine APK (eine Java-Klasse mit WebView, kein Gradle). Alle Dateien samt Schrift Barlow (OFL) liegen im Paket; die Internetberechtigung dient nur dem Spielstand in der Wolke. Bauen: `android/build.sh <SDK> <Schlüsselspeicher> <Ziel.apk>`, nötig sind `build-tools 35.0.0`, `platforms/android-35` und ein JDK. Der Schlüsselspeicher wird bei Bedarf erzeugt und gehört nicht ins Repository; mit einem anderen Schlüssel lässt sich eine installierte App nicht aktualisieren.
 
 Audi A4 Avant (B5), BMW 320Ci (E46), Mercedes 230 CE und 300 CE (C 124) und Škoda Felicia sind Modelle anderer Urheber und ersetzen die eigenen Aufbauten. `render/umbau.py` ergänzt, was den Vorlagen fehlt: Türfugen und Griffe (`fugen`), geschlossene Öffnungen (`deckel`), rundere Flächen (`glaetten`) und Kennzeichen (`schilder`).
 
