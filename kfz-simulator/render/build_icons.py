@@ -20,6 +20,7 @@ OWN = {
  'gaspedal': '<path d="M8 2.500h8a1.500 1.500 0 0 1 1.500 1.700l-1.700 14.500a2 2 0 0 1-2 1.800h-3.600a2 2 0 0 1-2-1.800L6.500 4.200A1.500 1.500 0 0 1 8 2.500"/><path d="M9.300 6.500h5.400M9.600 10h4.800M10 13.500h4" stroke="var(--ib,#0d1a2b)" stroke-width="1.500" stroke-linecap="round"/>',
  'brempedal': '<path d="M4.500 6h15A1.500 1.500 0 0 1 21 7.500v8a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 15.500v-8A1.500 1.500 0 0 1 4.500 6"/><path d="M7 9v5M10.300 9v5M13.700 9v5M17 9v5" stroke="var(--ib,#0d1a2b)" stroke-width="1.500" stroke-linecap="round"/>',
  'ru': '<clipPath id="fr"><circle cx="12" cy="12" r="10"/></clipPath><g clip-path="url(#fr)"><path fill="#fff" d="M2 2h20v7H2z"/><path fill="#1c57a7" d="M2 8.700h20v6.700H2z"/><path fill="#d52b1e" d="M2 15.300h20V22H2z"/></g>',
+ 'en': '<clipPath id="fe"><circle cx="12" cy="12" r="10"/></clipPath><g clip-path="url(#fe)"><path fill="#012169" d="M2 2h20v20H2z"/><path stroke="#fff" stroke-width="3.600" d="M2 2l20 20M22 2L2 22"/><path stroke="#c8102e" stroke-width="1.400" d="M2 2l20 20M22 2L2 22"/><path stroke="#fff" stroke-width="6" d="M12 2v20M2 12h20"/><path stroke="#c8102e" stroke-width="3.400" d="M12 2v20M2 12h20"/></g>',
  'de': '<clipPath id="fd"><circle cx="12" cy="12" r="10"/></clipPath><g clip-path="url(#fd)"><path fill="#16181a" d="M2 2h20v7H2z"/><path fill="#d00" d="M2 8.700h20v6.700H2z"/><path fill="#ffce00" d="M2 15.300h20V22H2z"/></g>',
 }
 I, miss = {}, []

@@ -1,24 +1,24 @@
 /* 3D-Stadt „Mainbrück“: Plan, Straßennetz, Ampeln und Verkehr ohne Grafik (auch in node lauffähig).
    Meter; x nach Osten, z nach Süden. Rechtsverkehr. Alle Straßen verlaufen auf einem Raster, Ecken und Kreisel sind ausgerundet. */
 (function (G) {
-  const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru });
+  const K = (G.KFZ = G.KFZ || {}), t = (de, ru, en) => ({ de, ru, en });
   K.Stadt = { mod: null, hol: null }; // Darstellung wird erst mit #stadt geladen
   /** Namen der Orte, auch ohne gebauten Plan lesbar */
   const ORTE = (K.ORTE = {
-    rathaus: t('Rathaus', 'Ратуша'),
-    kammer: t('Handwerkskammer', 'Ремесленная палата'),
-    werk: t('Eigene Werkstatt', 'Своя мастерская'),
-    teile: t('Teilehandel', 'Магазин запчастей'),
-    handel: t('Fahrzeughandel', 'Авторынок'),
-    pruef: t('Prüfstelle HU/AU', 'Техосмотр'),
-    amt: t('Zulassungsstelle', 'Учёт машин'),
-    schule: t('Berufsschule', 'Училище автомехаников'),
-    tank: t('Tankstelle', 'Заправка'),
-    autohof: t('Autohof mit Tankstelle', 'Автострада, стоянка с заправкой'),
-    platz2: t('Gebrauchtwagen am Ostring', 'Подержанные машины am Ostring'),
-    platz3: t('Export-Kfz Osthafen', 'Торговец Export-Kfz Osthafen'),
-    nfz: t('Nfz-Halle mit Grube', 'Грузовики на яме'),
-    sped: t('Spedition Osthafen', 'Перевозчик Osthafen') });
+    rathaus: t('Rathaus', 'Ратуша', 'Town hall'),
+    kammer: t('Handwerkskammer', 'Ремесленная палата', 'Chamber of Crafts'),
+    werk: t('Eigene Werkstatt', 'Своя мастерская', 'My workshop'),
+    teile: t('Teilehandel', 'Магазин запчастей', 'Parts shop'),
+    handel: t('Fahrzeughandel', 'Авторынок', 'Car dealer'),
+    pruef: t('Prüfstelle HU/AU', 'Техосмотр', 'Inspection centre (HU/AU)'),
+    amt: t('Zulassungsstelle', 'Учёт машин', 'Registration office'),
+    schule: t('Berufsschule', 'Училище автомехаников', 'Trade school'),
+    tank: t('Tankstelle', 'Заправка', 'Petrol station'),
+    autohof: t('Autohof mit Tankstelle', 'Автострада, стоянка с заправкой', 'Truck stop with fuel'),
+    platz2: t('Gebrauchtwagen am Ostring', 'Подержанные машины am Ostring', 'Used cars on Ostring'),
+    platz3: t('Export-Kfz Osthafen', 'Торговец Export-Kfz Osthafen', 'Export cars, Osthafen'),
+    nfz: t('Nfz-Halle mit Grube', 'Грузовики на яме', 'Truck hall with pit'),
+    sped: t('Spedition Osthafen', 'Перевозчик Osthafen', 'Haulage yard, Osthafen') });
   const klemm = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
   /* Heiße Schleifen stehen außerhalb von baue(): kleine Funktionen übersetzt die Maschine in schnellen Code, die große nicht */
   /** Bereiche, in denen sich zwei je Meter abgetastete Wege näher als 2,5 m kommen: [von, bis, von, bis] oder null */

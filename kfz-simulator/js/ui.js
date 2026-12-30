@@ -8,10 +8,12 @@
   K.store = store;
   K.V = K.VEHICLES.astra; // aktuelles Fahrzeug, von der Ablaufsteuerung gesetzt
   K.lang = store.get('lang', 'ru');
-  K.T = (x) => (typeof x === 'function' ? K.T(x(K.V)) : x == null ? '' : typeof x === 'object' ? x[K.lang] ?? x.ru ?? x.de : String(x));
-  K.L = (de, ru) => (K.lang === 'de' ? de : ru);
-  Object.defineProperty(K, 'ORT', { get: () => (K.lang === 'de' ? 'de-DE' : 'ru-RU') });
-  K.fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d).replace(/^-(?=[0.]*$)/, '').replace('-', '−').replace('.', ',') : '–');
+  K.T = (x) => (typeof x === 'function' ? K.T(x(K.V)) : x == null ? '' : typeof x === 'object' ? x[K.lang] ?? (K.lang === 'en' ? x.de : x.ru) ?? x.de : String(x));
+  K.L = (de, ru, en) => (K.lang === 'de' ? de : K.lang === 'en' ? en ?? de : ru);
+  Object.defineProperty(K, 'ORT', { get: () => ({ de: 'de-DE', en: 'en-GB' }[K.lang] || 'ru-RU') });
+  K.fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d).replace(/^-(?=[0.]*$)/, '').replace('-', '−').replace('.', K.lang === 'en' ? '.' : ',') : '–');
+  /** Räder kurz: vorn links, vorn rechts, hinten links, hinten rechts */
+  K.R4K = () => ({ ru: ['ПЛ', 'ПП', 'ЗЛ', 'ЗП'], en: ['FL', 'FR', 'RL', 'RR'] })[K.lang] || ['VL', 'VR', 'HL', 'HR'];
   K.$ = (s, r = document) => r.querySelector(s);
   K.$$ = (s, r = document) => [...r.querySelectorAll(s)];
 

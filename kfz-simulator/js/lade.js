@@ -1,19 +1,19 @@
 /* Ladebildschirm für Stadt, Arbeitsplatz und Grube: Balken, Schritt, ein Hinweis aus Straßenverkehr oder Werkstatt */
 (function (G) {
-  const K = (G.KFZ = G.KFZ || {}), L = (d, r) => (K.lang === 'de' ? d : r);
+  const K = (G.KFZ = G.KFZ || {}), L = (d, r, e) => (K.lang === 'de' ? d : K.lang === 'en' ? e : r);
   const TIPP = () => [
-    L('Ohne Schilder und Ampel gilt rechts vor links (§ 8 StVO).', 'Перекрёсток без знаков и светофора? Пропускаете того, кто справа (§ 8 StVO).'),
-    L('Kreisverkehr: beim Einfahren nicht blinken, beim Ausfahren schon.', 'Въезжаете на круг: поворотник не нужен. Съезжаете: обязателен.'),
-    L('Außerorts gilt als Faustregel: halber Tacho in Metern Abstand.', 'Дистанция за городом: половина спидометра, только в метрах.'),
-    L('Reifen brauchen mindestens 1,6 mm Profil (§ 36 StVZO).', 'Меньше 1,6 мм протектора, и ездить уже нельзя (§ 36 StVZO).'),
-    L('Nach dem Radwechsel die Schrauben nach etwa 50 km nachziehen.', 'Меняли колёса? Через полсотни километров протяните болты ещё раз.'),
-    L('Das Öl wird langsamer warm als das Kühlmittel. Erst dann Vollgas.', 'Стрелка температуры уже на месте, а масло ещё холодное. Не спешите крутить мотор.'),
-    L('Kühlerdeckel nie bei heißem Motor öffnen: Verbrühungsgefahr.', 'Мотор горячий? Крышку радиатора не трогайте: ошпарит кипятком.'),
-    L('Beim Gebrauchtwagenkauf zuerst die Hand auf den Motor: Ist er schon warm, wurde der Kaltstart versteckt.', 'Смотрите машину у продавца? Сначала потрогайте мотор. Тёплый значит, что вам не покажут, как он заводится с холода.'),
-    L('Bordstein quer mit 45 km/h: Reifen und Felge sind danach hin.', 'Поребрик на 45 км/ч в лоб: минус шина и минус диск.'),
-    L('Am Zebrastreifen haben Fußgänger Vorrang (§ 26 StVO).', 'У зебры пропускаете пешехода (§ 26 StVO).'),
-    L('Der Fehlercode sagt, wo man suchen soll, nicht was kaputt ist.', 'Код ошибки показывает, где копать. Что именно сломалось, решаете вы.'),
-    L('Bremsen für Kunden nur mit Eintragung in die Handwerksrolle.', 'Чужие тормоза чинит только тот, кто записан в ремесленный реестр.')];
+    L('Ohne Schilder und Ampel gilt rechts vor links (§ 8 StVO).', 'Перекрёсток без знаков и светофора? Пропускаете того, кто справа (§ 8 StVO).', 'No signs, no lights? Whoever comes from the right goes first (§ 8 StVO).'),
+    L('Kreisverkehr: beim Einfahren nicht blinken, beim Ausfahren schon.', 'Въезжаете на круг: поворотник не нужен. Съезжаете: обязателен.', 'Roundabouts in Germany: don’t signal going in, do signal coming out.'),
+    L('Außerorts gilt als Faustregel: halber Tacho in Metern Abstand.', 'Дистанция за городом: половина спидометра, только в метрах.', 'Out of town, keep half your speed in metres. 100 km/h means 50 metres.'),
+    L('Reifen brauchen mindestens 1,6 mm Profil (§ 36 StVZO).', 'Меньше 1,6 мм протектора, и ездить уже нельзя (§ 36 StVZO).', 'Tyres need at least 1.6 mm of tread (§ 36 StVZO).'),
+    L('Nach dem Radwechsel die Schrauben nach etwa 50 km nachziehen.', 'Меняли колёса? Через полсотни километров протяните болты ещё раз.', 'Changed a wheel? Check the bolts again after about 50 km.'),
+    L('Das Öl wird langsamer warm als das Kühlmittel. Erst dann Vollgas.', 'Стрелка температуры уже на месте, а масло ещё холодное. Не спешите крутить мотор.', 'Oil warms up slower than coolant. Wait for it before you floor it.'),
+    L('Kühlerdeckel nie bei heißem Motor öffnen: Verbrühungsgefahr.', 'Мотор горячий? Крышку радиатора не трогайте: ошпарит кипятком.', 'Never open the radiator cap on a hot engine. It will burn you.'),
+    L('Beim Gebrauchtwagenkauf zuerst die Hand auf den Motor: Ist er schon warm, wurde der Kaltstart versteckt.', 'Смотрите машину у продавца? Сначала потрогайте мотор. Тёплый значит, что вам не покажут, как он заводится с холода.', 'Buying used? Put your hand on the engine first. If it’s warm, someone is hiding a cold start.'),
+    L('Bordstein quer mit 45 km/h: Reifen und Felge sind danach hin.', 'Поребрик на 45 км/ч в лоб: минус шина и минус диск.', 'Hit a kerb at 45 km/h and you can bin both tyre and rim.'),
+    L('Am Zebrastreifen haben Fußgänger Vorrang (§ 26 StVO).', 'У зебры пропускаете пешехода (§ 26 StVO).', 'At a zebra crossing, people on foot go first (§ 26 StVO).'),
+    L('Der Fehlercode sagt, wo man suchen soll, nicht was kaputt ist.', 'Код ошибки показывает, где копать. Что именно сломалось, решаете вы.', 'A fault code tells you where to look, not what is broken.'),
+    L('Bremsen für Kunden nur mit Eintragung in die Handwerksrolle.', 'Чужие тормоза чинит только тот, кто записан в ремесленный реестр.', 'Customer brakes are only for workshops on the crafts register.')];
   let e = null, letzt = -1, t0 = 0;
   /* Alle Module je 3D-Seite. Sonst fände der Browser sie erst nacheinander über die import-Zeilen (Prüfung in test/start.test.js) */
   const TEILE = {

@@ -1,18 +1,18 @@
 /* Fahrzeugansichten: gerenderte Bilder mit Trefferflächen (img/, hotspots.js) */
 (function (G) {
-  const K = (G.KFZ = G.KFZ || {}), { T, L } = K, t = (de, ru) => ({ de, ru });
-  const cyl = (k) => t('Zyl. ' + k, 'Цил. ' + k);
+  const K = (G.KFZ = G.KFZ || {}), { T, L } = K, t = (de, ru, en) => ({ de, ru, en });
+  const cyl = (k) => t('Zyl. ' + k, 'Цил. ' + k, 'Cyl. ' + k);
   /* kurze Bildbeschriftung */
   const S = {
-    battery: t('Batterie', 'АКБ'), engStrap: t('Masseband', 'Массовый шлейф'), starter: t('Starter', 'Стартер'), generator: (v) => v.mhev ? t('48-V-RSG', 'РСГ 48 В') : t('Generator', 'Генератор'), genCable: t('B+-Leitung', 'Провод B+'), CKP: t('KW-Sensor', 'Датчик КВ'), CMP: t('NW-Sensor', 'Датчик РВ'), CTS: t('Temperatursensor', 'Датчик ОЖ'), MAF: t('Luftmassenmesser', 'ДМРВ'), MAP: t('Drucksensor', 'Датчик давления'), O2A: t('Lambdasonde', 'Лямбда-зонд'), O2B: t('Sonde nach Kat', 'Зонд после кат.'),
-    intakeGasket: (v) => ({ golf3: t('Zwischenflansch', 'Проставка'), e46: t('Ansaugtrakt / KGE', 'Впуск / КВКГ') }[v.basis || v.id] || t('Ansaugkrümmer', 'Впускной коллектор')), boostHose: t('Ladeluftschlauch', 'Патрубок наддува'), wastegate: t('Turbolader', 'Турбина'), thermostat: t('Thermostat', 'Термостат'), head: t('Zylinderkopf', 'ГБЦ'), pistons: t('Motorblock', 'Блок и поршни'), gpLight: t('Massepunkt', 'Масса'), plugLight: t('Scheinwerferstecker', 'Разъём фары'), LPR: (v) => t(K.lampe(v) + ' rechts', K.lampe(v) + ' правая'), LPL: (v) => t(K.lampe(v) + ' links', K.lampe(v) + ' левая'),
-    carb: t('Vergaser', 'Карбюратор'), dist: t('Zündverteiler', 'Трамблёр'), DIST: t('Hallgeberstecker', 'Разъём Холла'), COIL: t('Zündspule', 'Катушка'), wires: t('Zündkabel', 'Высоков. провода'), ovpRelay: t('Relais K1', 'Реле K1'), HPP: t('Hochdruckpumpe', 'ТНВД'), intake: t('Einlasskanäle', 'Впускные каналы'), GL: t('Glühkerzen', 'Свечи накала'), EGR: t('AGR-Ventil', 'Клапан EGR'), fluid: t('Bremsflüssigkeit', 'Торм. жидкость'),
-    cat: t('Katalysator', 'Катализатор'), exhaust: t('Abgasanlage', 'Выпуск'), filter: t('Kraftstofffilter', 'Топл. фильтр'), FP: t('Kraftstoffpumpe', 'Топл. насос'), DPF: t('Partikelfilter', 'Сажевый фильтр'), HX: t('Allradkupplung', 'Муфта 4x4'), hardy: t('Gelenkwelle', 'Кардан'), cv: t('Antriebswelle', 'Приводной вал'), WHL: t('Drehzahlsensor HL', 'Датчик ABS ЗЛ'), bearing: t('Radlager HL', 'Подшипник ЗЛ'), caliper: t('Bremse HR', 'Тормоз ЗП'), padsFront: t('Bremsen VA', 'Тормоза ПО'),
-    radio: t('Radio', 'Магнитола'), glovebox: t('Handschuhfach', 'Перчаточный ящик'), doorEcu: t('Türsteuergerät', 'Блок двери'), relay: t('Relais K17', 'Реле K17'), can: t('CAN-Leitungen', 'Провода CAN'), 'page:fuses': t('Sicherungen', 'Предохранители'), 'page:can': t('Diagnosebuchse', 'Разъём OBD'),
+    battery: t('Batterie', 'АКБ', 'Battery'), engStrap: t('Masseband', 'Массовый шлейф', 'Earth strap'), starter: t('Starter', 'Стартер', 'Starter'), generator: (v) => v.mhev ? t('48-V-RSG', 'РСГ 48 В', '48 V starter-generator') : t('Generator', 'Генератор', 'Alternator'), genCable: t('B+-Leitung', 'Провод B+', 'B+ cable'), CKP: t('KW-Sensor', 'Датчик КВ', 'Crank sensor'), CMP: t('NW-Sensor', 'Датчик РВ', 'Cam sensor'), CTS: t('Temperatursensor', 'Датчик ОЖ', 'Temperature sensor'), MAF: t('Luftmassenmesser', 'ДМРВ', 'Air flow meter'), MAP: t('Drucksensor', 'Датчик давления', 'Pressure sensor'), O2A: t('Lambdasonde', 'Лямбда-зонд', 'Lambda sensor'), O2B: t('Sonde nach Kat', 'Зонд после кат.', 'Sensor after cat'),
+    intakeGasket: (v) => ({ golf3: t('Zwischenflansch', 'Проставка', 'Intake spacer'), e46: t('Ansaugtrakt / KGE', 'Впуск / КВКГ', 'Intake / breather') }[v.basis || v.id] || t('Ansaugkrümmer', 'Впускной коллектор', 'Intake manifold')), boostHose: t('Ladeluftschlauch', 'Патрубок наддува', 'Boost hose'), wastegate: t('Turbolader', 'Турбина', 'Turbo'), thermostat: t('Thermostat', 'Термостат', 'Thermostat'), head: t('Zylinderkopf', 'ГБЦ', 'Cylinder head'), pistons: t('Motorblock', 'Блок и поршни', 'Engine block'), gpLight: t('Massepunkt', 'Масса', 'Earth point'), plugLight: t('Scheinwerferstecker', 'Разъём фары', 'Headlight plug'), LPR: (v) => t(K.lampe(v) + ' rechts', K.lampe(v) + ' правая', K.lampe(v) + ' right'), LPL: (v) => t(K.lampe(v) + ' links', K.lampe(v) + ' левая', K.lampe(v) + ' left'),
+    carb: t('Vergaser', 'Карбюратор', 'Carburettor'), dist: t('Zündverteiler', 'Трамблёр', 'Distributor'), DIST: t('Hallgeberstecker', 'Разъём Холла', 'Hall sensor plug'), COIL: t('Zündspule', 'Катушка', 'Ignition coil'), wires: t('Zündkabel', 'Высоков. провода', 'HT leads'), ovpRelay: t('Relais K1', 'Реле K1', 'Relay K1'), HPP: t('Hochdruckpumpe', 'ТНВД', 'High-pressure pump'), intake: t('Einlasskanäle', 'Впускные каналы', 'Intake ports'), GL: t('Glühkerzen', 'Свечи накала', 'Glow plugs'), EGR: t('AGR-Ventil', 'Клапан EGR', 'EGR valve'), fluid: t('Bremsflüssigkeit', 'Торм. жидкость', 'Brake fluid'),
+    cat: t('Katalysator', 'Катализатор', 'Catalytic converter'), exhaust: t('Abgasanlage', 'Выпуск', 'Exhaust'), filter: t('Kraftstofffilter', 'Топл. фильтр', 'Fuel filter'), FP: t('Kraftstoffpumpe', 'Топл. насос', 'Fuel pump'), DPF: t('Partikelfilter', 'Сажевый фильтр', 'Particulate filter'), HX: t('Allradkupplung', 'Муфта 4x4', '4WD coupling'), hardy: t('Gelenkwelle', 'Кардан', 'Prop shaft'), cv: t('Antriebswelle', 'Приводной вал', 'Drive shaft'), WHL: t('Drehzahlsensor HL', 'Датчик ABS ЗЛ', 'Speed sensor RL'), bearing: t('Radlager HL', 'Подшипник ЗЛ', 'Wheel bearing RL'), caliper: t('Bremse HR', 'Тормоз ЗП', 'Brake RR'), padsFront: t('Bremsen VA', 'Тормоза ПО', 'Front brakes'),
+    radio: t('Radio', 'Магнитола', 'Radio'), glovebox: t('Handschuhfach', 'Перчаточный ящик', 'Glovebox'), doorEcu: t('Türsteuergerät', 'Блок двери', 'Door module'), relay: t('Relais K17', 'Реле K17', 'Relay K17'), can: t('CAN-Leitungen', 'Провода CAN', 'CAN wires'), 'page:fuses': t('Sicherungen', 'Предохранители', 'Fuses'), 'page:can': t('Diagnosebuchse', 'Разъём OBD', 'OBD socket'),
   };
-  for (let k = 1; k <= 6; k++) { S['C' + k] = t('Spule ' + k, 'Катушка ' + k); S['INJ' + k] = (v) => v.inj === 'mono' ? t('Einspritzventil', 'Форсунка') : t('Ventil ' + k, 'Форсунка ' + k); }
+  for (let k = 1; k <= 6; k++) { S['C' + k] = t('Spule ' + k, 'Катушка ' + k, 'Coil ' + k); S['INJ' + k] = (v) => v.inj === 'mono' ? t('Einspritzventil', 'Форсунка', 'Injector') : t('Ventil ' + k, 'Форсунка ' + k, 'Valve ' + k); }
   void cyl;
-  K.SCENES = { m: { n: t('Motorraum', 'Моторный отсек') }, i: { n: t('Innenraum', 'Салон') }, u: { n: t('Unterboden und Räder', 'Днище и колёса') } };
+  K.SCENES = { m: { n: t('Motorraum', 'Моторный отсек', 'Engine bay') }, i: { n: t('Innenraum', 'Салон', 'Cabin') }, u: { n: t('Unterboden und Räder', 'Днище и колёса', 'Underbody and wheels') } };
   const file = (z, v) => (z === 'i' ? 'i_' + +v.era : `${z}_${v.bild?.[z] || v.id}`);
   const okPart = (id, v) => { if (id.startsWith('page:')) { const p = K.PAGES[id.slice(5)]; return !p.ok || p.ok(v); } const c = K.COMPONENTS[id]; return c && (!c.ok || c.ok(v)); };
 
@@ -31,7 +31,7 @@
   const carPhoto = (id, cls) => { const p = K.PHOTO['x_' + id]; return `<span class="cph ${cls}"><img src="img/${p.f}" alt="${id === 'ev' ? 'VW e-Golf' : K.VEHICLES[id].n}" width="${p.w}" height="${p.h}" ${cls ? '' : 'loading="lazy"'}>${cls === 'big' || cls === 'dlg' ? `<small>${p.cap ? T(p.cap) + '. ' : ''}${K.credit(p)}</small>` : ''}</span>`; };
   K.photoFor = (z, v = K.V) => K.PHOTO && K.PHOTO[`${z}_${v.id}`];
   const name = (id) => T(S[id] || K.COMPONENTS[id].n), attr = (id) => (id.startsWith('page:') ? `data-page="${id.slice(5)}"` : `data-comp="${id}"`);
-  K.credit = (p) => `<a href="${p.url}" target="_blank" rel="noopener">${L('Foto', 'Фото')}: ${p.by}, ${p.lic}</a>`;
+  K.credit = (p) => `<a href="${p.url}" target="_blank" rel="noopener">${L('Foto', 'Фото', 'Photo')}: ${p.by}, ${p.lic}</a>`;
   K.fig = (k) => { const p = K.PHOTO && K.PHOTO[k]; return p ? `<figure class="fig"><img src="img/${p.f}" alt="${p.t}" width="${p.w}" height="${p.h}" loading="lazy"><figcaption>${p.cap ? T(p.cap) + '. ' : ''}${K.credit(p)}</figcaption></figure>` : ''; };
   K.drawPhoto = (z) => {
     const v = K.V, p = K.photoFor(z), sp = p.s.filter(([id]) => okPart(id, v)), seen = new Set(sp.map((q) => q[0]));
@@ -43,7 +43,7 @@
   };
   /** KI-Bild anstelle des Renderbildes, sobald es eingebunden ist. Gleicher Ausschnitt, daher gelten dieselben Trefferflächen. */
   K.genOf = (f) => (K.GEN && K.GEN[f] ? 'g_' + f : f);
-  K.genNote = () => L('Bild mit KI erzeugt (Gemini)', 'Нарисовано ИИ (Gemini)');
+  K.genNote = () => L('Bild mit KI erzeugt (Gemini)', 'Нарисовано ИИ (Gemini)', 'Picture made with AI (Gemini)');
   K.isGen = (z) => !!(K.GEN && K.GEN[file(z, K.V)]);
   K.findImg = (id) => (K.GEN && K.GEN['d_' + id] ? `<figure class="fig"><img src="img/g_d_${id}.webp" alt="" width="${K.GEN['d_' + id][0]}" height="${K.GEN['d_' + id][1]}"><figcaption>${K.genNote()}</figcaption></figure>` : '');
   K.drawScene = (z) => {

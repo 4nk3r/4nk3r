@@ -11,6 +11,12 @@
    "Und hier im Massepunkt versteckt sich ein Widerstand. Eineinhalb Ohm. Trotzdem zeigt das Voltmeter null! Es fließt ja noch kein Strom.",
    "Jetzt schließen wir den Schalter. Siehst du? Der Strom fließt, und am schlechten Kontakt gehen sofort über vier Volt verloren. Genau die fehlen der Lampe.",
    "Kontakt sauber gemacht, und schon ist der Verlust weg, die Lampe leuchtet richtig hell. Merk dir: Spannungsfall misst man nur unter Last."
+  ],
+  "en": [
+   "A battery, a switch, a lamp, an earth. The simplest circuit there is. The switch is open, so nothing flows.",
+   "The earth point hides one and a half ohms of extra resistance. And the voltmeter across it? Reads zero. No current.",
+   "Now close the switch. Current flows, and more than four volts get stuck at the bad contact. The lamp goes without.",
+   "Clean the contact and the drop is gone, the lamp shines. Remember: only measure voltage drop while current flows."
   ]
  },
  "sleep": {
@@ -25,6 +31,12 @@
    "Dann schläft ein Steuergerät nach dem anderen ein: Radio, Türen, Kombi, Gateway. Und der Strom sinkt, wie du siehst, in Stufen.",
    "Aber hier bleibt er hängen. Fast ein halbes Ampere! Normal wäre weniger als ein Zehntel davon. Da ist jemand wach geblieben.",
    "Wir messen den Spannungsfall an den Sicherungen. An der zweiten liegt über ein Millivolt, an den anderen fast nichts. Also hängt der Übeltäter an der zweiten."
+  ],
+  "en": [
+   "The car is locked, but it isn’t asleep yet. For a while it can still draw several amps. That’s normal.",
+   "Radio, doors, dashboard, gateway: one after the other they sign off, and the current goes down like a staircase.",
+   "But here it stops at 0.42 amps. A healthy car would be below 0.05.",
+   "Fuse F2 shows 1.4 millivolts, the others next to nothing. So whatever is awake hangs on F2."
   ]
  },
  "can": {
@@ -39,6 +51,12 @@
    "Jetzt wird ein Bit gesendet. Die eine Leitung geht hoch, die andere runter. Und genau dieser Unterschied ist die Information.",
    "Angenommen, nebenan stört eine Zündspule. Das trifft beide Leitungen gleich, und im Unterschied ist davon nichts mehr zu sehen. Clever gelöst.",
    "Fehlt aber einer der beiden Abschlusswiderstände, wird das Signal reflektiert und schwingt nach. Das prüfst du ganz leicht: Statt sechzig Ohm misst du dann hundertzwanzig."
+  ],
+  "en": [
+   "At rest, both wires sit at two and a half volts.",
+   "To send a bit, CAN high goes up to three and a half volts and CAN low drops to one and a half.",
+   "Interference hits both wires alike. Take one from the other and it’s gone. That’s the whole trick.",
+   "If a terminating resistor is missing, the signal echoes. And you measure 120 ohms instead of 60 between the wires."
   ]
  },
  "otto": {
@@ -53,6 +71,12 @@
    "Zweiter Takt, Verdichten. Beide Ventile sind zu, das Gemisch kann nirgendwohin, und der Druck steigt.",
    "Kurz vor dem oberen Totpunkt kommt der Funke. Das Gemisch braucht einen Moment zum Durchbrennen, deshalb kommt der größte Druck erst kurz danach.",
    "Und dann Ausstoßen: Die Abgase müssen raus. Fehlt der Funke, der Kraftstoff oder die Verdichtung, dann gibt es diesen hohen Berg in der Kurve einfach nicht."
+  ],
+  "en": [
+   "Intake. The valve is open, the piston goes down and draws in the mixture.",
+   "Compression. Both valves are shut, and the pressure climbs.",
+   "Just before the top, the spark. The pressure peaks a moment after it, and that’s what pushes the piston down.",
+   "Exhaust. Take away spark, fuel or compression, and that big mountain of pressure never shows up."
   ]
  },
  "ckp": {
@@ -65,6 +89,11 @@
    "Hier siehst du das Impulsrad an der Kurbelwelle. Jeder Zahn, der am Sensor vorbeiläuft, verändert das Magnetfeld, und der Sensor liefert eine kleine Welle.",
    "Hier fehlen absichtlich zwei Zähne. Dadurch entsteht eine Lücke, und das Steuergerät weiß sofort, wo die Kurbelwelle gerade steht.",
    "Jetzt drehen wir schneller: Die Wellen kommen dichter und werden höher. Dreht der Anlasser müde, kann das Signal also zu schwach sein."
+  ],
+  "en": [
+   "Every tooth that passes the sensor disturbs its magnetic field, and each one leaves a wave behind.",
+   "Two teeth are missing. That gap tells the ECU exactly where the crankshaft is.",
+   "Turn it faster and the waves come quicker. And they get taller, both at once."
   ]
  },
  "trim": {
@@ -77,6 +106,11 @@
    "Der Motor läuft im Leerlauf. Der Luftmassenmesser zählt die Luft, das Steuergerät gibt den passenden Kraftstoff dazu. Alles stimmt, Korrektur null.",
    "Jetzt ist hinter dem Messer eine undichte Stelle. Luft kommt am Zähler vorbei, das Gemisch wird mager, und das Steuergerät muss immer mehr Kraftstoff nachlegen.",
    "Wir geben Gas. Der Motor braucht jetzt etwa zehnmal so viel Luft, aber das Leck ist gleich geblieben! Sein Anteil ist winzig, und die Korrektur geht fast weg. Genau daran erkennst du Falschluft."
+  ],
+  "en": [
+   "Idle. The air flow meter counts the air, the ECU adds the right fuel. Trim: zero.",
+   "Now a leak behind the meter. Air sneaks in that nobody counted. The mixture goes lean, and the trim shoots up.",
+   "Part load needs ten times as much air. The leak stays the same size, so now it hardly matters. Remember that pattern."
   ]
  },
  "boost": {
@@ -89,6 +123,11 @@
    "Die Abgase treiben die Turbine an. Auf derselben Welle sitzt der Verdichter, und der drückt Luft in den Motor.",
    "Der Druck ist erreicht, mehr brauchen wir nicht. Das Wastegate öffnet, und ein Teil der Abgase geht an der Turbine vorbei.",
    "Und wenn dieses Ventil offen hängen bleibt? Dann kommt die Turbine nie richtig auf Drehzahl, und der Wagen zieht einfach nicht."
+  ],
+  "en": [
+   "Exhaust gas spins the turbine. On the same shaft, the compressor pushes air into the engine.",
+   "Enough boost? The wastegate opens and lets some of the gas slip past the turbine.",
+   "Stuck open, it lets gas past all the time. The turbine never gets up to speed, and boost stays low."
   ]
  },
  "cool": {
@@ -101,6 +140,11 @@
    "Kaltstart. Das Thermostat ist zu, und das Kühlmittel läuft nur im kleinen Kreislauf durch den Motor. So wird er schneller warm.",
    "Bei etwa siebenundachtzig Grad öffnet das Thermostat und lässt das Kühlmittel zum Kühler. Am oberen Schlauch merkst du es sofort: Er wird plötzlich heiß.",
    "Und hier hängt das Thermostat offen. Der Motor wird einfach nicht richtig warm, die Heizung bleibt lau, und der Verbrauch steigt."
+  ],
+  "en": [
+   "Cold start. The thermostat is shut, and the coolant only goes round inside the engine, to warm it up fast.",
+   "At about 87 degrees it starts to open. Now the coolant can reach the radiator, and the top hose gets hot.",
+   "And if it’s stuck open? Then the curve never makes it past 75 degrees."
   ]
  },
  "brake": {
@@ -113,6 +157,11 @@
    "Wir treten aufs Pedal, und in den Leitungen steigt der Druck. Und zwar überall gleich, an jedem Rad.",
    "Der Prüfstand misst die Kraft an jedem einzelnen Rad. Alle vier zusammenzählen, durch die Gewichtskraft teilen, und du hast die Abbremsung.",
    "Hinten rechts ist der Sattel fest, das Rad bremst schwächer. Liegt der Unterschied zwischen links und rechts über fünfundzwanzig Prozent, gibt es keine Plakette."
+  ],
+  "en": [
+   "You press the pedal, pressure builds up in the lines, and it’s the same at every piston.",
+   "The tester measures the force at each wheel. Add them up, divide by the weight, and you have the braking ratio.",
+   "Here the rear right caliper sticks and falls behind. More than 25 per cent difference, and the car has failed."
   ]
  },
  "hv": {
@@ -129,6 +178,13 @@
    "Regel zwei: Gegen Wiedereinschalten sichern. Schlüssel und Wartungsstecker kommen unter Verschluss, damit niemand versehentlich einschaltet.",
    "Aber Vorsicht, noch ist es gefährlich! Der Kondensator hält seine Ladung. Wir warten so lange, wie der Hersteller es vorschreibt. Nicht kürzer.",
    "Regel drei: Spannungsfreiheit feststellen. Prüfgerät testen, messen, und das Prüfgerät noch einmal testen. Erst jetzt darfst du anfangen."
+  ],
+  "en": [
+   "This system is live, at 396 volts. First cordon off the area and put up the sign.",
+   "Rule one, switch it off. Ignition off, 12-volt battery off, pull the service plug. The contactors open.",
+   "Rule two, keep it off. Lock away the key and the service plug, so nobody can put them back.",
+   "The capacitor in the DC link is still charged. So you wait, as long as the maker tells you to.",
+   "Rule three. Test the tester, measure, test the tester again. Only now is the system proven dead."
   ]
  },
  "carb": {
@@ -143,6 +199,12 @@
    "Jetzt geben wir Gas. Die Klappe geht auf, die Luft wird an der engen Stelle schneller und zieht den Kraftstoff selbst aus der Hauptdüse. Ganz ohne Elektronik!",
    "Und das ist der Kaltstart. Die obere Klappe schließt, der Sog wird stärker, und das Gemisch wird richtig fett. Genau das braucht der kalte Motor.",
    "Ist er warm, muss sie aber wieder aufgehen! Bleibt sie hängen, bekommt der Motor viel zu viel Kraftstoff, und der Kohlenmonoxidwert schießt nach oben."
+  ],
+  "en": [
+   "Idle. The throttle is nearly shut, and fuel only comes from a tiny hole just below the plate.",
+   "Part load. The throttle opens, the air speeds up in the venturi, and the vacuum pulls fuel out of the main jet.",
+   "Cold start. The choke shuts at the top, the vacuum gets strong, and the mixture turns very rich.",
+   "Once it’s warm, the choke has to be open. If it stays shut, CO goes through the roof."
   ]
  },
  "di": {
@@ -157,6 +219,12 @@
    "Rechts geht es direkt in den Zylinder. Hier sind es bis zu dreihundertfünfzig bar, deshalb wird der Nebel sehr fein und der Zeitpunkt sehr genau.",
    "Das hat aber einen Haken: Das Ventil wird nicht mehr gewaschen. Öldampf brennt sich fest, und das Ventil verkokt.",
    "Und das ist der Strom am Einspritzventil. Erst ein kräftiger Stoß mit hoher Spannung, damit es sofort öffnet, und danach nur noch wenig Strom zum Halten."
+  ],
+  "en": [
+   "On the left, port injection. Three to five bar, straight onto the intake valve. That keeps the valve washed.",
+   "On the right, direct injection. Fifty to 350 bar, right into the cylinder, as a fine mist and at just the right moment.",
+   "But here the valve stays dry. Oil vapour bakes onto it, layer after layer.",
+   "Look at the current: 65 volts drive it up in no time. After that, a small holding current will do."
   ]
  },
  "charge": {
@@ -171,6 +239,12 @@
    "Die Dioden klappen die unteren Hälften nach oben. Zusammen ergibt das eine fast glatte Spannung von rund vierzehn Volt, mit kleiner Welligkeit.",
    "Jetzt ist eine Diode kaputt. Der Mittelwert ist fast normal, das Multimeter merkt nichts! Auf dem Oszilloskop siehst du die Lücke aber sofort.",
    "Und vergiss die Leitung nicht. Am Generator vierzehneinhalb Volt, an der Batterie nur dreizehn. Eineinhalb Volt sind unterwegs verloren gegangen."
+  ],
+  "en": [
+   "Three windings give you three AC voltages, each a little later than the one before.",
+   "Six diodes turn all of it in one direction. What’s left is nearly smooth, with just a small ripple on top.",
+   "One diode dead: on average the voltage still looks fine. But the ripple is up to about a volt.",
+   "And this is a bad B+ cable. Fourteen and a half volts at the alternator, only thirteen at the battery."
   ]
  },
  "comp": {
@@ -185,6 +259,12 @@
    "Wichtig ist weniger die Zahl selbst als der Unterschied. Drei Zylinder sind gleich, der vierte liegt weit zurück. Um den kümmern wir uns.",
    "Wir geben etwas Öl in den Zylinder und messen noch einmal. Der Druck ist gestiegen? Dann sind es die Kolbenringe. Keine Änderung? Dann suchen wir am Ventil oder an der Dichtung.",
    "Die genaue Stelle verrät uns die Druckluft. Wir blasen sie in den Zylinder und hören hin: Zischt es im Auspuff, ist es das Auslassventil. Zischt es am Öldeckel, sind es die Ringe."
+  ],
+  "en": [
+   "Throttle wide open, let it crank. With every stroke the pressure climbs, until it stops climbing.",
+   "What matters is how far the cylinders are apart. Here that’s more than seven bar.",
+   "Now a drop of oil. If the pressure goes up, it’s the rings. If it doesn’t, it’s a valve or the gasket.",
+   "Leak test, piston at the top, air in. Then just listen: the hissing tells you where it gets out."
   ]
  },
  "fuel": {
@@ -199,6 +279,12 @@
    "Immer der Reihe nach: Sicherung, Relais, Pumpenstecker, Masse. Und zügig messen, solange das Relais angezogen ist!",
    "Die Spannung kommt an der Pumpe an, aber es fließt kein Strom. Die Leitungen sind also in Ordnung, die Unterbrechung sitzt in der Pumpe.",
    "Und hier ist der Filter zu. Im Leerlauf ist der Druck bestens, aber sobald du Gas gibst, bricht er ein. Deshalb prüfst du immer unter Last."
+  ],
+  "en": [
+   "Ignition on. The relay clicks, the pump runs for about two seconds and builds up pressure.",
+   "Measure in order: fuse, relay, plug, earth. But only while the relay is pulled in.",
+   "Full voltage, no current? Then the break is inside the pump itself.",
+   "A clogged filter fools you. At idle the pressure is right, and under load it collapses."
   ]
  },
  "abs": {
@@ -213,6 +299,12 @@
    "Er antwortet mit Strom: sieben Milliampere oder vierzehn. Das Steuergerät sieht saubere Rechtecke, und zwar selbst bei ganz langsamer Fahrt.",
    "Deshalb hilft dir hier kein Ohmmeter. Prüf die Versorgung am Sensor, schau dir dann das Signal an und dreh das Rad von Hand.",
    "Einmal pro Umdrehung fehlt ein Rechteck. Der Sensor ist in Ordnung! Der Magnetring ist beschädigt, also muss das Radlager neu."
+  ],
+  "en": [
+   "There’s a magnetic ring in the wheel bearing. North, south, north, south, and the sensor sees every change.",
+   "It answers with current: seven milliamps, or fourteen. And it works right down to a standstill.",
+   "So put the ohmmeter away. First check the supply, then the signal across the 115-ohm resistor.",
+   "A gap once per turn? The ring is damaged, and that means a new wheel bearing."
   ]
  },
  "exam": {
@@ -229,6 +321,13 @@
    "Die Zeit reicht, wenn du ruhig bleibst. Für die Praxis hast du im ersten Teil drei Stunden, im zweiten fünf. Schriftlich sind es jeweils ein bis zwei Stunden.",
    "Zum Bestehen brauchst du mindestens eine Vier: im Gesamtergebnis, im zweiten Teil, im Kundenauftrag und in zwei der drei schriftlichen Bereiche. Und nirgends im zweiten Teil eine Sechs.",
    "Ganz knapp daneben? Dann kannst du eine mündliche Ergänzungsprüfung beantragen, ungefähr fünfzehn Minuten. Die kann dich retten."
+  ],
+  "en": [
+   "The exam comes in two parts. Part one counts for 35 per cent, part two for 65.",
+   "Part two: the customer job brings 35 per cent, and the three written papers 10 each.",
+   "How long is it? Three hours and a paper for the service job. Five hours for the customer job. Then three more papers.",
+   "To pass you need at least a four overall, in part two, in the customer job and in two more papers. And no six.",
+   "Close to it? Ask for an oral exam, about fifteen minutes. The old mark counts double, the oral once."
   ]
  },
  "dist": {
@@ -243,6 +342,12 @@
    "So sieht der Funke auf dem Oszilloskop aus. Erst die spitze Nadel: Die Spannung schlägt über. Dann die flache Linie, da brennt er.",
    "Und das ist ein gebrochenes Zündkabel. Die Nadel ist fast doppelt so hoch, und die Brennlinie wird ganz kurz. Du siehst sofort, welcher Zylinder es ist.",
    "Den Zündzeitpunkt prüfen wir mit der Stroboskoplampe. Sie blitzt die Markierung an, und die scheint stillzustehen. Passt sie nicht? Dann drehen wir den Verteiler, bis es stimmt."
+  ],
+  "en": [
+   "One coil for all the cylinders. The rotor hands out the sparks: one, three, four, two.",
+   "The needle is the voltage it takes to jump the gap. After it, the burn line: the spark burns for a millisecond and a half.",
+   "A broken lead: the needle shoots up to nearly double, and the burn line shrinks.",
+   "And the timing? Flash the mark with the strobe, turn the distributor until it’s where it belongs, tighten it."
   ]
  },
  "ke": {
@@ -257,6 +362,12 @@
    "Die Elektronik korrigiert das Gemisch nur ein wenig. Fällt sie aus, läuft der Motor trotzdem weiter, nur eben schlechter.",
    "Die Korrektur ist weg, und gleichzeitig geht das ABS nicht? Zwei Steuergeräte sterben nicht zusammen. Such die gemeinsame Versorgung, dieses Relais hier.",
    "Und das war der nächste Schritt: ein einziges Einspritzventil für den ganzen Motor. Die Schwachstelle ist der Gummiflansch darunter. Reißt er, zieht der Motor falsche Luft."
+  ],
+  "en": [
+   "The air lifts a flap, and the flap moves a plunger. More air, more fuel. Pure mechanics.",
+   "The electronics only do the fine tuning. Without them, the engine still runs.",
+   "KE and ABS gone at the same time? Look for what feeds them both. Here it’s relay K1.",
+   "Single-point injection: one injector above the throttle. Where does it leak? Nearly always at the rubber spacer."
   ]
  },
  "diesel": {
@@ -273,6 +384,13 @@
    "Kaltstart. Die Glühkerzen werden in ein paar Sekunden rotglühend. Bleiben zwei davon kalt, schüttelt sich der Motor und qualmt weiß.",
    "Der Partikelfilter setzt sich langsam zu, und der Druck davor steigt. Auf der Autobahn wird er richtig heiß, und der Ruß verbrennt.",
    "Wer aber immer nur fünf Minuten fährt, bricht die Reinigung jedes Mal ab. Irgendwann ist der Filter dicht."
+  ],
+  "en": [
+   "Lift pump, high-pressure pump, rail, injectors. Below about 200 bar the ECU won’t inject at all.",
+   "Now compare what the injectors send back. Number two returns many times more than the rest.",
+   "Cold start: the glow plugs heat first. With two of them dead, it shakes and smokes white.",
+   "The filter fills up with soot, and the pressure across it climbs. Above 600 degrees the soot burns off.",
+   "Only short trips? Then no burn ever gets finished, and one day the filter is full."
   ]
  },
  "drive": {
@@ -289,6 +407,13 @@
    "Heckantrieb. Die Kraft läuft über die lange Gelenkwelle nach hinten. Ist die Gummischeibe gerissen, hörst du bei jedem Gasgeben einen Schlag.",
    "Allradantrieb mit Kupplung. Normalerweise zieht die Vorderachse, und bei Bedarf presst eine Pumpe die Lamellen zusammen, dann schiebt die Hinterachse mit. Läuft die Pumpe nicht? Dann bleibt es einfach ein Fronttriebler.",
    "Und ganz wichtig: So ein Auto darf nicht mit nur einer Achse auf den Prüfstand. Der Antrieb kann dabei kaputtgehen."
+  ],
+  "en": [
+   "Front-wheel drive, two short shafts. If it clicks on full lock, it’s the outer joint.",
+   "It nearly always starts like this: the boot splits, grease out, dirt in, joint gone.",
+   "Rear-wheel drive, one long shaft to the back. A torn rubber coupling, and it bangs every time the load changes.",
+   "Four-wheel drive with a clutch pack. A pump squeezes the discs together, and the rear axle joins in. No pump, no rear axle.",
+   "And test a four-wheel-drive car only on a tester that is made for it."
   ]
  },
  "norm": {
@@ -303,6 +428,12 @@
    "Danach wurde die Latte immer tiefer gelegt. Schau dir die Stickoxide beim Diesel an: In fünfzehn Jahren ging es auf weniger als ein Sechstel herunter.",
    "Genau deshalb kam die ganze Technik dazu: Abgasrückführung, Partikelfilter und später die Einspritzung von Harnstoff.",
    "Für dich in der Werkstatt zählt etwas anderes. Die Norm steht in der Zulassungsbescheinigung, und von ihr hängt ab, wie du die Abgase prüfst."
+  ],
+  "en": [
+   "Euro 1, 1993. Petrol cars get a catalytic converter with lambda control.",
+   "Diesel NOx, in grams per kilometre: half a gram for Euro 3, and only 0.08 for Euro 6.",
+   "And every step brought new hardware: EGR, particulate filter, AdBlue.",
+   "You find the class in the registration paper, fields 14 and 14.1. It decides how the car is tested."
   ]
  }
 }

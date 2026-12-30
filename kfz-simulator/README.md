@@ -1,6 +1,6 @@
 # Kfz-Diagnosesimulator
 
-Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Ausgangssprache Russisch, umschaltbar auf Deutsch.
+Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Ausgangssprache Russisch, umschaltbar auf Englisch und Deutsch.
 Симулятор диагностики для обучения по профессии Kfz-Mechatroniker, интерфейс на русском и немецком.
 
 ## Start
@@ -21,7 +21,7 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Ausgangssprache Russisch
 - 60 Messanleitungen mit Selbstprüfung jedes Schritts, Sollwert und Deutung
 - Hochvolt-Arbeitsplatz: Freischalten, Spannungsprüfer, Isolationsmessung
 - Fehlerlabor, Prüfungsmodus, Bewertung mit Messprotokoll und Übungsrechnung
-- 22 Lernthemen mit je einem vertonten Lehrfilm (Russisch und Deutsch), 110 Übungsfragen, Glossar
+- 22 Lernthemen mit je einem vertonten Lehrfilm (Russisch, Englisch und Deutsch), 110 Übungsfragen, Glossar
 - Laufende Aufträge bleiben nach dem Neuladen der Seite erhalten
 
 ## Aufbau
@@ -52,7 +52,7 @@ Neuer Fehler: Eintrag in `K.FAULTS` (Parameteränderung in `apply`) und im Auftr
 
 ## Sprache
 
-Russisch ist das Original, Deutsch die zweite Sprache (`K.L(de, ru)`, `t(de, ru)`, `K.T(x)`; Vorgabe und Rückfall ist `ru`). Jeder Bildschirm zeigt nur eine Sprache, Übersetzungen nebeneinander gibt es nicht. Russische Texte werden frei geschrieben und folgen nicht dem deutschen Wortlaut: kurze Sätze, Werkstattsprache, Anrede „вы“, der Vater sagt „ты“. Neutrale Formen, wo das Geschlecht der Person offen ist, sonst `[/а]` und `[m/w]` in den Reden. Deutsch bleiben nur Eigennamen, Schilder, Paragraphen und Namen amtlicher Dokumente. Prüfungsantworten stehen als `{ de: [...], ru: [...] }` in gleicher Reihenfolge, das Glossar als Paar `[Wort, Erklärung]` je Sprache. Zahlen und Einheiten folgen der Sprache (`K.ORT`, `кВт`, `Нм`, `км`). Kurze Knopfnamen in `js/menu.js` hängen am vollen russischen Knopftext: wird er geändert, dort mitziehen.
+Russisch ist das Original, Englisch und Deutsch sind eigenständig geschrieben (`K.L(de, ru, en)`, `t(de, ru, en)`, `K.T(x)`; Vorgabe ist `ru`, fehlt eine englische Fassung, gilt die deutsche). Jeder Bildschirm zeigt nur eine Sprache, Übersetzungen nebeneinander gibt es nicht. Russische Texte werden frei geschrieben und folgen nicht dem deutschen Wortlaut: kurze Sätze, Werkstattsprache, Anrede „вы“, der Vater sagt „ты“. Neutrale Formen, wo das Geschlecht der Person offen ist, sonst `[/а]` und `[m/w]` in den Reden. Deutsch bleiben nur Eigennamen, Schilder, Paragraphen und Namen amtlicher Dokumente. Prüfungsantworten stehen als `{ de: [...], ru: [...], en: [...] }` in gleicher Reihenfolge, das Glossar als Paar `[Wort, Erklärung]` je Sprache. Englisch ist britisch (bonnet, tyre, earth) und erklärt deutsche Eigenheiten knapp mit: „crafts register“, „title (ZB II)“, „inspection (HU)“. Zahlen, Einheiten und Währung folgen der Sprache (`K.ORT`, `K.fmt`, `K.eur`, `кВт`, `Нм`, `км`). Zeilenblöcke in `leute.js`, `reden.js`, `markt.js` und `service.js`: `deutsch | russisch | englisch`. Kurze Knopfnamen in `js/menu.js` hängen am vollen Knopftext der jeweiligen Sprache: wird er geändert, dort mitziehen.
 
 ## Tests
 

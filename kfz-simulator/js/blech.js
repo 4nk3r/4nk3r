@@ -2,18 +2,18 @@
    Fahrzeugkoordinaten wie in den 3D-Modellen: x rechts, y oben, Nullpunkt zwischen den Achsen am Boden, vorn ist −z. Längen in m, Schadentiefen in mm.
    Schadenfeld und Zoneneinteilung stehen noch einmal gleichlautend als Shader in blech3d.js. Änderungen immer an beiden Stellen. */
 (function (G) {
-  const K = (G.KFZ = G.KFZ || {}), t = (de, ru) => ({ de, ru }), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const K = (G.KFZ = G.KFZ || {}), t = (de, ru, en) => ({ de, ru, en }), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   /* art: blech, plast, lampe. zu: von innen nicht zugänglich. schw: geschweißt. eur: Teilepreis netto eines Kleinwagens, aw: Aus- und Einbau, gr: sperriges Teil */
   const z = (id, n, art, eur, aw, o) => ({ id, n, art, eur, aw, zu: 0, schw: 0, gr: 1, ...o });
   const ZONEN = [null,
-    z('stf', t('Stoßfänger vorn', 'Передний бампер'), 'plast', 165, 8), z('hb', t('Motorhaube', 'Капот'), 'blech', 185, 6, { liegt: 1 }),
-    z('kvl', t('Kotflügel vorn links', 'Левое переднее крыло'), 'blech', 78, 10), z('kvr', t('Kotflügel vorn rechts', 'Правое переднее крыло'), 'blech', 78, 10),
-    z('tvl', t('Tür vorn links', 'Левая передняя дверь'), 'blech', 285, 14), z('tvr', t('Tür vorn rechts', 'Правая передняя дверь'), 'blech', 285, 14),
-    z('thl', t('Tür hinten links', 'Левая задняя дверь'), 'blech', 265, 14), z('thr', t('Tür hinten rechts', 'Правая задняя дверь'), 'blech', 265, 14),
-    z('swl', t('Seitenwand links', 'Левая боковина'), 'blech', 330, 62, { zu: 1, schw: 1 }), z('swr', t('Seitenwand rechts', 'Правая боковина'), 'blech', 330, 62, { zu: 1, schw: 1 }),
-    z('da', t('Dach', 'Крыша'), 'blech', 480, 92, { schw: 1, liegt: 1 }), z('kl', t('Heckklappe', 'Крышка багажника'), 'blech', 310, 12), z('sth', t('Stoßfänger hinten', 'Задний бампер'), 'plast', 155, 8),
-    z('sll', t('Schweller links', 'Левый порог'), 'blech', 72, 46, { zu: 1, schw: 1 }), z('slr', t('Schweller rechts', 'Правый порог'), 'blech', 72, 46, { zu: 1, schw: 1 }),
-    z('lvl', t('Scheinwerfer links', 'Левая фара'), 'lampe', 135, 3, { gr: 0 }), z('lvr', t('Scheinwerfer rechts', 'Правая фара'), 'lampe', 135, 3, { gr: 0 }), z('lhl', t('Rückleuchte links', 'Левый задний фонарь'), 'lampe', 62, 2, { gr: 0 }), z('lhr', t('Rückleuchte rechts', 'Правый задний фонарь'), 'lampe', 62, 2, { gr: 0 })];
+    z('stf', t('Stoßfänger vorn', 'Передний бампер', 'Front bumper'), 'plast', 165, 8), z('hb', t('Motorhaube', 'Капот', 'Bonnet'), 'blech', 185, 6, { liegt: 1 }),
+    z('kvl', t('Kotflügel vorn links', 'Левое переднее крыло', 'Front left wing'), 'blech', 78, 10), z('kvr', t('Kotflügel vorn rechts', 'Правое переднее крыло', 'Front right wing'), 'blech', 78, 10),
+    z('tvl', t('Tür vorn links', 'Левая передняя дверь', 'Front left door'), 'blech', 285, 14), z('tvr', t('Tür vorn rechts', 'Правая передняя дверь', 'Front right door'), 'blech', 285, 14),
+    z('thl', t('Tür hinten links', 'Левая задняя дверь', 'Rear left door'), 'blech', 265, 14), z('thr', t('Tür hinten rechts', 'Правая задняя дверь', 'Rear right door'), 'blech', 265, 14),
+    z('swl', t('Seitenwand links', 'Левая боковина', 'Left rear quarter'), 'blech', 330, 62, { zu: 1, schw: 1 }), z('swr', t('Seitenwand rechts', 'Правая боковина', 'Right rear quarter'), 'blech', 330, 62, { zu: 1, schw: 1 }),
+    z('da', t('Dach', 'Крыша', 'Roof'), 'blech', 480, 92, { schw: 1, liegt: 1 }), z('kl', t('Heckklappe', 'Крышка багажника', 'Tailgate'), 'blech', 310, 12), z('sth', t('Stoßfänger hinten', 'Задний бампер', 'Rear bumper'), 'plast', 155, 8),
+    z('sll', t('Schweller links', 'Левый порог', 'Left sill'), 'blech', 72, 46, { zu: 1, schw: 1 }), z('slr', t('Schweller rechts', 'Правый порог', 'Right sill'), 'blech', 72, 46, { zu: 1, schw: 1 }),
+    z('lvl', t('Scheinwerfer links', 'Левая фара', 'Left headlight'), 'lampe', 135, 3, { gr: 0 }), z('lvr', t('Scheinwerfer rechts', 'Правая фара', 'Right headlight'), 'lampe', 135, 3, { gr: 0 }), z('lhl', t('Rückleuchte links', 'Левый задний фонарь', 'Left tail light'), 'lampe', 62, 2, { gr: 0 }), z('lhr', t('Rückleuchte rechts', 'Правый задний фонарь', 'Right tail light'), 'lampe', 62, 2, { gr: 0 })];
   const NR = {}; ZONEN.forEach((q, i) => { if (q) { q.i = i; NR[q.id] = i; } });
 
   /* ---------- Aufteilung der Karosserie ----------
@@ -49,7 +49,7 @@
   const gibts = (i, p) => !(p.zwei && (i === 7 || i === 8)) && !(p.nurKabine && [9, 10, 12, 13, 14, 15].includes(i));
 
   /** Bezeichnung am Fahrzeug: Frontlenker haben eine Frontklappe statt der Haube */
-  const zname = (z, id) => (z === 'hb' && profil(id)?.fl ? t('Frontklappe', 'Передняя панель') : z === 'kvl' && profil(id)?.fl ? t('Eckblech links', 'Левый угол кабины') : z === 'kvr' && profil(id)?.fl ? t('Eckblech rechts', 'Правый угол кабины') : ZONEN[NR[z]].n);
+  const zname = (z, id) => (z === 'hb' && profil(id)?.fl ? t('Frontklappe', 'Передняя панель', 'Front lid') : z === 'kvl' && profil(id)?.fl ? t('Eckblech links', 'Левый угол кабины', 'Left front corner') : z === 'kvr' && profil(id)?.fl ? t('Eckblech rechts', 'Правый угол кабины', 'Right front corner') : ZONEN[NR[z]].n);
 
   /* ---------- Schadenfeld ---------- */
   const fr = (x) => x - Math.floor(x), tri = (x) => Math.abs(fr(x) - 0.5) * 2, falten = (x, y, z, s) => tri(x * 1.9 + y * 2.3 + z * 0.8 + s) * tri(y * 3.1 - z * 2.3 + x * 0.7 + s * 1.7) + 0.42 * tri(z * 3.3 + x * 4.3 + y * 1.3 + s * 2.3) + 0.12 * tri(y * 9.1 + z * 5.7 - x * 6.3 + s);
@@ -105,7 +105,7 @@
   /* ---------- Farben ---------- */
   /** Lackfarbe ab Werk, wie das Modell sie zeigt */
   const baufarbe = (id) => (K.VEHICLES[id].color && !['sprinter', 'dafcf', 'lct', 'lct07'].includes(id) ? K.VEHICLES[id].color : undefined), farbe = (id) => profil(id)?.col || baufarbe(id) || K.FREMDE?.[id]?.col || K.VEHICLES[id].color || '#c9ccd0';
-  const FARBEN = [['#f2f3f2', 'Reinweiß', 'Белый'], ['#0b0c0e', 'Tiefschwarz', 'Чёрный'], ['#c9ccd0', 'Silber metallic', 'Серебристый металлик', 1], ['#5d6268', 'Anthrazit metallic', 'Антрацит металлик', 1], ['#a8111a', 'Signalrot', 'Красный'], ['#5e1016', 'Dunkelrot metallic', 'Тёмно-красный металлик', 1], ['#16386f', 'Dunkelblau metallic', 'Тёмно-синий металлик', 1], ['#2f74c0', 'Himmelblau', 'Голубой'], ['#1d4a34', 'Tannengrün metallic', 'Тёмно-зелёный металлик', 1], ['#5a6b3f', 'Olivgrün', 'Оливковый'], ['#e2b007', 'Verkehrsgelb', 'Жёлтый'], ['#d95a10', 'Orange', 'Оранжевый'], ['#b8a98a', 'Beige', 'Бежевый'], ['#5a3a24', 'Braun metallic', 'Коричневый металлик', 1], ['#7b8f98', 'Graublau metallic', 'Серо-голубой металлик', 1], ['#5b2d6e', 'Violett metallic', 'Фиолетовый металлик', 1]].map(([h, de, ru, m]) => ({ h, n: t(de, ru), m: !!m }));
+  const FARBEN = [['#f2f3f2', 'Reinweiß', 'Белый', 'Pure white'], ['#0b0c0e', 'Tiefschwarz', 'Чёрный', 'Deep black'], ['#c9ccd0', 'Silber metallic', 'Серебристый металлик', 'Silver metallic', 1], ['#5d6268', 'Anthrazit metallic', 'Антрацит металлик', 'Anthracite metallic', 1], ['#a8111a', 'Signalrot', 'Красный', 'Bright red'], ['#5e1016', 'Dunkelrot metallic', 'Тёмно-красный металлик', 'Dark red metallic', 1], ['#16386f', 'Dunkelblau metallic', 'Тёмно-синий металлик', 'Navy metallic', 1], ['#2f74c0', 'Himmelblau', 'Голубой', 'Sky blue'], ['#1d4a34', 'Tannengrün metallic', 'Тёмно-зелёный металлик', 'Fir green metallic', 1], ['#5a6b3f', 'Olivgrün', 'Оливковый', 'Olive green'], ['#e2b007', 'Verkehrsgelb', 'Жёлтый', 'Signal yellow'], ['#d95a10', 'Orange', 'Оранжевый', 'Orange'], ['#b8a98a', 'Beige', 'Бежевый', 'Beige'], ['#5a3a24', 'Braun metallic', 'Коричневый металлик', 'Brown metallic', 1], ['#7b8f98', 'Graublau metallic', 'Серо-голубой металлик', 'Slate blue metallic', 1], ['#5b2d6e', 'Violett metallic', 'Фиолетовый металлик', 'Purple metallic', 1]].map(([h, de, ru, en, m]) => ({ h, n: t(de, ru, en), m: !!m }));
   /** Übergabe eines bearbeiteten Bauteils an das Fahrzeug. st: blank, grund, basis, lack */
   /** Lage im Fleck s = [x, y, z, r, Dichte]: 0 Mitte, 1 Rand. Quer zur Fläche zählt der Abstand kaum, weil die Karosserie gewölbt ist */
   const imFleck = (i, s, [x, y, z], fl) => Math.hypot((x - s[0]) * (i === 2 || i > 10 && i < 14 || i === 1 ? 1 : 0.2), (y - s[1]) * (i === 11 || i === 2 && !fl ? 0.2 : 1), (z - s[2]) * (i === 1 || i === 12 || i === 13 ? 0.2 : 1)) / s[3];

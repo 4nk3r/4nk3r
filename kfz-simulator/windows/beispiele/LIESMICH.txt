@@ -18,6 +18,13 @@ MODS / МОДЫ
    Программа может изменить всё, включая сохранения. Включайте только моды, которым доверяете.
    Если мод помешал запуску, при следующем старте он отключится сам.
 
+ENGLISH
+Open the menu with F9 or Insert. Files in this folder are switched on under "Mods".
+A .json file changes car data: nm torque, kw power, rpmP engine speed at peak power, nk rev limit, mass weight in kg,
+cwa drag (Cd x area), ia final drive, ig list of gear ratios, sperr limited slip 0..1, drive: fwd, rwd, awd.
+A .js file is a program. It can use Mod.an, Mod.knopf, Mod.meldung, Mod.fahrzeug, Mod.spielwerte, Mod.stadt() and K, as shown above.
+Programs can change anything, even saves. Only switch on what you trust. A mod that breaks the start is off next time.
+
 DEUTSCH
 Das Menü öffnet F9 oder Einfg. Dateien aus diesem Ordner werden unter „Mods“ eingeschaltet.
 Felder und Funktionen wie oben: nm Drehmoment, kw Leistung, rpmP Drehzahl der Höchstleistung, nk Höchstdrehzahl,

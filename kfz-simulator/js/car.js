@@ -6,24 +6,24 @@
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const P0 = 101.3; // kPa
   const rng = (n) => Array.from({ length: n }, (_, i) => i + 1);
-  const FN = (de, ru) => ({ de, ru });
+  const FN = (de, ru, en) => ({ de, ru, en });
 
   const FUSES = {
-    F1: { a: 15, mr: 4.7, n: FN('Gateway / BCM', 'Блок кузова и шлюз (BCM)'), awake: 1.1, sleep: 0.008, t: 300, ok: (v) => v.can },
-    F2: { a: 20, mr: 3.3, n: FN('Radio / Infotainment', 'Магнитола'), awake: 0.9, sleep: 0.003, t: 60 },
-    F3: { a: 25, mr: 2.4, n: FN('Türsteuergeräte', 'Двери'), awake: 0.5, sleep: 0.002, t: 150, ok: (v) => v.can },
-    F4: { a: 7.5, mr: 11, n: FN('Innenlicht, Handschuhfach', 'Свет в салоне и бардачке'), awake: 0.8, sleep: 0, t: 30 },
-    F5: { a: 5, mr: 17, n: FN('Kombiinstrument', 'Щиток приборов'), awake: 0.35, sleep: 0.003, t: 120 },
-    F7: { a: 15, mr: 4.7, n: FN('Diagnosebuchse / 12-V-Dose', 'OBD и прикуриватель'), awake: 0, sleep: 0, t: 0, ok: (v) => v.obd !== 'none' },
-    F12: { a: 10, mr: 7.5, n: FN('Abblendlicht links', 'Левый ближний') },
-    F13: { a: 10, mr: 7.5, n: FN('Abblendlicht rechts', 'Правый ближний') },
-    F15: { a: 15, mr: 4.7, n: FN('Kraftstoffpumpe', 'Топливный насос'), ok: (v) => v.pump === 'el' },
-    F16: { a: 20, mr: 3.3, n: FN('Zündung / Sensoren', 'Зажигание и датчики') },
-    F17: { a: 10, mr: 7.5, n: FN('Einspritzung', 'Впрыск'), ok: (v) => ['cyl', 'mono'].includes(v.inj) && !v.hp },
-    F18: { a: 50, mr: 1.1, n: FN('Glühkerzen', 'Свечи накала'), ok: (v) => v.ign === 'glow' },
-    F20: { a: 40, mr: 1.3, n: FN('Innenraumgebläse', 'Вентилятор печки') },
-    F21: { a: 30, mr: 1.9, n: FN('Heckscheibenheizung', 'Обогрев заднего стекла') },
-    F22: { a: 15, mr: 4.7, n: FN('Allradkupplung', 'Муфта полного привода'), ok: (v) => v.haldex },
+    F1: { a: 15, mr: 4.7, n: FN('Gateway / BCM', 'Блок кузова и шлюз (BCM)', 'Gateway / BCM'), awake: 1.1, sleep: 0.008, t: 300, ok: (v) => v.can },
+    F2: { a: 20, mr: 3.3, n: FN('Radio / Infotainment', 'Магнитола', 'Radio / infotainment'), awake: 0.9, sleep: 0.003, t: 60 },
+    F3: { a: 25, mr: 2.4, n: FN('Türsteuergeräte', 'Двери', 'Door modules'), awake: 0.5, sleep: 0.002, t: 150, ok: (v) => v.can },
+    F4: { a: 7.5, mr: 11, n: FN('Innenlicht, Handschuhfach', 'Свет в салоне и бардачке', 'Interior light, glovebox'), awake: 0.8, sleep: 0, t: 30 },
+    F5: { a: 5, mr: 17, n: FN('Kombiinstrument', 'Щиток приборов', 'Dashboard'), awake: 0.35, sleep: 0.003, t: 120 },
+    F7: { a: 15, mr: 4.7, n: FN('Diagnosebuchse / 12-V-Dose', 'OBD и прикуриватель', 'OBD socket / 12 V socket'), awake: 0, sleep: 0, t: 0, ok: (v) => v.obd !== 'none' },
+    F12: { a: 10, mr: 7.5, n: FN('Abblendlicht links', 'Левый ближний', 'Left low beam') },
+    F13: { a: 10, mr: 7.5, n: FN('Abblendlicht rechts', 'Правый ближний', 'Right low beam') },
+    F15: { a: 15, mr: 4.7, n: FN('Kraftstoffpumpe', 'Топливный насос', 'Fuel pump'), ok: (v) => v.pump === 'el' },
+    F16: { a: 20, mr: 3.3, n: FN('Zündung / Sensoren', 'Зажигание и датчики', 'Ignition / sensors') },
+    F17: { a: 10, mr: 7.5, n: FN('Einspritzung', 'Впрыск', 'Injection'), ok: (v) => ['cyl', 'mono'].includes(v.inj) && !v.hp },
+    F18: { a: 50, mr: 1.1, n: FN('Glühkerzen', 'Свечи накала', 'Glow plugs'), ok: (v) => v.ign === 'glow' },
+    F20: { a: 40, mr: 1.3, n: FN('Innenraumgebläse', 'Вентилятор печки', 'Cabin blower') },
+    F21: { a: 30, mr: 1.9, n: FN('Heckscheibenheizung', 'Обогрев заднего стекла', 'Heated rear window') },
+    F22: { a: 15, mr: 4.7, n: FN('Allradkupplung', 'Муфта полного привода', '4WD coupling'), ok: (v) => v.haldex },
     F24: { a: 25, mr: 2.4, n: FN('ABS/ESP', 'ABS/ESP'), awake: 0.4, sleep: 0.002, t: 60, ok: (v) => v.abs !== 'none' },
   };
 
