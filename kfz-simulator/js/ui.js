@@ -11,6 +11,8 @@
   K.T = (x) => (typeof x === 'function' ? K.T(x(K.V)) : x == null ? '' : typeof x === 'object' ? x[K.lang] ?? (K.lang === 'en' ? x.de : x.ru) ?? x.de : String(x));
   K.L = (de, ru, en) => (K.lang === 'de' ? de : K.lang === 'en' ? en ?? de : ru);
   Object.defineProperty(K, 'ORT', { get: () => ({ de: 'de-DE', en: 'en-GB' }[K.lang] || 'ru-RU') });
+  /** Dezimalkomma in gemeinsamen Beschriftungen, im Englischen ein Punkt. Tausender (drei Ziffern) bleiben. */
+  K.zk = (s) => (K.lang === 'en' ? String(s).replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2') : s);
   K.fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d).replace(/^-(?=[0.]*$)/, '').replace('-', '−').replace('.', K.lang === 'en' ? '.' : ',') : '–');
   /** Räder kurz: vorn links, vorn rechts, hinten links, hinten rechts */
   K.R4K = () => ({ ru: ['ПЛ', 'ПП', 'ЗЛ', 'ЗП'], en: ['FL', 'FR', 'RL', 'RR'] })[K.lang] || ['VL', 'VR', 'HL', 'HR'];
