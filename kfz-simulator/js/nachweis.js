@@ -33,7 +33,7 @@
   const zange = (c, at, null_) => amp(...beide(c, (q) => (at === 'bat' ? (q.batDisc ? 0 : -q.net.i('bat')) : q.net.i(at))), null_ ? 0.05 : 0.25);
 
   /** Messwerte im Tester, die den Fehler zeigen; Fehlercodes siehe CODE */
-  const trim = (c) => abs(c.stft + (c.lt[c.cell] || 0)) > 10 || abs(c.lt.part) > 10 || abs(c.lt.idle) > 10, laden = (c) => c.boostSet - c.map > 15, aussetzer = (c) => c.running && c.mf.some((m) => m > 0.05);
+  const /* Anteile, nicht Prozent */ trim = (c) => abs(c.stft + (c.lt[c.cell] || 0)) > 0.1 || abs(c.lt.part) > 0.1 || abs(c.lt.idle) > 0.1, laden = (c) => c.boostSet - c.map > 15, aussetzer = (c) => c.running && c.mf.some((m) => m > 0.05);
   /** Motor bleibt kalt, obwohl er auch im Leerlauf längst Betriebstemperatur hätte (Diesel im Leerlauf braucht deutlich länger) */
   const zuKalt = (c) => c.running && c.runT > (c.V.fuel === 'diesel' ? 2400 : 1200) && c.Tc < 80;
   /** Schlauch vor der Öffnungstemperatur wärmer, als er bei geschlossenem Thermostat durch Wärmeleitung würde */

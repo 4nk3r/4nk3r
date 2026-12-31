@@ -155,6 +155,6 @@ public class MainActivity extends Activity {
   /* Zurück: Vollbild, dann Dialog, dann Seite, dann beenden */
   @SuppressWarnings("deprecation") @Override public void onBackPressed() {
     if (full != null) { web.getWebChromeClient().onHideCustomView(); return; }
-    web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(!d)return 0;d.close();return 1})()", r -> { if ("1".equals(r)) return; if (web.canGoBack()) web.goBack(); else finish(); });
+    web.evaluateJavascript("(()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return 1}if(/^#lernen-/.test(location.hash)){location.replace('#lernen');return 1}return 0})()", r -> { if ("1".equals(r)) return; if (web.canGoBack()) web.goBack(); else finish(); });
   }
 }

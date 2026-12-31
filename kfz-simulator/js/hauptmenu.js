@@ -2,12 +2,12 @@
    Werkstatt, Händler, Schule und Ämter öffnen sich nur, wenn man dort steht. */
 (function (G) {
   const K = G.KFZ, { L, T, $, $$, store } = K, esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  let modus = store.get('modus', 'menue'), app = null; Object.defineProperty(K, 'modus', { get: () => modus, set: (m) => { modus = m; store.set('modus', m); } });
+  let modus = store.get('modus', 'menue'), vorher = store.get('modus0', ''), app = null; Object.defineProperty(K, 'modus', { get: () => modus, set: (m) => { modus = m; store.set('modus', m); } });
   /* Seiten je Ort. Der Ort wird beim Betreten gesetzt und beim Losfahren gelöscht */
   const SEITEN = { werk: ['karriere', 'karosserie', 'platz'], teile: ['karriere'], handel: ['karriere'], kammer: ['karriere', 'platz' /* überbetriebliche Unterweisung */], amt: ['karriere'], schule: ['karriere', 'lernen', 'test'], nfz: ['grube'] };
   /** Gehört die Seite h zum Modus und Ort? Liefert die Seite, die gezeigt wird */
   K.seite = (h) => {
-    const top = h.split('-')[0]; if (!h || top === 'menue') return 'menue'; if (modus === 'menue') modus = 'x', K.modus = h === 'karriere' || h === 'markt' ? 'karriere' : 'frei';
+    const top = h.split('-')[0]; if (!h || top === 'menue') return 'menue'; if (modus === 'menue') { /* Die Kacheln setzen den Modus selbst. Hierher führen nur Zurück und Vor: es geht dort weiter, wo man war, sonst landete die Karriere im freien Training */ const kar = h === 'karriere' || h === 'markt' || vorher === 'karriere' && K.Werk.laden(); modus = 'x'; K.modus = kar ? 'karriere' : 'frei'; }
     if (modus === 'frei') return h === 'karriere' || h === 'markt' ? 'menue' : h; const o = K.Werk.ort, kar = K.Werk.k; if (!kar) return h === 'stadt' ? h : 'karriere'; if (kar.s.vor) return 'stadt'; /* Vorgeschichte: noch gibt es nur Papas Auftrag */ if (h === 'markt') return h; if (h === 'stadt') { /* ohne eigenes Auto geht es nur zu Besichtigungen und mit Kundenfahrzeugen auf die Straße */ if (kar.wagenSichern() || K.Stadt.treff || K.Stadt.empfang || K.Stadt.finanz || K.Stadt.hol || K.Stadt.bring || K.app?.S?.kar && !K.app.S.done || K.Stadt.mod?.trifft?.()) return h; if (!SEITEN[kar && K.Werk.ort]?.includes('karriere')) { K.Werk.ort = 'werk'; return 'markt'; } return 'karriere'; } if (h === 'auftrag' && K.app.S?.kar) return h; return o && SEITEN[o]?.includes(top) ? h : 'stadt';
   };
   /** Navigationsleiste je nach Modus */
@@ -17,7 +17,7 @@
   };
   const tile = (k, ic, n, z = '', cls = '') => `<button type="button" class="hm-t ${cls}" data-hm="${k}" id="hm-${k}">${K.ico(ic)}<b>${n}</b>${z ? `<small>${z}</small>` : ''}</button>`;
   function page(a) {
-    app = a; K.modus = 'menue'; /* Stadtplan im Leerlauf vorbauen */ setTimeout(() => K.Stadt.vor(), 1200); const k = K.Werk.laden(), main = $('#main'), h = k && K.Werk.head(1);
+    app = a; if (modus !== 'menue') store.set('modus0', vorher = modus); K.modus = 'menue'; /* Stadtplan im Leerlauf vorbauen */ setTimeout(() => K.Stadt.vor(), 1200); const k = K.Werk.laden(), main = $('#main'), h = k && K.Werk.head(1);
     main.innerHTML = `<section class="hm"><div class="hm-k"><h1>Kfz-Simulator</h1><p>${L('Werkstatt, Straße und Ausbildung in Mainbrück', 'Своя мастерская, дороги и учёба в городе Mainbrück', 'A workshop, open roads and a trade to learn in Mainbrück')}</p>
       <div class="hm-g">${h ? tile('weiter', 'karriere', L('Karriere fortsetzen', 'Дальше по карьере', 'Continue career'), `${esc(h.name)}. ${h.rank}, ${h.eur}`, 'gross') : tile('neu', 'karriere', L('Karriere beginnen', 'Карьера с начала', 'Start a career'), L('Vom ersten Lehrjahr zum eigenen Betrieb', 'Из учеников в хозяева мастерской', 'From first-year apprentice to boss'), 'gross')}</div>
       <h2>${L('Training ohne Karriere', 'Без карьеры, просто потренироваться', 'Practice, no career')}</h2><div class="hm-g">${tile('stadt', 'stadt', L('Freie Fahrt', 'Покататься', 'Just drive'))}${tile('werkstatt', 'werkstatt', L('Diagnoseaufträge', 'Найти поломку', 'Find the fault'))}${tile('platz', 'rad', L('Räder, Bremsen, Service', 'Колёса, тормоза, обслуживание', 'Wheels, brakes, service'))}${tile('karosserie', 'karosserie', L('Karosserie und Lack', 'Кузов и покраска', 'Bodywork and paint'))}${tile('grube', 'grube', L('Lkw-Grube', 'Грузовики на яме', 'Trucks over the pit'))}${tile('labor', 'labor', L('Fehlerlabor', 'Лаборатория', 'Break it yourself'))}</div>

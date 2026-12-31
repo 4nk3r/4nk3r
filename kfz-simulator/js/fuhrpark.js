@@ -13,7 +13,7 @@
   /** Haftpflicht mit Teilkasko je Monat, grob nach Leistung */
   const vers = (V) => Math.round(26 + V.kw * 0.28 + (V.zul >= 3500 ? 22 : 0));
   /** Anlassen: bis zu zwölf Sekunden, ab der Hälfte mit etwas Gas, falls die Leerlaufabschaltung klemmt. Liefert, ob der Motor läuft */
-  K.starten = (c) => { const p = c.pedal; c.key = 2; for (let i = 0; i < 240 && !c.running; i++) { if (i === 120) c.pedal = 0.15; c.step(0.05); } c.key = 1; for (let i = 0; i < 20; i++) c.step(0.05); c.pedal = p; return c.running; };
+  K.starten = (c) => { const p = c.pedal; /* lief er kurz und ging wieder aus, wird wie im Alltag noch einmal gestartet */ for (let n = 0, lief = true; n < 3 && lief && !c.running; n++) { c.key = 2; for (let i = 0; i < 240 && !c.running; i++) { if (i === 120) c.pedal = 0.15; c.step(0.05); } lief = c.running; c.key = 1; for (let i = 0; i < 20; i++) c.step(0.05); } c.pedal = p; return c.running; };
   /** Steht der Wagen? Bei Startbeschwerden immer, sonst entscheidet das Modell: auch ein CAN-Kurzschluss lässt den Motor nicht anspringen. Ergebnis je Fehler und Fahrzeug gemerkt */
   const AN = new Map(), panne = (o) => { if (['nostart', 'start', 'drain'].includes(o.job)) return true; if (!o.fault || !K.FAULTS?.[o.fault] || !K.VEHICLES[o.veh]) return false; const k = o.fault + '|' + o.veh; if (!AN.has(k)) AN.set(k, K.starten(new K.Car([o.fault], { v: o.veh, Tc: 60 }))); return !AN.get(k); };
   Object.assign(P, {
@@ -49,14 +49,16 @@
     /** Wo steht das Fahrzeug eines Kundenauftrags: hof, stadt (abholen) oder panne (springt nicht an, abschleppen) */
     wo(o) { if (o.kind !== 'kunde' || o.geholt || o.veh === 'ev' || o.lock) return 'hof'; if (panne(o)) return 'panne'; return hash(o.id * 3 + 1) < 0.55 ? 'stadt' : 'hof'; },
     gebracht(id, err = 0) { const s = this.s, i = s.bring.findIndex((x) => x.id === id); if (i < 0) return; s.bring.splice(i, 1); this.book(t('Fahrzeug zum Kunden gebracht', 'Отдали машину клиенту', 'Drove a car to its owner'), 25, 'kunde'); s.ruf = Math.min(5, Math.max(1, s.ruf + (err ? -0.02 : 0.05))); this.gain(err ? 8 : 15); this.spend(3); this.check(); },
+    /** Der Kunde holt sein fertiges Fahrzeug selbst: kein Zuschlag, kein Nachteil */
+    selbst(id) { const s = this.s, i = (s.bring || []).findIndex((x) => x.id === id); if (i < 0) return; const [b] = s.bring.splice(i, 1); this.say(t(`${K.vname(b.veh, 'de')}: vom Kunden abgeholt.`, `${K.vname(b.veh, 'ru')}: клиент забрал сам.`, `${K.vname(b.veh, 'en')}: picked up by the customer.`)); },
   });
   /* Laufende Kosten der zugelassenen Fahrzeuge im Monat */
   Object.defineProperty(P, 'wagen', { get() { return this.s.cars.find((c) => c.id === this.s.wag) || null; }, configurable: true }); Object.defineProperty(P, 'autokosten', { get() { return this.s.cars.filter((c) => c.zul && !c.leih).reduce((a, c) => { const V = K.VEHICLES[c.veh]; return a + steuer(V, this.date().y) / 12 + vers(V); }, 0); }, configurable: true });
   /* Marktwert mit Technik und gefahrenen Kilometern */ const w0 = P.wertVon; P.wertVon = function (c) { let w = w0.call(this, c); if (c.z) { const V = K.VEHICLES[c.veh]; const m = X.minder(c.z, V); w -= (K.BLECH ? K.BLECH.sanft(m, w * 0.6, w * 0.85) : Math.min(w * 0.6, m)) + Math.min(w * 0.3, w * 0.35 * Math.max(0, (c.km || 0) - (c.km0 ?? c.km ?? 0)) / 100000); } return Math.max(100, Math.round(w / 10) * 10); };
   const f0 = P.fixed; P.fixed = function () { const L = f0.call(this), a = Math.round(this.autokosten); if (a) L.push([t('Steuer und Versicherung der Fahrzeuge', 'Налог и страховка на машины', 'Tax and insurance for your cars'), a, 'priv']); return L; };
-  const s0 = P.settle; P.settle = function (r) { const o = this.s.cur, e = s0.call(this, r); if (e && o?.kind === 'kunde' && o.geholt && r.solved) (this.s.bring ||= []).push({ id: o.id, veh: o.veh }); return e; };
+  const s0 = P.settle; P.settle = function (r) { const o = this.s.cur, e = s0.call(this, r); if (e && o?.kind === 'kunde' && o.geholt && r.solved) (this.s.bring ||= []).push({ id: o.id, veh: o.veh, tag: this.s.day }); return e; };
   const sc = P.scrap; P.scrap = function (id) { const c = this.s.cars.find((x) => x.id === id); if (c && this.letzter(c)) return t('Das letzte zugelassene Fahrzeug wird gebraucht.', 'Кроме неё, ездить не на чем.', 'You need to keep one registered car.'); sc.call(this, id); return null; };
   const li = P.list; P.list = function (id, m) { const c = this.s.cars.find((x) => x.id === id); if (c && this.letzter(c)) return t('Das letzte zugelassene Fahrzeug wird gebraucht.', 'Кроме неё, ездить не на чем.', 'You need to keep one registered car.'); if (c) delete c.zul; li.call(this, id, m); if (this.s.wag === id) this.s.wag = this.s.cars.find((x) => x.zul)?.id; return null; };
-  const nd = P.nextDay; P.nextDay = function () { nd.call(this); if (this.s.cars.some((c) => c.leih)) this.book(t('Leihwagen', 'Прокат', 'Hire car'), -KOST.leih, 'kfz'); };
+  const nd = P.nextDay; P.nextDay = function () { nd.call(this); /* nach zwei Tagen kommt der Kunde von allein. Ohne tag: aus einem älteren Spielstand */ for (const b of [...(this.s.bring || [])]) if (this.s.day - (b.tag ?? -9) >= 2 && !(K.Stadt?.bringt === b.id && globalThis.location?.hash === '#stadt')) this.selbst(b.id); if (this.s.cars.some((c) => c.leih)) this.book(t('Leihwagen', 'Прокат', 'Hire car'), -KOST.leih, 'kfz'); };
   P.zurueck = function (id) { const c = this.s.cars.find((x) => x.id === id); if (c?.st === 'sale') { c.st = 'ready'; delete c.ask; delete c.p; delete c.mode; } };
 })(globalThis);

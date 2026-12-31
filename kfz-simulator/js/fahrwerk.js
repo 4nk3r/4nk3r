@@ -98,5 +98,7 @@
     /** Anteil der Haftgrenze quer, für das Reifengeräusch */
     get gier() { return abs(this.v) < 2.5 ? 0 : Math.max(abs(this.al[0] + this.al[1]) / 2, abs(this.al[2] + this.al[3]) / 2); }
   }
+  /** Winkel auf -180 bis 180 Grad: der kurze Weg zurück, nie eine volle Umdrehung */
+  K.kurz = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
   K.Fahrwerk = Fahrwerk;
 })(globalThis);

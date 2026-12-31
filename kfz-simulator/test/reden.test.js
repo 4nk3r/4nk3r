@@ -1,4 +1,4 @@
-const test = require('node:test'), assert = require('node:assert'), path = require('node:path'); globalThis.KFZ = globalThis.KFZ || {}; for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'zustand', 'car', 'faults', 'ev', 'karriere', 'fuhrpark', 'blech', 'leute', 'reden', 'markt', 'service']) require(path.join(__dirname, '../js', f + '.js'));
+const test = require('node:test'), assert = require('node:assert'), path = require('node:path'); globalThis.KFZ = globalThis.KFZ || {}; for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'zustand', 'car', 'faults', 'klagen', 'ev', 'karriere', 'fuhrpark', 'blech', 'leute', 'reden', 'markt', 'service']) require(path.join(__dirname, '../js', f + '.js'));
 globalThis.KFZ.KAR.HEUTE.iso = () => process.env.KFZ_HEUTE || '2026-09-01'; /* fester Tag, damit Jahreszeiten im Test nicht wandern */
 const K = globalThis.KFZ, U = K.Leute, neu = (s = 3) => { const k = new K.Kar(K.Kar.fresh('T', s)); k.s.markt = 1; k.s.bring = []; k.markt(); return k; };
 const rein = (x, w) => { for (const q of ['de', 'ru']) { assert.ok(x[q], w); assert.ok(!/[{}\[\]|]|undefined/.test(x[q]), w + ': ' + x[q]); } };

@@ -43,7 +43,7 @@
   }
   /** Browser ohne Standardbelegung (Nachbauten unter Linux und Android): Achsen lx, ly, LT, rx, ry, RT oder Trigger am Ende */
   function fremd(a, b) {
-    if (a.length < 6) return { ax: a, b, t: zuege(b[6], b[7]) }; const p = ruhepaar(a, [[2, 5], [4, 5], [3, 4]]) || [2, 5], st = { 2: [3, 4], 4: [2, 3], 3: [2, 5] }[p[0]], q = [...b]; if (b.length <= 11) { /* Reihenfolge des Linux-Treibers: Ansicht, Menü, Xbox, L3, R3 */ [q[6], q[7], q[8], q[9], q[10], q[11]] = [0, 0, b[6], b[7], b[9], b[10]]; if (a.length > 7) { q[12] = a[7] < -0.5 ? 1 : 0; q[13] = a[7] > 0.5 ? 1 : 0; q[14] = a[6] < -0.5 ? 1 : 0; q[15] = a[6] > 0.5 ? 1 : 0; } }
+    if (a.length === 5) return { ax: [a[0], a[1], a[3], a[4]], b, t: zuege(b[6], b[7]) }; /* fünf Achsen: die dritte ist der gemeinsame Triggerweg, sie darf die Kamera nicht drehen */ if (a.length < 6) return { ax: a, b, t: zuege(b[6], b[7]) }; const p = ruhepaar(a, [[2, 5], [4, 5], [3, 4]]) || [2, 5], st = { 2: [3, 4], 4: [2, 3], 3: [2, 5] }[p[0]], q = [...b]; if (b.length <= 11) { /* Reihenfolge des Linux-Treibers: Ansicht, Menü, Xbox, L3, R3 */ [q[6], q[7], q[8], q[9], q[10], q[11]] = [0, 0, b[6], b[7], b[9], b[10]]; if (a.length > 7) { q[12] = a[7] < -0.5 ? 1 : 0; q[13] = a[7] > 0.5 ? 1 : 0; q[14] = a[6] < -0.5 ? 1 : 0; q[15] = a[6] > 0.5 ? 1 : 0; } }
     const F = (angelernt() || []).filter((w) => w?.key[0] === 'x').map((w) => +w.key.slice(1)), f = [2, 3, 4, 5].filter((i) => !F.includes(i)), s2 = F.length && f.length > 1 ? f : st; return { ax: [a[0], a[1], a[s2[0]], a[s2[1]]], b: q, t: zuege(...p.map((i) => (!TG.paar || a[i] === 0 ? 0 : halb(a[i])))) };
   }
   function lies() {
@@ -120,7 +120,7 @@
   const reiter = (d) => { const B = bereich(), G = ['[role=toolbar]', '[role=tablist]', '[role=radiogroup]'].map((q) => $$(q, B).find(sicht)).find(Boolean); if (!G) return; const Q = $$('button,[role=tab],[role=radio]', G).filter((e) => !e.disabled && !e.classList.contains('fehlt') && sicht(e)), i = Q.findIndex((e) => ['aria-pressed', 'aria-selected', 'aria-checked'].some((a) => e.getAttribute(a) === 'true')); if (Q.length) { const s = cur ? sig(cur) : '', drin = G.contains(cur), e = Q[(i + d + Q.length) % Q.length], z = sig(e); klick(e); const n = $$(WAHL, bereich()).find((q) => sig(q) === z); n?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); if (drin || !cur) { if (n) waehle(n, 0); } else if (!cur.isConnected) { const f = $$(WAHL, bereich()).find((q) => sig(q) === s); if (f) waehle(f, 0); } } };
   let inApp = 0; addEventListener('hashchange', () => { inApp++; });
   function zurueck() {
-    if (bearb) return fertig(0); if (dlg().open) { const x = $('.x', dlg()); return x ? klick(x) : dlg().close(); } const h = location.hash; if (h === '#menue' || !h) return; if (h === '#stadt') return K.FahrPult?.aktion('pause'); if (h === '#platz' && $('#pl-x')) return klick($('#pl-x')); if (inApp > 0) { inApp -= 2; history.back(); } else location.hash = '#menue';
+    if (bearb) return fertig(0); if (dlg().open) { const x = $('.x', dlg()); return x ? klick(x) : dlg().close(); } const h = location.hash; if (h === '#menue' || !h) return; if (h === '#stadt') return K.FahrPult?.aktion('pause'); if (/^#lernen-/.test(h)) return location.replace('#lernen'); /* ersetzen statt anhängen, sonst führt Zurück im Kreis */ if (h === '#platz' && $('#pl-x')) return klick($('#pl-x')); if (inApp > 0) { inApp -= 2; history.back(); } else location.hash = '#menue';
   }
 
   /* ================= Zeiger ================= */
