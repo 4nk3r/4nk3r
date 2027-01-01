@@ -249,3 +249,13 @@ Motoren: `js/motoren.js` baut den Motor je Fahrzeug aus `cyl`, `bau`, `drive`, `
 Teiletausch: `js/tausch.js` beschreibt jede Arbeit als Daten (Teile mit `unter`, Moment, Flächen, Vor- und Nacharbeiten) und leitet daraus Einbaufolge, Arbeitskarte, Sperren und Bewertung ab; `js/tauschbau.js` baut die Szenen. `K.Tausch.arbeit(bauteil, tätigkeit, V)` liefert die Arbeit oder null (dann Arbeitskarte aus `repair.js`). Quelle am Arbeitsplatz: `{ art: 'diag', id, teil, veh, s }`, Rückgabe über `app.tauschFertig`.
 
 Fachprüfung: `js/pruefung.js` rechnet Messwerte in sieben Betriebszuständen, prüft Knotenregel, Ohmsches Gesetz, Leistungs- und Massenbilanz und vergleicht Fahrleistungen mit der Werksangabe; `test/pruefung.test.js` hält alle Fahrzeuge im Sollbereich. Urteile liegen in `kfz.pruefung` im Browser.
+
+Gebogene Welt (`js/stadt_form.js`, `js/biegen3d.js`): Der Plan in `stadt_plan.js` bleibt ein Raster, `K.Form.welt(x, z)` biegt ihn zu Gassen, Landstraßen und Hügeln (`hoehe`). Verkehr, Ampeln, Höfe und Kollisionen rechnen im Plan. Feste Netze werden nach dem Bau einmal umgerechnet (`biegen`) und in Felder von 360 m geteilt, die außer Sicht wegfallen. Bewegliches bekommt je Bild einen starren Rahmen (`rahmenM`): fremde Wagen in `pose()`, alles rund um den Spieler in der Gruppe `W.nah`. Der Fahrschritt läuft in der Welt (`ortWelt`, `ortPlan`), die Kamera wird erst für die Aufnahme umgesetzt (`aufnehmen`). Kurventempo des Verkehrs: `l.kv` aus der wirklichen Krümmung.
+
+Außerhalb von Mainbrück: Autobahn 661 mit zwei Streifen je Richtung und Parkplatz, Kreisstraße 12 mit Niederau und Kaltenbach, Bahnstrecke mit zwei Übergängen (`GLEIS`, `zugTakt`, `bahn`), zweite Stadt Falkenrode mit Teilehandel, Tankstelle und Verkaufsplatz. Wege dorthin werden höher bezahlt (`fern`).
+
+Zu Fuß (`js/fuss3d.js`): Taste G oder Knopf. Aussehen in `s.ich`, gewählt beim Karrierestart. Verkaufsplätze (`js/hof3d.js`): `C.stell` nennt die Stellplätze, darauf stehen genau die Wagen aus dem Kleinmarkt mit Preisschild, Schäden und Ölflecken; `C.verk` nennt Tür und Platz des Verkaufs. Vor der Werkstatt stehen eigene Wagen zum Verkauf.
+
+Kennzeichen (`js/kennz.js`, `js/kennz3d.js`): Jedes Fahrzeug bekommt sein Schild aus seiner Kennung, gespeichert wird nichts.
+
+Kundschaft (`js/kundschaft.js`, Sätze in `js/kunden_text.js`): Verständnis, Laune, Geld und Geiz je Person; Gegenangebot, eine Nachbesserung (§ 635 BGB), unbemerkte Fehler kommen später zurück, offene Rechnungen mit Pfandrecht, Raten, Mahnung und Mahnbescheid.

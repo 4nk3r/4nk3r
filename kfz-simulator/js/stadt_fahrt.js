@@ -13,7 +13,7 @@ const wagenort = () => { const A = FUSS.laeuft()?.auto; return A ? [A.x, A.z, A.
 const starten = K.starten;
 /** Kennzeichen des gefahrenen Wagens: eigener, Kundenwagen, Wagen aus einer Anzeige. Im freien Spiel aus dem Modell */
 function heldKz() {
-  const k = K.modus === 'karriere' ? K.Werk?.k : null, m = G.M?.k, V = K.VEHICLES[G.id]; if (k && m === 'treff') { const T0 = TREFF.laeuft(), l = T0?.l; if (l) return K.kennzAnzeige(l, T0.kk ? 'kurz' : T0.D?.p?.gew ? 'rot' : T0.D && !T0.D.ang ? 'ohne' : ''); } if (k && (m === 'hol' || m === 'bring')) { const o = (m === 'hol' ? k.s.offers : k.s.bring).find((q) => q.id === G.M.id); if (o) return K.kennzKunde(o); }
+  const k = K.modus === 'karriere' ? K.Werk?.k : null, m = G.M?.k, V = K.VEHICLES[G.id]; if (k && m === 'treff') { const T0 = TREFF.laeuft(), l = T0?.l; if (l) { const q = T0.T; return K.kennzAnzeige(l, q.kk ? 'kurz' : q.D.p.gew ? (!G.steh || K.Leute.hash(l.s % 1e6, 71) < 0.28 ? 'rot' : 'ohne') : q.D.ang ? '' : 'ohne'); } } if (k && (m === 'hol' || m === 'bring')) { const o = (m === 'hol' ? k.s.offers : k.s.bring).find((q) => q.id === G.M.id); if (o) return K.kennzKunde(o); }
   if (k && G.eig && k.wagen?.veh === G.id) return K.kennzEigen(k.wagen, k.s); return K.kennz('frei' + G.id, V, { ort: 'MBR' });
 }
 W.held = (kz) => { if (!G.hero || !G.body || G.cam === 'cab') return; if (G.kzT !== G.hero || !(G.kzN-- > 0)) { const q = heldKz(); G.kzT = G.hero; G.kzN = 90; if (K.kennzText(q) !== K.kennzText(G.kzQ || q) || !G.kzQ || G.kzQ.art !== q.art) G.kzQ = q; } G.body.updateWorldMatrix(true, false); kz.zeige(G.id, G.kzQ, G.body.matrixWorld); };
