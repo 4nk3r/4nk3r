@@ -9,3 +9,8 @@ test('Kennzeichen vorn und hinten, höchstens 520 mm breit', () => {
     assert.ok(vorn >= 1 && hinten >= 1, `${id}: vorn ${vorn}, hinten ${hinten}`);
   }
 });
+
+test('Eigene Schilder: Aufbau nach FZV, kaum doppelte, gesperrte Paare fehlen, bleibt gleich', () => {
+  globalThis.KFZ = {}; for (const f of ['vehicles', 'f/liste', 'flotte', 'kennz']) { const q = path.join(__dirname, '..', 'js', f + '.js'); delete require.cache[q]; (0, eval)(fs.readFileSync(q, 'utf8')); } const K = globalThis.KFZ, S = new Set(); for (let i = 0; i < 3000; i++) { const q = K.kennz('t' + i, K.VEHICLES.golf2), x = K.kennzText(q); assert.match(x, /^[A-Z]{1,3} [A-Z]{1,2} [1-9][0-9]{0,3}[HE]?$/); assert.ok(x.replace(/ /g, '').length <= 8, x); assert.ok(!/ (HJ|KZ|NS|SA|SS) /.test(x), x); S.add(x); } assert.ok(S.size > 2900);
+  assert.deepStrictEqual(K.kennz('a', null), K.kennz('a', null)); assert.match(K.kennzText(K.kennz('a', null, { art: 'rot' })), /^MBR-06\d{3}$/); assert.match(K.kennzText(K.kennz('a', null, { art: 'kurz' })), /^MBR-0[34]\d{3}$/); const s = { day: 5, q: [] }, c = { id: 3, veh: 'golf2' }; assert.strictEqual(K.kennzEigen(c, s).art, 'ohne'); assert.strictEqual(K.kennzEigen({ ...c, kk: 6 }, s).art, 'kurz'); assert.strictEqual(K.kennzEigen({ ...c, zul: 1 }, s).ort, 'MBR'); for (const id of IDS) assert.strictEqual(K.KZO[id]?.length, 10, id);
+});
