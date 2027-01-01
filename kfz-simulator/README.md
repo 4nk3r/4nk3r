@@ -34,6 +34,7 @@ Lernsimulator für die Ausbildung Kfz-Mechatroniker/in. Ausgangssprache Russisch
 | `js/signals.js` | Zeitsignale für das Oszilloskop |
 | `js/ev.js` | Hochvoltfahrzeug |
 | `js/faults.js` | Fehler, Bauteile, Aufträge, Fehlercodes |
+| `js/protokoll.js` | Protokoll für die Fehlersuche: Fehler, Bildrate, Kamerasprünge, Spielverlauf. Liegt auf dem Gerät und mit Konto im privaten Lager unter `debug/` |
 | `js/klagen.js` | Beanstandung und Hinweise je Ursache; Sollwerte und Prüfmittel richten sich nach dem Fahrzeug |
 | `js/tools.js` | Prüfmittel |
 | `js/bench.js` | Nahaufnahmen: Zuordnung Netzknoten, Kontakt, Prüfmittel; Anschlussstellen |

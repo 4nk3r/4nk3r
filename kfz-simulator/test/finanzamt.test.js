@@ -1,6 +1,6 @@
 /* Steuerkonto und Betriebsprüfung */
 const { test } = require('node:test'), assert = require('node:assert'); globalThis.KFZ = {};
-for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'zustand', 'car', 'faults', 'klagen', 'ev', 'karriere', 'fuhrpark', 'blech', 'leute', 'reden', 'markt', 'geschichte', 'finanzamt', 'service', 'handgriff', 'instand']) require('../js/' + f + '.js');
+for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'zustand', 'car', 'faults', 'klagen', 'ev', 'karriere', 'fuhrpark', 'blech', 'leute', 'reden', 'markt', 'geschichte', 'finanzamt', 'service', 'handgriff', 'instand']) require('../js/' + f + '.js'); globalThis.KFZ.KAR.HEUTE.iso = () => '2026-09-01'; /* fester Tag, sonst fällt der Jahreswechsel in den Test */
 const K = KFZ, M = K.Amt, neu = (seed = 5, o = {}) => { const k = new K.Kar(K.Kar.fresh('T', seed)); Object.assign(k.s, { eur: 40000, markt: 1, evDay: 9e9, story: 1, zet: [], tel: [] }, o); void k.fa; return k; }, tag = (k, n = 1) => { for (let i = 0; i < n; i++) { k.endDay(); k.s.ev = null; } };
 const umzug = (k) => { assert.strictEqual(k.beziehe('r2'), null); return k.fa.plan; }, bisDa = (k) => { while (!k.fa.plan.da) tag(k); };
 /** Prüfung durchspielen: gut richtig antworten */
