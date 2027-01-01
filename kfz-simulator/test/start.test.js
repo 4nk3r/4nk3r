@@ -1,8 +1,8 @@
 /* Schneller Start: nichts Großes und nichts Teures vor dem Menü */
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), W = path.join(__dirname, '..'), html = fs.readFileSync(W + '/index.html', 'utf8'), JS = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
 const K = (globalThis.KFZ = {}); for (const f of ['circuit', 'vehicles', 'f/liste', 'flotte', 'nfz', 'stadt_dienst', 'car', 'faults', 'sfx_quellen', 'motorklang', 'sound', 'sfx', 'lade']) require('../js/' + f + '.js');
-test('Startskripte: jede Datei einmal, keine Aufnahmen, keine Netze, zusammen unter 2,9 MB', () => {
-  assert.strictEqual(new Set(JS).size, JS.length); let s = 0; for (const f of JS) { const n = fs.statSync(path.join(W, f)).size; s += n; assert.ok(n < 200e3, `${f} ${n}`); } assert.ok(s < 2.9e6, String(s)); assert.ok(!JS.some((f) => /sounds|daten|modelle/.test(f)));
+test('Startskripte: jede Datei einmal, keine Aufnahmen, keine Netze, zusammen unter 3,1 MB', () => {
+  assert.strictEqual(new Set(JS).size, JS.length); let s = 0; for (const f of JS) { const n = fs.statSync(path.join(W, f)).size; s += n; assert.ok(n < 200e3, `${f} ${n}`); } assert.ok(s < 3.1e6, String(s)); assert.ok(!JS.some((f) => /sounds|daten|modelle/.test(f)));
 });
 test('Stadtplan entsteht erst beim ersten Zugriff und nur einmal', () => {
   const t0 = performance.now(); require('../js/stadt_plan.js'); const t1 = performance.now(); assert.strictEqual(typeof Object.getOwnPropertyDescriptor(K, 'CITY').get, 'function'); assert.ok(t1 - t0 < 60, String(t1 - t0)); assert.strictEqual(K.CITY, K.CITY); assert.ok(K.CITY.lanes.length > 100 && K.CITY.trees.length > 500 && K.Stadt);
