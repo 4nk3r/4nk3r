@@ -2,7 +2,7 @@
    Liegt auf dem Gerät und geht nach dem Spielstand in dasselbe private Lager, je Gerät eine Datei unter debug/.
    Ohne Konto verlässt nichts das Gerät. Zugangsschlüssel und Name der Werkstatt stehen nie darin. */
 (function (G) {
-  const K = G.KFZ, VERSION = '9.9', KEY = 'kfz.log', MAX = 2600, FEHL = 60, TAGE = 420, r1 = (x) => Math.round(x * 10) / 10; K.VERSION = VERSION;
+  const K = G.KFZ, VERSION = '9.9.1', KEY = 'kfz.log', MAX = 2600, FEHL = 60, TAGE = 420, r1 = (x) => Math.round(x * 10) / 10; K.VERSION = VERSION;
   const sauber = (s) => String(s ?? '').replace(/(github_pat_|gh[pousr]_)\w+/g, '***').slice(0, 300);
   let D = null, uhr = 0, offen = false, an = true, seit = Date.now(), B = null; try { an = localStorage.getItem('kfz.logaus') !== '1'; D = JSON.parse(localStorage.getItem(KEY)); } catch { /* gesperrt oder beschädigt */ }
   if (!D || D.v !== 1 || !Array.isArray(D.ev)) D = { v: 1, id: Math.random().toString(36).slice(2, 8), n: 0, ev: [], fe: [], tage: [], sp: [] }; offen = !!D.offen;
@@ -35,7 +35,7 @@
     huelle(P, 'settle', (e) => e && { t: 'abrechnung', B: e.B.map((b) => [sauber(de(b[0])).slice(0, 50), b[1]]), xp: e.xp, aw: e.aw, st: e.stars, art: e.kind }); huelle(P, 'svFertig', (e, [o]) => e && { t: 'service', w: o.w, veh: o.veh, preis: o.preis, p: e.B.score, f: e.B.F.map((x) => x.st), aw: e.aw, st: e.stern });
     huelle(P, 'kaufe', function (e, [T0]) { const D0 = T0.D; return e?.veh ? { t: 'autokauf', veh: e.veh, eur: e.eur, verlangt: D0.preis, wert: this.wertVon(e), heil: D0.val, art: D0.haus ? 'haus' : D0.nurG ? 'gewerbe' : 'privat', ehr: D0.p.ehr, M: D0.M.map((m) => m.id + (T0.gef.includes(m.id) ? '' : '?')) } : { t: 'autokauf', ...ok(e) }; });
     huelle(P, 'sold', (_, [c]) => ({ t: 'autoverkauf', veh: c.veh, eur: c.ask, ek: c.eur, seit: c.kauf })); huelle(P, 'scrap', function (e, [id], v) { return { t: 'haendler', id, eur: Math.round(this.s.eur - v.eur), ...ok(e) }; }); huelle(P, 'biete', (e, [T0, x]) => ({ t: 'gebot', x, ja: e.ja ? 1 : 0, aus: e.aus ? 1 : 0, p: T0.preis }));
-    for (const [n, t] of [['buy', 'geraet'], ['beziehe', 'umzug'], ['hire', 'personal'], ['borrow', 'kredit'], ['erwirb', 'hauskauf'], ['filAuf', 'filiale'], ['kursBuchen', 'kurs'], ['qualify', 'nachweis'], ['zulassen', 'zulassung'], ['weiterGeben', 'weiter'], ['setEmp', 'anstellung']]) huelle(P, n, (e, w) => ({ t, a: w.map((x) => (x && typeof x === 'object' ? x.veh || x.id : x)), ...ok(e) }));
+    for (const [n, t] of [['buy', 'geraet'], ['beziehe', 'umzug'], ['hire', 'personal'], ['borrow', 'kredit'], ['erwirb', 'hauskauf'], ['filAuf', 'filiale'], ['kursBuchen', 'kurs'], ['qualify', 'nachweis'], ['zulassen', 'zulassung'], ['weiterGeben', 'weiter'], ['bringenLassen', 'schlepper'], ['setEmp', 'anstellung']]) huelle(P, n, (e, w) => ({ t, a: w.map((x) => (x && typeof x === 'object' ? x.veh || x.id : x)), ...ok(e) }));
     huelle(P, 'terminFertig', (e, [i, pt]) => ({ t: 'schule', i, pt: Math.round(pt), note: e })); huelle(P, 'examPart', (e, [k, teil, pt]) => ({ t: 'pruefung', k, teil, pt, e })); huelle(P, 'faSchluss', (e) => ({ t: 'finanzamt', sum: e.sum, sauber: e.sauber ? 1 : 0, rate: e.rate })); huelle(P, 'broke', () => ({ t: 'pleite' })); huelle(P, 'event', function (_, [i], v) { return { t: 'ereignis', i, id: this.s.evLast, eur: Math.round(this.s.eur - v.eur) }; });
   }
 

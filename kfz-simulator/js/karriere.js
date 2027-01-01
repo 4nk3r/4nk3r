@@ -357,7 +357,9 @@
     sold(c) { this.book(t('Verkauf ' + K.vname(c.veh, 'de'), 'Продажа: ' + K.vname(c.veh, 'ru'), 'Sale ' + K.vname(c.veh, 'en')), c.ask, 'kfz'); this.s.yr += c.ask; c.st = 'gone'; this.s.stat.sold++; this.say(t(`${K.vname(c.veh, 'de')} verkauft für ${c.ask} €.`, `${K.vname(c.veh, 'ru')}: купили за ${c.ask} €.`, `${K.vname(c.veh, 'en')} sold for €${c.ask}.`)); }
 
     /* ----- Fahrten in der Stadt ----- */
-    holen(id, err = 0) { const o = this.s.offers.find((x) => x.id === id); if (!o) return; o.geholt = 1; o.until += 3; this.book(t('Hol- und Bringservice', 'Пригнать машину клиента', 'Collection and delivery'), 25, 'kunde'); this.s.ruf = clamp(this.s.ruf + (err ? -0.02 : 0.04), 1, 5); this.gain(err ? 8 : 15); this.spend(3); this.check(); }
+    /** Der Kunde lässt seinen Wagen vom Abschleppdienst bringen und bezahlt ihn selbst: kein Geld, keine Zeit, keine Erfahrung */
+    bringenLassen(id) { const o = this.s.offers.find((x) => x.id === id); if (!o || o.kind !== 'kunde' || this.wo(o) === 'hof') return null; o.geholt = 1; o.until += 3; const n = (l) => K.vname(o.veh, l), x = t(`${n('de')}: vom Abschleppdienst in die Werkstatt gebracht. Die Kosten trägt der Kunde.`, `${n('ru')}: эвакуатор привёз машину в мастерскую. Платит клиент.`, `${n('en')}: delivered to the workshop by the towing service. The customer pays.`); this.say(x); return x; }
+    holen(id, err = 0) { const o = this.s.offers.find((x) => x.id === id && !x.geholt); if (!o) return; o.geholt = 1; o.until += 3; this.book(t('Hol- und Bringservice', 'Пригнать машину клиента', 'Collection and delivery'), 25, 'kunde'); this.s.ruf = clamp(this.s.ruf + (err ? -0.02 : 0.04), 1, 5); this.gain(err ? 8 : 15); this.spend(3); this.check(); }
     kurier(err = 0) { this.book(t('Teilefahrt', 'Привезли запчасти', 'Trip for parts'), 18, 'kunde'); this.gain(err ? 5 : 10); this.spend(4); this.check(); }
 
     /* ----- Erfahrung, Prüfungen, Auszeichnungen ----- */
