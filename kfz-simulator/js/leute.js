@@ -826,7 +826,8 @@ Letzter Preis steht hinter der Scheibe. Vorletzter auch. | Последняя н
   const PLATZ = [
     { id: 'markt', ort: 'handel', n: { de: 'Automarkt Mainbrück', ru: 'Automarkt Mainbrück', en: 'Automarkt Mainbrück' }, h: 0.85, auf: 1.2, kl: 'gut' },
     { id: 'ost', ort: 'platz2', n: { de: 'Gebrauchtwagen am Ostring', ru: 'Gebrauchtwagen am Ostring', en: 'Gebrauchtwagen am Ostring' }, h: 0.5, auf: 1.06, kl: 'mittel' },
-    { id: 'hafen', ort: 'platz3', n: { de: 'Export-Kfz Osthafen', ru: 'Export-Kfz Osthafen', en: 'Export-Kfz Osthafen' }, h: 0.2, auf: 0.92, kl: 'kies' }];
+    { id: 'hafen', ort: 'platz3', n: { de: 'Export-Kfz Osthafen', ru: 'Export-Kfz Osthafen', en: 'Export-Kfz Osthafen' }, h: 0.2, auf: 0.92, kl: 'kies' },
+    { id: 'falken', ort: 'platz4', n: { de: 'Autohof Falken', ru: 'Autohof Falken', en: 'Autohof Falken' }, h: 0.62, auf: 1.02, kl: 'mittel' }];
 
   const FREAK = Object.keys(ART).filter((a) => ART[a].f), NORMAL = Object.keys(ART).filter((a) => !ART[a].f && !ART[a].gew), GEW = { rentner: 1.2, familie: 1.2, student: 1.2, sachlich: 1.4, muffel: 1, nett: 1.2, blender: 1.5, druck: 1, ahnungslos: 0.9 };
   /** Person Nummer i. 1597 ist zu jeder Zahl der Namenspaare teilerfremd: kein Name kommt zweimal vor, bis alle Paare verbraucht sind */

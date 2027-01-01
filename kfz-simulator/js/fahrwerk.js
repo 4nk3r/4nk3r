@@ -67,7 +67,7 @@
         Fx -= Rr * clamp(vl / 0.25, -1, 1);
         const kf = Fx * c - Fs * s, kr = Fx * s + Fs * c; Fl += kf; Fq += kr; Mz += x * kr - y * kf;
       }
-      Fl -= this.kL * this.v * abs(this.v);
+      Fl -= this.kL * this.v * abs(this.v) + (o.steig ? W * o.steig : 0); /* Hangabtrieb */
       /* ESP: Gierrate mit dem Lenkwunsch vergleichen und einzelne Räder bremsen */
       if (asr && abs(this.v) > 5) { const v = this.v, gr = 0.98 * this.mu0 * (o.mu ? (o.mu[0] + o.mu[3]) / 2 : 1) * g / abs(v), ref = clamp(v * tan(this.d) / (L + 0.0032 * v * v), -gr, gr), er = this.w - ref; if (abs(er) > 0.07 && (abs(this.w) > abs(ref) || this.w * ref < 0)) { const M = clamp((abs(er) - 0.07) * this.I * 14, 0, 0.3 * W * t); Mz -= sign(er) * M; Fl -= sign(v) * M / t * 0.6; this.stab = 1; } }
       /* Drift: Rückstellmoment der Reifen und die kleinen Korrekturen des Fahrers bremsen die Drehung um die Hochachse, soweit sie schneller ist als die Kurve selbst. Der Schwimmwinkel wächst dadurch langsam genug, um ihn mit dem Gas zu führen: viel Zugkraft lässt einen großen Winkel stehen, wenig Gas richtet den Wagen auf */

@@ -7,7 +7,7 @@ body.stadt footer{display:none}body.stadt{overflow:hidden}
 
 .st-fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.st-fl.on{animation:blitz .5s ease-out}@keyframes blitz{0%{opacity:.28}20%{opacity:.06}35%{opacity:.2}100%{opacity:0}}
 
-.stm{position:relative;border-radius:6px;overflow:hidden}.stm canvas{display:block;width:100%;height:auto}.stl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px}.stl button{justify-content:flex-start}.stl b{color:var(--blue);min-width:1.2em}.stm button{position:absolute;transform:translate(-50%,-50%);min-height:0;width:34px;height:34px;border-radius:50%;padding:0;font-size:16px;font-weight:700;background:#0b4c95;color:#fff;border:2px solid #fff;white-space:nowrap}.stm button[data-z=werk]{background:#ff6b00;color:#1c0d00}
+.stm-r{overflow-x:auto;border-radius:6px;scrollbar-width:thin}.stm{min-width:max(100%,1500px);position:relative;border-radius:6px;overflow:hidden}.stm canvas{display:block;width:100%;height:auto}.stl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px}.stl button{justify-content:flex-start}.stl b{color:var(--blue);min-width:1.2em}.stm button{position:absolute;transform:translate(-50%,-50%);min-height:0;width:34px;height:34px;border-radius:50%;padding:0;font-size:16px;font-weight:700;background:#0b4c95;color:#fff;border:2px solid #fff;white-space:nowrap}.stm button[data-z=werk]{background:#ff6b00;color:#1c0d00}
 @media(max-width:700px){.stm button{width:28px;height:28px;font-size:14px}}
 @media(max-height:480px){.st{min-height:0}}
 

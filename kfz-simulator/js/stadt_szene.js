@@ -10,8 +10,8 @@ function wagen(id, x, z, dx, dz, o = {}) { const G = H.G(), c = new K.Car([], { 
 function steh(an) { const G = H.G(), b = H.box(); G.steh = an ? 1 : 0; b.classList.toggle('steh', !!an); G.k = {}; G.gas = G.brk = G.kup = 0; if (an) { G.F.ruhe(); G.v = 0; G.ox = G.oy = 0; G.z0 = 1; } }
 function wetter(time, regen) { const G = H.G(); if (G.time !== time || G.rain !== !!regen) { G.time = time; G.rain = !!regen; light(G.time, G.rain); H.licht(); } }
 /** Person neben den Wagen: s Seite, l längs zur Nase, dreh zusätzlich */
-function hin(f, s, l, dreh = 0.35) { const G = H.G(), dx = -Math.sin(G.h), dz = -Math.cos(G.h), q = G.q; f.position.set(G.x + dx * l - dz * s * (q.B / 2 + 0.8), 0.13, G.z + dz * l + dx * s * (q.B / 2 + 0.8)); f.rotation.y = G.h + dreh; W.scene.add(f); (M.fig ||= []).push(f); return f; }
-function leeren() { for (const f of M?.fig || []) W.scene.remove(f); if (M) M.fig = []; }
+function hin(f, s, l, dreh = 0.35) { const G = H.G(), dx = -Math.sin(G.h), dz = -Math.cos(G.h), q = G.q; f.position.set(G.x + dx * l - dz * s * (q.B / 2 + 0.8), 0.13, G.z + dz * l + dx * s * (q.B / 2 + 0.8)); f.rotation.y = G.h + dreh; W.nah.add(f); (M.fig ||= []).push(f); return f; }
+function leeren() { for (const f of M?.fig || []) W.nah.remove(f); if (M) M.fig = []; }
 export function ende() { if (!M) return; K.Stimme.still(); leeren(); clearTimeout(M.st); M = null; for (const s of ['#st-tr', '#st-sp', '#st-kt']) { const e = $(s); if (e) { e.hidden = true; e.classList.remove('rede', 'emp'); } } const G = H.G(); G.steh = 0; G.M = null; H.box().classList.remove('steh'); }
 
 /** Von außen beendet, etwa durch freie Fahrt: Tag und Wetter zurückstellen */

@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), J = path.join(__dirname, '../js/');
-globalThis.KFZ = globalThis.KFZ || {}; require(J + 'stadt_plan.js'); const C = globalThis.KFZ.CITY;
+globalThis.KFZ = globalThis.KFZ || {}; require(J + 'stadt_form.js'); require(J + 'stadt_plan.js'); const C = globalThis.KFZ.CITY;
 test('Gebäude überschneiden sich nicht und stehen nicht auf der Fahrbahn', () => {
   C.solid.forEach((a, i) => { for (let j = i + 1; j < C.solid.length; j++) { const b = C.solid[j]; assert.ok(Math.min(a[2], b[2]) - Math.max(a[0], b[0]) < 0.3 || Math.min(a[3], b[3]) - Math.max(a[1], b[1]) < 0.3, `${a} ${b}`); } for (const l of C.lanes) { const [p, q] = l.P, m = 1.6; assert.ok(!(a[0] < Math.max(p[0], q[0]) + m && a[2] > Math.min(p[0], q[0]) - m && a[1] < Math.max(p[1], q[1]) + m && a[3] > Math.min(p[1], q[1]) - m), 'Haus auf Spur'); } });
   for (const [x, z] of C.trees) for (const l of C.lanes) { const [p, q] = l.P; assert.ok(!(x < Math.max(p[0], q[0]) + 1.2 && x > Math.min(p[0], q[0]) - 1.2 && z < Math.max(p[1], q[1]) + 1.2 && z > Math.min(p[1], q[1]) - 1.2), 'Baum auf Spur'); }

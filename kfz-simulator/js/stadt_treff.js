@@ -11,7 +11,7 @@ export function hin(l) { const G = H.G(), a = adresse(l); G.M?.weg?.(); G.M = nu
 export function treffen(l, bus) {
   const G = H.G(), k = K.Werk.k, D = K.Markt.detail(l), T0 = k.treff(l), a = adresse(l), c = new K.Car(D.fault ? [D.fault] : [], { v: l.veh, Tc: D.warm ? 72 : 21 }); c.Z = T0.z; c.fest = 1; c.blech = T0.bl; G.M?.weg?.(); G.nav = null; G.S = null; if (bus) { k.book({ de: 'Bus und Bahn', ru: 'Автобус', en: 'Public transport' }, -3.4, 'kfz'); k.spend(2); } k.spend(2);
   G.M = { k: 'treff', weg: ende }; const n = Math.hypot(a.dx, a.dz); H.einsteigen(c, l.veh, a.x, a.z, a.dx / n, a.dz / n); c.key = 0; c.running = false; H.rechne(); const p = T0.p, f = figur(p); f.userData.basis = Math.atan2(-a.dx, -a.dz); M = { T: T0, l, a, c, f, bus, reiter: 'red', satz: k.rede(p, l.bes ? 'wieder' : 'gr', D), hinweis: null, blick: 'person', gef: 0, vor: k.zustandswert(T0) };
-  l.bes = (l.bes || 0) + 1; K.Werk.save(); stelle(); W.scene.add(f); steh(true); K.sfx('tuer_zu', { d: 0.4 }); zeichne();
+  l.bes = (l.bes || 0) + 1; K.Werk.save(); stelle(); W.nah.add(f); steh(true); K.sfx('tuer_zu', { d: 0.4 }); zeichne();
 }
 /** Person neben den Wagen stellen */
 function stelle() { const G = H.G(), dx = -Math.sin(G.h), dz = -Math.cos(G.h), sx = -dz, sz = dx, q = G.q, s = 1; M.f.position.set(G.x + dx * (q.vo - 0.5) + sx * s * (q.B / 2 + 0.75), 0.13, G.z + dz * (q.vo - 0.5) + sz * s * (q.B / 2 + 0.75)); M.f.rotation.y = G.h + 0.35; M.f.visible = true; }
@@ -65,7 +65,7 @@ const zuNeu = (N) => ({ de: 'Notiert: ' + N.map((m) => `${m.n.de}, etwa ${eu(m.e
 const zu = (f) => $('#dlg').addEventListener('close', () => setTimeout(f, 0), { once: true });
 /** Gespräch von der anderen Seite beendet */
 function raus(x) { K.sfx('tuer_zu'); H.app().show(`<h2>${L('Gespräch beendet', 'Разговор окончен', 'Conversation over')}</h2><p class="say">${esc(T(x))}</p><p>${esc(M.T.p.vn)} ${L('verkauft nicht mehr an Sie.', 'больше не хочет с вами разговаривать.', 'won’t sell to you any more.')}</p><div class="row"><button type="button" class="btn or" id="tr-ok">${L('Weiter', 'Продолжить', 'Next')}</button></div>`); $('#tr-ok').onclick = () => H.app().closeDlg(); zu(() => { if (M) fort(); }); }
-function ende() { if (!M) return; K.Stimme.still(); W.scene.remove(M.f); clearTimeout(SB); M = null; const e = $('#st-tr'), s = $('#st-sp'); if (e) e.hidden = true; if (s) s.hidden = true; const G = H.G(); G.steh = 0; H.box().classList.remove('steh'); }
+function ende() { if (!M) return; K.Stimme.still(); W.nah.remove(M.f); clearTimeout(SB); M = null; const e = $('#st-tr'), s = $('#st-sp'); if (e) e.hidden = true; if (s) s.hidden = true; const G = H.G(); G.steh = 0; H.box().classList.remove('steh'); }
 /** Weggehen: zum eigenen Wagen oder mit dem Bus zurück */
 function fort() { const bus = M.bus, k = K.Werk.k; ende(); H.G().M = null; if (k.wagen && !bus) return H.eigenes(null); K.Werk.ort = 'werk'; location.hash = '#markt'; }
 

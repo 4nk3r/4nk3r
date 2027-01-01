@@ -48,7 +48,9 @@
     tankstelle(Z, V, was) { const q = this.tankPreis(Z, V, was); let f = 1; if (q.eur > this.s.eur) { if (was !== 'tank' || this.s.eur < 5) return t('Zu wenig Geld.', 'Денег не хватит.', 'Not enough money.'); f = this.s.eur / q.eur; } this.book({ tank: t('Kraftstoff', 'Топливо', 'Fuel'), oel: t('Motoröl', 'Моторное масло', 'Engine oil'), kw: t('Kühlmittel', 'Антифриз', 'Coolant') }[was], -r2(q.eur * f), 'kfz'); Z[was] += (1 - Z[was]) * f; Z._m = {}; return null; },
     /** Wo steht das Fahrzeug eines Kundenauftrags: hof, stadt (abholen) oder panne (springt nicht an, abschleppen) */
     wo(o) { if (o.kind !== 'kunde' || o.geholt || o.veh === 'ev' || o.lock) return 'hof'; if (panne(o)) return 'panne'; return hash(o.id * 3 + 1) < 0.55 ? 'stadt' : 'hof'; },
-    gebracht(id, err = 0) { const s = this.s, i = s.bring.findIndex((x) => x.id === id); if (i < 0) return; s.bring.splice(i, 1); this.book(t('Fahrzeug zum Kunden gebracht', 'Отдали машину клиенту', 'Drove a car to its owner'), 25, 'kunde'); s.ruf = Math.min(5, Math.max(1, s.ruf + (err ? -0.02 : 0.05))); this.gain(err ? 8 : 15); this.spend(3); this.check(); },
+    /** Zuschlag für weite Wege: Dörfer an der Landstraße 35 €, Falkenrode 60 € */
+    fern(id) { const L = K.Stadt && K.ORTE ? K.CITY?.kunden : null, x = L?.length ? L[(id * 17 + 5) % L.length].x : 0; return x > 2600 ? 60 : x > 1236 ? 35 : 0; },
+    gebracht(id, err = 0) { const s = this.s, i = s.bring.findIndex((x) => x.id === id); if (i < 0) return; s.bring.splice(i, 1); this.book(t('Fahrzeug zum Kunden gebracht', 'Отдали машину клиенту', 'Drove a car to its owner'), 25 + this.fern(id), 'kunde'); s.ruf = Math.min(5, Math.max(1, s.ruf + (err ? -0.02 : 0.05))); this.gain(err ? 8 : 15); this.spend(3); this.check(); },
     /** Der Kunde holt sein fertiges Fahrzeug selbst: kein Zuschlag, kein Nachteil */
     selbst(id) { const s = this.s, i = (s.bring || []).findIndex((x) => x.id === id); if (i < 0) return; const [b] = s.bring.splice(i, 1); this.say(t(`${K.vname(b.veh, 'de')}: vom Kunden abgeholt.`, `${K.vname(b.veh, 'ru')}: клиент забрал сам.`, `${K.vname(b.veh, 'en')}: picked up by the customer.`)); },
   });
