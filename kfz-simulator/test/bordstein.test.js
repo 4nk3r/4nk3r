@@ -7,7 +7,7 @@ test('Abbiegewege bleiben auf der Fahrbahn', () => { for (const c of C.conns) fo
 test('Bordstein: quer wirkt voll, streifend weniger', () => { const b = C.blocks.find((q) => !q.land && !q.zuf), x = (b.x0 + b.x1) / 2, z = b.z0 + 0.3; assert.ok(C.steil(x, z, 0, 1) > 0.99); assert.ok(C.steil(x, z, 1, 0) < 0.45); });
 test('Höfe: Fahnenmasten stehen nicht in Zufahrten, jeder Ort hat eine Zufahrt, Ausstellungswagen stehen erhöht', () => {
   for (const [x, z] of C.masten) for (const q of C.zuf) assert.ok(Math.abs(x - q.x) > q.hb + 0.2 || Math.abs(z - q.z) > 14, `Mast ${x.toFixed(1)}, ${z.toFixed(1)}`);
-  for (const p of Object.values(C.places)) { const b = C.blocks.find((q) => p.x > q.x0 && p.x < q.x1 && p.z > q.z0 && p.z < q.z1); assert.ok(b?.zuf?.length, p.id); } assert.equal(C.parked.filter((p) => p.hoch).length, 4);
+  for (const p of Object.values(C.places)) { const b = C.blocks.find((q) => p.x > q.x0 && p.x < q.x1 && p.z > q.z0 && p.z < q.z1); assert.ok(b?.zuf?.length, p.id); } assert.equal(C.stell[0].filter((p) => p.hoch).length, 3);
 });
 test('Festsitzende Wagen verschwinden und erscheinen außer Sicht des Spielers', () => {
   const V = new C.Verkehr(80, 4), P = { x: 300, z: 0, dx: 1, dz: 0, v: 0, L: 4.5 }; V.pl = P; for (const c of V.cars.slice(0, 30)) { V.versetze(c); assert.ok(Math.hypot(c.x - P.x, c.z - P.z) > 370, `${c.x}, ${c.z}`); }

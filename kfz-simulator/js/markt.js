@@ -99,7 +99,7 @@ für Bastler oder Alltag | на дачу или на запчасти`].map(Z), 
     },
     /** Täglicher Wechsel: Verkauftes verschwindet, Neues kommt. Ob etwas Bezahlbares dabei ist, entscheidet der Zufall */
     marktTag(voll) {
-      const s = this.s, m = s.mk; if (!m) return; m.L = m.L.filter((l) => l.bis > s.day && !l.weg); const pr = m.L.filter((l) => l.pl === undefined).length; for (let i = pr; i < ZAHL; i++) if (voll || this.rnd() < 0.5) this.inserat(); U.PLATZ.forEach((_, p) => { for (let i = m.L.filter((l) => l.pl === p).length; i < 4; i++) if (voll || this.rnd() < 0.35) { const l = this.inserat({ pl: p }); l.bis += 8; } });
+      const s = this.s, m = s.mk; if (!m) return; m.L = m.L.filter((l) => l.bis > s.day && !l.weg); const pr = m.L.filter((l) => l.pl === undefined).length; for (let i = pr; i < ZAHL; i++) if (voll || this.rnd() < 0.5) this.inserat(); U.PLATZ.forEach((_, p) => { for (let i = m.L.filter((l) => l.pl === p).length; i < (p ? 7 : 10); i++) if (voll || this.rnd() < 0.35) { const l = this.inserat({ pl: p }); l.bis += 8; } });
     },
     detail,
     preis(l) { return l.preis ?? detail(l).preis; },

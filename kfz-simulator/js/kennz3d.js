@@ -32,5 +32,5 @@ const feld = (z) => { const i = ZEI.indexOf(z); return [(i % GS) * GW + 2, Math.
 /** Zeichen setzen wie auf dem echten Schild: Ort, Plaketten, Erkennungsnummer */
 function satz(q, zw) {
   const L = [], n = q.art === 'n', rest = q.rest.replace('-', ''), zeile = (S, y, h, x0, x1) => { /* S: Zeichen, ' ' schmale Lücke, '#' Plaketten */ const w = { ' ': 0.35, '#': 1.05 }, N = [...S].reduce((a, c) => a + (w[c] ?? 1), 0), p = Math.min((x1 - x0) / N, h * 0.72); let x = (x0 + x1) / 2 - p * N / 2; for (const c of S) { const b = p * (w[c] ?? 1); if (c === '#') L.push([x + b / 2, y, b * 0.9, h * 1.28, GR.p, 1]); else if (c !== ' ') L.push([x + b / 2, y, b * 0.94, h, feld(c), 0]); x += b; } };
-  if (!zw) zeile(n ? `${q.ort}#${rest}` : `${q.ort}-${rest}`, 0, 0.075, n ? -0.21 : -0.25, q.art === 'kurz' ? 0.205 : 0.25); else { zeile(n ? `${q.ort}#` : q.ort + '-', 0.031, 0.05, n ? -0.085 : -0.118, q.art === 'kurz' ? 0.07 : 0.118); zeile(rest, -0.031, 0.05, -0.12, q.art === 'kurz' ? 0.075 : 0.12); } L.zw = zw; return L;
+  if (!zw) zeile(n ? `${q.ort}#${rest}` : `${q.ort}-${rest}`, 0, 0.075, q.art === 'kurz' ? -0.25 : -0.205, q.art === 'kurz' ? 0.205 : 0.25); else { zeile(n ? `${q.ort}#` : q.ort + '-', 0.031, 0.05, n ? -0.085 : -0.118, q.art === 'kurz' ? 0.07 : 0.118); zeile(rest, -0.031, 0.05, -0.12, q.art === 'kurz' ? 0.075 : 0.12); } L.zw = zw; return L;
 }
