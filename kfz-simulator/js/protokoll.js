@@ -2,7 +2,7 @@
    Liegt auf dem Gerät und geht nach dem Spielstand in dasselbe private Lager, je Gerät eine Datei unter debug/.
    Ohne Konto verlässt nichts das Gerät. Zugangsschlüssel und Name der Werkstatt stehen nie darin. */
 (function (G) {
-  const K = G.KFZ, VERSION = '10.0', KEY = 'kfz.log', MAX = 2600, FEHL = 60, TAGE = 420, r1 = (x) => Math.round(x * 10) / 10; K.VERSION = VERSION;
+  const K = G.KFZ, VERSION = '10.0.1', KEY = 'kfz.log', MAX = 2600, FEHL = 60, TAGE = 420, r1 = (x) => Math.round(x * 10) / 10; K.VERSION = VERSION;
   const sauber = (s) => String(s ?? '').replace(/(github_pat_|gh[pousr]_)\w+/g, '***').slice(0, 300);
   let D = null, uhr = 0, offen = false, an = true, seit = Date.now(), B = null; try { an = localStorage.getItem('kfz.logaus') !== '1'; D = JSON.parse(localStorage.getItem(KEY)); } catch { /* gesperrt oder beschädigt */ }
   if (!D || D.v !== 1 || !Array.isArray(D.ev)) D = { v: 1, id: Math.random().toString(36).slice(2, 8), n: 0, ev: [], fe: [], tage: [], sp: [] }; offen = !!D.offen;
